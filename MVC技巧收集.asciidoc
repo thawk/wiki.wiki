@@ -32,6 +32,26 @@ https://github.com/telerik/razor-converter
 }
 ----
 
+. 把视图中，嵌套的语句中，内层语句前的@去掉
++
+如
++
+[source,c#]
+----
+@if (Model.DepartmentList != null && Model.DepartmentList.Count != 0)
+{
+  @foreach (var m in Model.DepartmentList)
+----
++
+改为
++
+[source,c#]
+----
+@if (Model.DepartmentList != null && Model.DepartmentList.Count != 0)
+{
+  foreach (var m in Model.DepartmentList)
+----
+
 == Controller与View之间传递数据
 
 === 向Javascript传递列表或字典
