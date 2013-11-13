@@ -1,0 +1,257 @@
+= Javascript 技巧收集
+
+== Javascript基本操作
+
+=== 为数字加上千位分隔符
+
+[source,javascript]
+----
+function addThousandsSep(num) {
+    var parts = num.toString().split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return parts.join(".");
+}
+----
+
+=== 日期/时间
+
+==== 取当前时间
+
+.取UTC时间
+
+[source,javascript]
+----
+now = Date.now();
+----
+
+[source,javascript]
+----
+d = new Date();
+now = d.valueOf();
+----
+
+.转换为本地时间
+
+[source,javascript]
+----
+d = new Date();
+local_now = d.valueOf() - d.getTimezoneOffset() * 60000;
+----
+
+== jquery
+
+=== 取第一个满足条件的父节点
+
+[source,javascript]
+--------------------
+$('#test').parents('.parent-element').filter(':first');
+--------------------
+
+=== 通过get(0)可以判断一个jquery集合中有没有包含元素
+
+[source,javascript]
+--------------------
+if ($('.class').get(0))
+{
+}
+--------------------
+
+=== 判断checkbox是否被选中
+
+[source,javascript]
+--------------------
+$('#my_checkbox').is(':checked')
+$('#my_checkbox').prop('checked')
+--------------------
+
+=== 设置checkbox的选中状态
+
+[source,javascript]
+--------------------
+$('#my_checkbox').prop("checked", true/false)
+--------------------
+
+[source,javascript]
+--------------------
+$('#my_checkbox').get(0).checked = true/false
+--------------------
+
+=== enable/disable
+
+.jQuery 1.6+
+
+[source,javascript]
+--------------------
+$input.prop('disabled', true);
+$input.prop('disabled', false);
+--------------------
+
+.jQuery 1.5 and below
+
+[source,javascript]
+--------------------
+$input.attr('disabled','disabled');
+$input.removeAttr('disabled');
+--------------------
+
+.直接用DOM，但只能操作一个对象
+
+[source,javascript]
+--------------------
+// assuming an event handler thus 'this'
+this.disabled = true;
+--------------------
+
+=== 检查一个元素是否可见
+
+[source,javascript]
+--------------------
+$(element).is(":visible") // Checks for display:[none|block], ignores visible:[true|false]
+$(element).is(":hidden") 
+--------------------
+
+=== 在某节点的子节点（包含该节点）中找特定类
+
+[source,html]
+----
+<div class="foo" id="obj">
+   I should be changed red
+   <div class="bar" style="color:black;">
+      I should not be changed red.
+      <div class="foo">I should be changed red.</div>
+   </div>
+</div>
+----
+
+[source,javascript]
+----
+$(currentDiv).find('.foo').andSelf().filter('.foo').css('color','red');
+----
+
+[source,javascript]
+----
+$.fn.findAndSelf = function(selector) { return this.find(selector).andSelf().filter(selector); }
+$(currentDiv).findAndSelf('.foo').css('color','red');
+----
+
+
+=== 取一个元素在列表中的下标
+
+[source,javascript]
+----
+$("#container li").index("li.something")
+----
+
+== 函数式编程
+
+=== 把一个数组变换为另一个数组
+
+$.map(array, callback(elementOfArray, indexInArray))
+
+.返回值
+
+* 单个值：用新值替换数组中原来的值
++
+[source,javascript]
+----
+$.map( [0,1,2], function(n){
+  return n + 4;
+});
+----
++
+----
+[4, 5, 6] 
+----
+
+* null或undefined：从数组中移除本项
++
+[source,javascript]
+----
+$.map( [0,1,2], function(n){
+  return n > 0 ? n + 1 : null;
+});
+----
++
+----
+[2, 3]
+----
+
+* 数组：会把数组中的值插入到当前位置
++
+[source,javascript]
+----
+$.map( [0,1,2], function(n){
+  return [ n, n + 1 ];
+});
+----
++
+----
+[0, 1, 1, 2, 2, 3]
+----
+
+=== 
+== prototype
+
+=== 按ID取元素
+
+[source,javascript]
+--------------------
+// 返回一个
+$(id | element)
+// 返回数组
+$((id | element))
+
+参数为多个时，回返回对应的数组
+
+$('id').invoke()
+--------------------
+
+=== 按CSS Selector取元素
+
+[source,javascript]
+--------------------
+// 返回数组
+$$(cssRule...)
+--------------------
+
+
+[source,javascript]
+--------------------
+// 等于Array.from，封装了数组，传进去一个数组，返回一个加上了一些扩展方法的数组
+// 
+$A()
+
+// 把参数join起来
+function showArgs() { // The easy way...
+  alert($A(arguments).join(', '));
+}
+--------------------
+
+[source,javascript]
+--------------------
+// 等于Form.Element.getValue，取form control的值
+$F(element)
+--------------------
+
+[source,javascript]
+--------------------
+// 建立hash表
+$H([obj])
+--------------------
+
+[source,javascript]
+--------------------
+// 取得序列 ObjectRange
+// exclusive为true时，不包括end
+$R(begin, end[, exclusive=false])
+
+$R(0, 10)
+$R('a', 'z')
+--------------------
+
+[source,javascript]
+--------------------
+// 把字符串按空格分隔为字符串数组
+$W("a b c")
+
+// vim: set filetype=asciidoc fileencoding=utf-8 foldlevel=1:

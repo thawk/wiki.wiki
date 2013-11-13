@@ -2,6 +2,9 @@
 
 本库为个人从网上收集以及在使用中遇到的一些经验技巧的收集。
 
+* link:wiki/vim[VIM技巧收集]
+* link:wiki/Doxygen[Doxygen技巧收集]
+* link:wiki/javascript[Javascript技巧收集]
 * link:wiki/C%23技巧收集[C#技巧收集]
 * link:wiki/MVC技巧收集[MVC技巧收集]
 

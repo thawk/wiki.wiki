@@ -1,0 +1,20 @@
+=== 文档应说明
+
+. Why is this API element here?  
+
+. What other API elements are related? 
+
+. In what context would the SDK user need to use this API element? 
+
+. What should an SDK user avoid doing with the API element? 
+
+. What should an SDK user always do with the API element?    
+
+. What are the preconditions, or assumptions, that must hold when using the API element?
+
+. What other API element may be used as alternatives?
+
+. What concepts are relevant to the API element? (link to them) 
+
+. How does this differ from any similarly named API elements
+
