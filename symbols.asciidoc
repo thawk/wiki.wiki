@@ -1,0 +1,189 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 特殊符号
+
+== 输入方法
+
+vim  :: Ctrl-V u XXXX
+word :: XXXX Alt-X （十六进制）
+word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码（十进制），再松开Alt键（不输入0好像也行）
+
+== Tick/X 对钩及交叉
+
+✗ :: U+2717     BALLOT X (cross)
+✘ :: U+2718     HEAVY BALLOT X (bold cross)
+☒ :: U+2612     BALLOT BOX WITH X (square with cross)
+× :: U+00D7     multiplication sign
+⨯ :: U+2A2F     cross product also known as Gibbs vector product
+☐ :: U+2610     BALLOT BOX (square)
+✓ :: U+2713     check mark
+✔ :: U+2714     heavy check mark
+☑ :: U+2611     ballot box with check
+
+== 圆形
+
+○ :: U+25CB     WHITE CIRCLE
+● :: U+25CF     BLACK CIRCLE
+◯ :: U+25EF     LARGE CIRCLE
+⊕ :: U+2295     CIRCLED PLUS
+⊖ :: U+2296     CIRCLED MINUS
+⊗ :: U+2297     CIRCLED TIMES
+⊘ :: U+2298     CIRCLED DIVISION SLASH
+⊙ :: U+2299     CIRCLED DOT OPERATOR
+⊚ :: U+229A     CIRCLED RING OPERATOR
+⊛ :: U+229B     CIRCLED ASTERISK OPERATOR
+⊜ :: U+229C     CIRCLED EQUALS
+⊝ :: U+229D     CIRCLED DASH
+
+== 方形
+
+☐ :: U+2610     BALLOT BOX (square)
+☑ :: U+2611     ballot box with check
+☒ :: U+2612     BALLOT BOX WITH X (square with cross)
+⊞ :: U+229E     SQUARED PLUS
+⊟ :: U+229F     SQUARED MINUS
+⊠ :: U+22A0     SQUARED TIMES
+⊡ :: U+22A1     SQUARED DOT OPERATOR
+◻ :: U+25FB     WHITE MEDIUM SQUARE
+◼ :: U+25FC     BLACK MEDIUM SQUARE
+◽ :: U+25FD     WHITE MEDIUM SMALL SQUARE
+◾ :: U+25FE     BLACK MEDIUM SMALL SQUARE
+
+== 三角
+
+▷ :: U+25B7     WHITE RIGHT-POINTING TRIANGLE
+◁ :: U+25C1     WHITE LEFT-POINTING TRIANGLE
+◸ :: U+25F8     UPPER LEFT TRIANGLE
+◹ :: U+25F9     UPPER RIGHT TRIANGLE
+◺ :: U+25FA     LOWER LEFT TRIANGLE
+◿ :: U+25FF     LOWER RIGHT TRIANGLE
+
+== 其它（可能支持不好）
+
+⨀ :: U+2A00     N-ARY CIRCLED DOT OPERATOR
+⨁ :: U+2A01     N-ARY CIRCLED PLUS OPERATOR
+⨂ :: U+2A02     N-ARY CIRCLED TIMES OPERATOR
+⦻	:: U+29BB     CIRCLE WITH SUPERIMPOSED X
+★ :: U+2605     实心星
+𝅅 :: U+0001D145 MUSICAL SYMBOL CIRCLE X NOTEHEAD
+
+=== 各种箭头
+
+⇠ :: 8672 21E0
+⇢ :: 8674 21E2
+⇡ :: 8673 21E1
+⇣ :: 8675 21E3
+↞ :: 8606 219E
+↠ :: 8608 21A0
+↟ :: 8607 219F
+↡ :: 8609 21A1
+← :: 8592 2190
+→ :: 8594 2192
+↑ :: 8593 2191
+↓ :: 8595 2193
+↔ :: 8596 2194
+↕ :: 8597 2195
+⇄ :: 8644 21C4
+⇅ :: 8645 21C5
+↢ :: 8610 21A2
+↣ :: 8611 21A3
+⇞ :: 8670 21DE
+⇟ :: 8671 21DF
+↫ :: 8619 21AB
+↬ :: 8620 21AC
+⇜ :: 8668 21DC
+⇝ :: 8669 21DD
+↚ :: 8602 219A
+↛ :: 8603 219B
+↮ :: 8622 21AE
+↭ :: 8621 21AD
+
+=== 形状
+
+⇦ :: 8678 21E6
+⇨ :: 8680 21E8
+⇧ :: 8679 21E7
+⇩ :: 8681 21E9
+↷ :: 8631 21B7
+↶ :: 8630 21B6
+↻ :: 8635 21BB
+↺ :: 8634 21BA
+⟳ :: 10227 27F3
+⟲ :: 10226 27F2
+⟰ :: 10224 27F0
+⟱ :: 10225 27F1
+↵ :: 8629 21B5
+↯ :: 8623 21AF
+⇵ :: 8693 21F5
+
+=== 向右的箭头
+
+➔ :: 10132 2794
+➙ :: 10137 2799
+➨ :: 10152 27A8
+➲ :: 10162 27B2
+➜ :: 10140 279C
+➞ :: 10142 279E
+➟ :: 10143 279F
+➠ :: 10144 27A0
+➤ :: 10148 27A4
+➥ :: 10149 27A5
+➦ :: 10150 27A6
+➧ :: 10151 27A7
+➵ :: 10165 27B5
+➸ :: 10168 27B8
+➼ :: 10172 27BC
+➽ :: 10173 27BD
+➺ :: 10170 27BA
+➳ :: 10163 27B3
+➾ :: 10174 27BE
+
+=== 基本形状
+
+▲ :: 9650 25B2
+► :: 9658 25BA
+
+=== 网页常用符号
+
+特殊符号：·⊙①？◎Θ⊙*○¤㊣㈱＠の*□*☆** ▲△▼▽⊿
+▂ ▃ ▄ ▆ * * ▉ ▊▋▌▍▎▏* 回 □ **≡
+↑↓→←↘↙♀♂┇┅‖$ @ * & # ※ 卍 卐 ∞Ψ §∮ № ⌒ ＊
+░ ▒ ▣ ▤ ▥ ▦ ▧ ▨ ▩ ▪ ▫ ▬ * * ◈ ◎ * ◐ ◑ ☉ ☎ ☏ ☜ ☞ ☺ ☻ ☼ ♠ ♡ ♢ ♣ ♤ ♥ ♦ ♧ ♨ ♩ ♪ ♫ ♬ ♭♯
+
+*标点符号： ．。，、；：？！ˉˇ¨`~ 々～‖∶＂＇｀｜·… — ～ - 〃
+‘’“”〝〞〔〕〈〉《》「」『』〖〗【】（）［］｛｝︻︼﹄﹃
+
+*数学符号： ＋－×÷﹢﹣±／＝ ∥∠ ≌ ∽ ≦ ≧ ≒﹤﹥ ≈ ≡ ≠ ＝ ≤ ≥ ＜ ＞ ≮ ≯
+∷ ∶ ∫ ∮ ∝ ∞ ∧ ∨ ∑ ∏ ∪ ∩ ∈ ∵ ∴ ⊥ ∥ ∠ ⌒ ⊙ √∟⊿ ㏒ ㏑ ％ ‰
+
+*单位符号：㎎ ㎏ ㎜ ㎝ ㎞ ㎡ ㏄ ㏎ ㏑ ㏒ ㏕ ℡ ％ ‰ ℃ ℉ °′″＄ ￡ ￥ ￠ ♂ ♀℅
+
+*数字序号：① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ㈠ ㈡ ㈢ ㈣ ㈤ ㈥ ㈦ ㈧ ㈨ ㈩ №
+⑴ ⑵ ⑶ ⑷ ⑸ ⑹ ⑺ ⑻ ⑼ ⑽ ⑾ ⑿ ⒀ ⒁ ⒂ ⒃ ⒄ ⒅ ⒆ ⒇
+⒈ ⒉ ⒊ ⒋ ⒌ ⒍ ⒎ ⒏ ⒐ ⒑ ⒒ ⒓ ⒔ ⒕ ⒖ ⒗ ⒘ ⒙ ⒚ ⒛
+Ⅰ Ⅱ Ⅲ Ⅳ Ⅴ Ⅵ Ⅶ Ⅷ Ⅸ Ⅹ Ⅺ Ⅻ ⅰ ⅱ ⅲ ⅳ ⅴ ⅵ ⅶ ⅷ ⅸ ⅹ
+
+*希腊字母：Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω
+          α β γ δ ε ζ ν ξ ο π ρ σ η θ ι κ λ μ τ υ φ χ ψ ω
+
+*俄语字符：А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я
+          а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я
+
+*汉语拼音：ā á ǎ à ō ó ǒ ò ē é ě è ī í ǐ ì ū ú ǔ ù ǖ ǘ ǚ ǜ ü ê ɑ  ń ň ǹ ɡ
+ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ
+
+*中文字符：
+偏旁部首：横起：夬丅乛   竖起：丄丩乚   撇起：夊亅亇厃々   捺起：丂
+零 壹 贰 叁 肆 伍 陆 柒 捌 玖 拾 佰 仟 万 亿 吉 太 拍 艾 分 厘 毫 微
+卍 卐 卄 巜 弍 弎 弐 朤 氺 曱 甴 囍 兀 々 〆 の ぁ 〡 〢 〣 〤 〥 〦 〧 〨 〩
+
+*日语：ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろゎわゐゑをん
+
+*注音码：ァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶ
+
+*绘表符号：─━│┃┄┅┆┇┈┉┊┋┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛
+├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻
+┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋
+═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬╳
+╔ ╗╝╚ ╬ ═ ╓ ╩ ┠ ┨┯ ┷┏ ┓┗ ┛┳⊥﹃﹄┌╭╮╯╰
+
+表情符号：*^_^* ^*^ ^-^ ^_^ ^︵^
