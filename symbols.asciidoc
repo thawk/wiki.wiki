@@ -97,23 +97,12 @@ word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码
 ↮ :: 8622 21AE
 ↭ :: 8621 21AD
 
-=== 形状
+=== 制表符（TAB）
 
-⇦ :: 8678 21E6
-⇨ :: 8680 21E8
-⇧ :: 8679 21E7
-⇩ :: 8681 21E9
-↷ :: 8631 21B7
-↶ :: 8630 21B6
-↻ :: 8635 21BB
-↺ :: 8634 21BA
-⟳ :: 10227 27F3
-⟲ :: 10226 27F2
-⟰ :: 10224 27F0
-⟱ :: 10225 27F1
-↵ :: 8629 21B5
-↯ :: 8623 21AF
-⇵ :: 8693 21F5
+↹ :: U+21B9 leftwards arrow to bar over rightwards arrow to bar ("tab with shift tab")
+⇆ :: U+21C6 leftwards arrow over rightwards arrow
+⇤ :: U+21E4 leftwards arrow to bar ("leftward tab")
+⇥ :: U+21E5 rightwards arrow to bar ("rightward tab")
 
 === 向右的箭头
 
@@ -136,6 +125,24 @@ word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码
 ➺ :: 10170 27BA
 ➳ :: 10163 27B3
 ➾ :: 10174 27BE
+
+=== 形状
+
+⇦ :: 8678 21E6
+⇨ :: 8680 21E8
+⇧ :: 8679 21E7
+⇩ :: 8681 21E9
+↷ :: 8631 21B7
+↶ :: 8630 21B6
+↻ :: 8635 21BB
+↺ :: 8634 21BA
+⟳ :: 10227 27F3
+⟲ :: 10226 27F2
+⟰ :: 10224 27F0
+⟱ :: 10225 27F1
+↵ :: 8629 21B5
+↯ :: 8623 21AF
+⇵ :: 8693 21F5
 
 === 基本形状
 
