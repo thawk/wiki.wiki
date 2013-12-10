@@ -81,6 +81,13 @@ HTML属性等信息。
 @Html.DropDownList("sExpenseType", new SelectList(Model.ecTypeList, "id", "expensetype"), "请选择费用名称", new { @class = "txt" })
 ----
 
+== 在Controller构造时，取得一个目录的绝对路径
+
+[source,c#]
+----
+temp = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TheFolder");
+----
+
 == 利用WebGridMvc进行分页显示
 
 需要为项目加入WebGrid Mvc包才能使用。
@@ -94,6 +101,7 @@ HTML属性等信息。
   var grid = Html.ServerPagedGrid(
       Model.AccountsDetailList,
       Model.PagingInfo.TotalItems,
+      canSort: false,   // 不可以点表头排序
       rowsPerPage: Model.PagingInfo.ItemsPerPage);
 
   @grid.GetHtml(
@@ -130,4 +138,8 @@ HTML属性等信息。
     )
 }
 ----
+
+== 其它
+
+Url.ActionLink
 
