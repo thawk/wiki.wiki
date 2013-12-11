@@ -2,6 +2,12 @@
 
 本文档中部分命令是vim自带的，部分是通过插件提供的。
 
+本文档所使用的vim配置可在 https://github.com/thawk/dotvim 上找到。
+
+== 配置文件定制
+
+所有插件都通过NeoBundle插件进行模块化管理，可以在vimrc中注释相应的NeoBundle行禁用指定的插件。
+
 == 常用热键
 
 .基本操作（都在normal模式下输入）
@@ -189,6 +195,6 @@ src :: 生成CPP文件框架，适用于目录层次中有src目录，头文件�
 fc :: 生成文件头的Doxygen注释
 h1/h2/h3 :: 依次为sscc::util/sscc::trade::share/sscc::trade::tcs::core下的文件生成头文件框架（依次取1/2/3层目录名作为namespace）
 c1/c2/c3 :: 与h1/h2/h3类似，但生成的是CPP文件框架
-sut1/sut2/sut3 :: 与h1/h2/h3类似，但生成的是单元测试文件框架（sut代表sscc unittest）
+sut2/sut2/sut3 :: 与h1/h2/h3类似，但生成的是单元测试文件框架（sut代表sscc unittest）
 stc1/stc2/stc3 :: 与h1/h2/h3类似，但生成的是单元测试文件中的一个单元测试案例（sscc test case）
 
