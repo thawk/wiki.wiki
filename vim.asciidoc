@@ -145,6 +145,7 @@ gc\{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词
 
 === 编译
 
+:make :: 编译。有失败时，可以通过:copen打开错误列表，并使用<F11>/<F12> 查看下一个/上一个错误。make后可以加上命令行参数，如make unittest，make debug之类的
 \tm :: 调用:make，编译当前项目
 \tt :: 调用:make unittest，执行当前项目的单元测试
 \ts :: 调用:make stage
