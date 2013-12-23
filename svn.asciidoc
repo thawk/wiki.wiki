@@ -1,0 +1,27 @@
+= SVN技巧收集
+
+== revision关键字
+
+HEAD :: 版本库中的最新版本
+
+BASE :: 本地文件修改前的版本
+
+COMMITTED :: BASE或之前最近一次有内容修改的版本
+
+PREV :: 最近一次修改前的版本。即++COMMITTED-1++
+
+{日期} :: 指定特定日期或时间内的最新一个版本，支持ISO-8601及其它一些格式
+
+  $ svn checkout -r {2006-02-17}
+  $ svn checkout -r {15:30}
+  $ svn checkout -r {15:30:00.200000}
+  $ svn checkout -r {"2006-02-17 15:30"}
+  $ svn checkout -r {"2006-02-17 15:30 +0230"}
+  $ svn checkout -r {2006-02-17T15:30}
+  $ svn checkout -r {2006-02-17T15:30Z}
+  $ svn checkout -r {2006-02-17T15:30-04:00}
+  $ svn checkout -r {20060217T1530}
+  $ svn checkout -r {20060217T1530Z}
+  $ svn checkout -r {20060217T1530-0500}
+
+

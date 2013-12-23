@@ -4,6 +4,7 @@
 
 * link:wiki/vim[VIM技巧收集]
 * link:wiki/tmux[tmux技巧收集]
+* link:wiki/svn[svn技巧收集]
 * link:wiki/javascript[Javascript技巧收集]
 * link:wiki/C%23技巧收集[C#技巧收集]
 
