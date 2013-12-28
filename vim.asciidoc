@@ -160,7 +160,7 @@ gc\{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词
 
 === 编译
 
-:make :: 编译。有失败时，可以通过:copen打开错误列表，并使用<F11>/<F12> 查看下一个/上一个错误。make后可以加上命令行参数，如make unittest，make debug之类的
+ :make :: 编译。有失败时，可以通过:copen打开错误列表，并使用<F11>/<F12> 查看下一个/上一个错误。make后可以加上命令行参数，如make unittest，make debug之类的
 \tm :: 调用:make，编译当前项目
 \tt :: 调用:make unittest，执行当前项目的单元测试
 \ts :: 调用:make stage
@@ -169,12 +169,12 @@ gc\{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词
 
 == 命令行
 
-:Dox :: 把光标放在函数定义上，执行本命令可以生成函数对应的Doxygen注释框架
-:A :: 在.h/.cpp文件之间进行切换
-:make :: 编译
-:copen :: 打开编译结果窗口。在quickfix窗口中，可以用<F11>/<F12>在各出错行之间来回移动。g<F11>/g<F12>可以跳到下一个/上一个不同的文件名
-:b word :: 切换到包含word的缓冲区
-:nohl :: 取消高亮显示当前搜索内容
+ :Dox :: 把光标放在函数定义上，执行本命令可以生成函数对应的Doxygen注释框架
+ :A :: 在.h/.cpp文件之间进行切换
+ :make :: 编译
+ :copen :: 打开编译结果窗口。在quickfix窗口中，可以用<F11>/<F12>在各出错行之间来回移动。g<F11>/g<F12>可以跳到下一个/上一个不同的文件名
+ :b word :: 切换到包含word的缓冲区
+ :nohl :: 取消高亮显示当前搜索内容
 
 == 代码折叠（Folding）
 
@@ -220,11 +220,11 @@ stc1/stc2/stc3 :: 与h1/h2/h3类似，但生成的是单元测试文件中的一
 
 == 其它
 
-\:f 或 <C-G> :: 查看当前文件名
+ :f 或 <C-G> :: 查看当前文件名
 \{count}<C-G> :: 查看当前文件名。如果count>1则同时输出当前缓冲区编号及文件全路径
 g<C-G> :: 查看当前光标位置（行、列、word、byte）
-\:h quickref :: 查看VIM内置的Quick reference guide文档，包含所有内置热键、命令、选项等
-\:h tips :: 查看内置的TIPS文档
+ :h quickref :: 查看VIM内置的Quick reference guide文档，包含所有内置热键、命令、选项等
+ :h tips :: 查看内置的TIPS文档
 
 == vimdiff
 
