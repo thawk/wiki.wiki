@@ -220,11 +220,11 @@ stc1/stc2/stc3 :: 与h1/h2/h3类似，但生成的是单元测试文件中的一
 
 == 其它
 
-:f 或 <C-G> :: 查看当前文件名
-{count}<C-G> :: 查看当前文件的全路径。如果count>1则同时输出当前缓冲区编号
+\:f 或 <C-G> :: 查看当前文件名
+\{count}<C-G> :: 查看当前文件名。如果count>1则同时输出当前缓冲区编号及文件全路径
 g<C-G> :: 查看当前光标位置（行、列、word、byte）
-:h quickref :: 查看VIM内置的Quick reference guide文档，包含所有内置热键、命令、选项等
-:h tips :: 查看内置的TIPS文档
+\:h quickref :: 查看VIM内置的Quick reference guide文档，包含所有内置热键、命令、选项等
+\:h tips :: 查看内置的TIPS文档
 
 == vimdiff
 
