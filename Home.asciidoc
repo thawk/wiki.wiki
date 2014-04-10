@@ -7,6 +7,7 @@
 * link:wiki/svn[svn技巧收集]
 * link:wiki/javascript[Javascript技巧收集]
 * link:wiki/C%23技巧收集[C#技巧收集]
+* link:wiki/kindle[kindle技巧收集]
 
 * link:wiki/MVC技巧收集[MVC技巧收集]
 

@@ -1,0 +1,17 @@
+= Kindow PaperWhite 2
+
+== 使用老牛样式字体
+
+=== 多看系统
+
+把字体拷贝到++DK_System/xKindle/res/userfonts++下即可。
+
+=== 原生系统
+
+. 把字体拷贝到根目录的++fonts++目录下
+. 根目录下新建一个名为++USE_ALT_FONTS++的无扩展名的空文本文件
+. 重启机器，系统会识别这些字体
+
+== EPUB 3不能识别&nbsp;
+
+EPUB 3改为HTML 5而非EPUB 2使用的XHTML，因此不能识别++&nbsp;++，改用++&#160;++即可。
