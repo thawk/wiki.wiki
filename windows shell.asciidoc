@@ -16,6 +16,28 @@
 
 === 百分号用++%%++进行转义
 
+=== 进程管理
+
+* 列出进程：tasklist
+* 杀进程：taskkill
++
+----
+taskkill /pid 进程号
+taskkill /pid 进程号 /f
+----
+
+=== 捕捉命令的输出
+
+----
+for /f "delims=" %%i in ('command') do set output=%%i
+----
+
+=== 找一个命令（类似于Linux下的which）
+
+----
+where python
+----
+
 == PowerShell
 
 === 启动一个有Visual Studio环境设置的powershell
