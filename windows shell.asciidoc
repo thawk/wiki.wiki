@@ -38,6 +38,12 @@ for /f "delims=" %%i in ('command') do set output=%%i
 where python
 ----
 
+=== 把console设为UTF-8编码
+
+----
+chcp 65001
+----
+
 == PowerShell
 
 === 启动一个有Visual Studio环境设置的powershell
