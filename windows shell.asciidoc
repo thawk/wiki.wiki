@@ -109,3 +109,20 @@ winrm id -r:machinename -u:Administrator
 ----
 psexec \\192.168.74.170 cmd /c (cd /d t:\workspace\cs ^& dir)
 ----
+
+== 解决msys的中文问题
+
+* 解决中文显示问题
++
+[source,sh]
+----
+mkdir /etc/profile.d
+echo "alias ls='ls --show-control-chars -F --color=tty'" > /etc/profile.d/chinese.sh
+----
+
+* 解决中文输入问题
++
+[source,sh]
+----
+echo "set meta-flag on" >> /etc/inputrc
+----
