@@ -346,6 +346,10 @@ app.directive("modalShow", function ($parse) {
 
 把scope中的showDialog设为true，就会弹出对话框。
 
+=== 解决ng-repeat的内存泄漏
+
+把+++ng-repeat="item in items"+++改为+++ng-repeat="item in items track by $index"+++
+
 == prototype
 
 === 按ID取元素
