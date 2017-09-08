@@ -1,0 +1,34 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= AutoHotkey
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== AutoHotkey脚本
+
+=== 脚本编码
+
+如果要支持UTF-8，应保存为**`UTF-8 BOM`**。
+
+== 用AutoHotkey编写的几个工具
+
+=== RunZ
+
+* https://github.com/goreliu/runz
+** ★陌辞寒
+
+=== VimDesktop
+
+* 2.0
+** https://git.oschina.net/linxinhong/VimDesktop
+
+* ★陌辞寒版本
+** https://github.com/goreliu/vimdesktop
+
+=== QuickZ
+
+* http://git.oschina.net/linxinhong/QuickZ

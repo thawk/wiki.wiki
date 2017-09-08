@@ -1,0 +1,1053 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= bash
+
+== bash基本用法
+
+=== 防止意外按Ctrl-D退出shell
+
+[source,sh]
+----
+export IGNOREEOF=1
+----
+
+=== bash_completion
+
+* https://alioth.debian.org/projects/bash-completion/
+* https://wiki.debian.org/Teams/BashCompletion
+
+=== 解决bash_completion补全时，在$前加上反斜杠
+
+使用shell-expand-line (Alt-Ctrl-e)
+
+=== 重定向
+
+* ++2>++ 重定向标准错误
+* ++2>&1++ 重定向标准错误到标准输出
+* ++>&++ 把标准输出和标准错误同时重定向
+
+=== 特殊字符
+
+* ++|++ 管道
+* ++&&++ 与
+* ++||++ 或
+* ++;++ 命令分隔符
+
+=== 文件名补全时，忽略.svn目录
+
+[source,sh]
+----
+export FIGNORE=.svn
+----
+
+或者
+
+在.bashrc中加入
+
+[source,sh]
+----
+bind 'set match-hidden-files off'
+----
+
+== bash中的数组
+
+=== 字符串转换为数组
+
+[source,sh]
+----
+b="abc def ghi"
+a=($b)
+echo ${#a[*]}
+echo ${a[*]}
+echo ${a[0]} ${a[1]} ${a[2}
+
+for i in $(seq 0 $((${#a[*]} - 1))); do
+  echo "a[$i] = \"${a[$i]}\""
+done
+----
+
+=== push
+
+[source,sh]
+----
+array0=( "${array0[@]}" "new1" )
+# or
+array0[${#array0[*]}]="new2"
+----
+
+=== pop
+
+[source,sh]
+----
+unset array2[${#array2[@]}-1]	#  Arrays are zero-based,
+----
+
+=== 添加第一个元素时防止"unbound variable"错误
+
+在使用了"set -u" or "set -o nounset"时，如果数组为空，${array[@]}会产
+生unbound variable错误，可以使用 ${array[@]-} 来避免
+
+=== 把目录列表变为数组
+
+[source,sh]
+----
+array=(`ls`)
+----
+
+=== sorting arrays
+
+http://codesnippets.joyent.com/posts/show/1592
+
+[source,sh]
+----
+export PATH="$(/usr/sbin/sysctl -n user.cs_path)"
+
+export IFS=$'\n'
+#export IFS=$' \t\n'
+
+ar1=('g h c' abc def 123)
+ar2=('1 2 3' ABC ghc DEF)
+ar3=('-x' '! & ?' $'a test\nsentence' $'another test\nsentence\n.' a64bitapp a32bitapp)
+
+printf "%s\n" "${#ar1[@]}" "${#ar2[@]}" "${#ar3[@]}"  
+
+
+# ar3
+for ((i=0; i < "${#ar3[@]}"; i++)); do echo "${ar3[$i]}"; done | sort | nl
+for ((i=0; i < "${#ar3[@]}"; i++)); do echo ${ar3[$i]}; done | sort | nl
+for ((i=0; i < "${#ar3[@]}"; i++)); do echo "${ar3[$i]}" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+for ((i=0; i < "${#ar3[@]}"; i++)); do printf -- "${ar3[$i]}\n" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+
+
+# sort a single array
+ar3sorted=( $(for ((i=0; i < "${#ar3[@]}"; i++)); do echo ${ar3[$i]}; done | sort) )
+for ((i=0; i < "${#ar3sorted[@]}"; i++)); do echo "${ar3sorted[$i]}" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+for ((i=0; i < "${#ar3sorted[@]}"; i++)); do printf "%s\n" "${ar3sorted[$i]}" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+
+
+# adding \000\n as array item delimiter
+printf "%s\000\n" "${ar3[@]}"  | sed -n -e 'l'
+printf "%s\000\n" "${ar3[@]}"  | ruby -n -e 'p $_.to_s'
+printf "%s\000\n" "${ar3[@]}"  | ruby -0777 -n -e 'p $_.to_s'
+printf "%s\000\n" "${ar3[@]}" | sed -e :a -e '$!N; s/\n/NEWLINE/g; ta' | ruby -n -e 'p $_.to_s'
+printf "%s\000\n" "${ar3[@]}" | sed -e :a -e '$!N; s/\n/NEWLINE/g; ta' | tr '\000' '\n' | sed -e 's/^NEWLINE//' | ruby -n -e 'p $_.to_s'
+
+
+ar3sorted=( $(printf "%s\000\n" "${ar3[@]}" | sed -e :a -e '$!N; s/\n/NEWLINE/g; ta' | tr '\000' '\n' | sed -e 's/^NEWLINE//' | sort) )
+for ((i=0; i < "${#ar3sorted[@]}"; i++)); do printf -- "${ar3sorted[$i]//NEWLINE/\n}" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+
+
+# sort multiple arrays; convert embedded newline characters into single spaces
+ar4=( $(printf "%s\n\000" "${ar1[@]}" "${ar2[@]}" "${ar3[@]}" | tr '\n' ' ' | tr '\000' '\n' | sort) )
+
+# sort multiple arrays; preserve embedded newline characters as NEWLINE
+ar4=( $(printf "%s\000\n" "${ar1[@]}" "${ar2[@]}" "${ar3[@]}" | sed -e :a -e '$!N; s/\n/NEWLINE/g; ta' | tr '\000' '\n' | sed -e 's/^NEWLINE//' | sort) )
+
+
+printf "%s\n" "${#ar4[@]}"  
+printf "%s\n" "${ar4[@]}" | nl  
+
+for ((i=0; i < "${#ar4[@]}"; i++)); do echo ${ar4[$i]//NEWLINE/\\n}; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do echo -e ${ar4[$i]//NEWLINE/\\n}; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do printf -- ${ar4[$i]//NEWLINE/\\n}"\n"; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do printf -- "${ar4[$i]//NEWLINE/\n}\n"; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do printf "%s\n" ${ar4[$i]//NEWLINE/\\n}; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do printf -- "${ar4[$i]//NEWLINE/\n}\n" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+for ((i=0; i < "${#ar4[@]}"; i++)); do printf "%s\n" "${ar4[$i]//NEWLINE/\n}" | ruby -0777 -n -e 'p $_.to_s'; done | nl
+----
+
+=== 关联数组 associative array
+
+[source,sh]
+----
+# 只能通过declear -A声明关联数组
+declare -A a
+a['abc']='ABC'
+a['bcd']='BCD'
+
+echo "${a[@]}"
+echo "${a[abc]}"
+echo "${a[bcd]}"
+
+for key in ${!a[@]}; do
+    echo "$key => ${a[$key]}"
+done
+----
+
+NOTE: for key in ${!a[@]} 得到的是关联数组的keys
+NOTE: for key in ${a[@]}  得到的是关联数组的values
+
+=== 间接引用数组
+
+[source,sh]
+----
+a=("a a" "b b" "c c")
+b="a[@]"
+for i in "${!b}"; do
+  echo $i
+done
+----
+
+=== 间接引用赋值
+
+[source,sh]
+----
+ref=realvariable
+read $ref <<< "contents"
+----
+
+[source,sh]
+----
+ref=realvariable
+printf -v $ref "contents"
+----
+
+[source,sh]
+----
+aref=realarray
+read -a $aref <<< "words go into array elements"
+echo "${realarray[1]}"   # prints "go"
+----
+
+=== 遍历数组
+
+[source,sh]
+----
+for name in ${names[@]}
+do
+echo $name
+# other stuff on $name
+done
+----
+
+=== 两个数组相减
+
+[source,sh]
+----
+a=( a b c d e f g )
+b=( a c e g z ) 
+c=( $(comm -23 <( printf "%s\n" "${a[@]}" ) <( printf "%s\n" "${b[@]}") ) ) 
+----
+
+=== 判断一个key是否在数组中（普通数组或关联数组均可）
+
+[source,sh]
+----
+if test "${myArray['key_or_index']+isset}"
+then
+    echo "yes"
+else
+    echo "no"
+fi;
+----
+
+也可以用
+
+[source,sh]
+----
+if [ "${myArray['key_or_index']+isset}" ]
+----
+Basically what ${array[key]+isset} does is
+
+* if array[key] is set, return isset
+* if array[key] is not set, return nothing
+
+.解释
+
+* ${parameter:+word} : If parameter is null or unset, nothing is substituted, otherwise the expansion of word is substituted.
+
+* If the colon is included, the operator tests for both parameter’s existence and that its value is not null; if the colon is omitted, the operator tests only for existence.
+
+=== join
+
+.单字符分隔符
+[source,sh]
+----
+function join_by { local IFS="$1"; shift; echo "$*"; }
+----
+
+.多字符分隔符
+[source,sh]
+----
+function join_by { local d=$1; shift; echo -n "$1"; shift; printf "%s" "${@/#/$d}"; }
+----
+
+== 常用例程
+
+=== 数据读取
+
+==== 用bash读入密码
+
+. 用stty -echo
++
+[source,sh]
+----
+stty -echo
+read -p "Password: " passw
+stty echo
+----
+
+. 用read -s
++
+[source,sh]
+----
+feeds2epub 'Google Reader' -u `read -p "Usename: " user; echo $user` -p `read -s -p "Password: " pass; echo $pass`
+----
+
+==== 读取TAB分隔的文件
+
+可以使用++IFS=$'\t'++来指定域分隔符。++$'\t'++会把引号中的字符的转义符进行替换。
+
+[source,sh]
+----
+#!/bin/sh
+
+cat 下载文件名.asciidoc \
+| while IFS=$'\t' read s t
+do
+    [ -z "$t" ] && continue
+
+    source=/mnt/main/downloads/transmission/download/"$s"
+    target=/mnt/store/movies/new_新电影/"$t"
+
+    [ -e "$target" ] && continue
+
+    echo "$source => $target"
+    ln -s "$source" "$target"
+done
+----
+
+==== 使用read读取其它命令的输出，不产生新shell
+
+由于管道会产生新的sub-shell，因此下列形式的命令中，read读取到的a、b、c变量的值在外面无法访问。
+
+[source,sh]
+----
+command | read a b c
+----
+
+有两种解决方法：
+
+. heredoc
++
+[source,sh]
+----
+read a b c << HERE
+$(command)
+HERE
+----
+
+. 重定向
++
+此方法在redhat 4.6中会出错
++
+[source,sh]
+----
+read a b c < <(command)
+----
+
+==== 使用read时，保留行尾空格
+
+[source,sh]
+----
+while IFS='' read a
+do
+done << HERE
+$(command)
+HERE
+----
+
+==== 解析ini文件
+
+http://ajdiaz.wordpress.com/2008/02/09/bash-ini-parser/
+
+[source,sh]
+----
+cfg.parser () {
+    IFS=$'\n' && ini=( $(<$1) )              # convert to line-array
+    ini=( ${ini[*]//;*/} )                   # remove comments
+    ini=( ${ini[*]/#[/\}$'\n'cfg.section.} ) # set section prefix
+    ini=( ${ini[*]/%]/ \(} )                 # convert text2function (1)
+    ini=( ${ini[*]/=/=\( } )                 # convert item to array
+    ini=( ${ini[*]/%/ \)} )                  # close array parenthesis
+    ini=( ${ini[*]/%\( \)/\(\) \{} )         # convert text2function (2)
+    ini=( ${ini[*]/%\} \)/\}} )              # remove extra parenthesis
+    ini[0]=''                                # remove first element
+    ini[${#ini[*]} + 1]='}'                  # add the last brace
+    eval "$(echo "${ini[*]}")"               # eval the result
+}
+----
+
+用法：
+
+----
+# parse the config file called 'myfile.ini', with the following
+# contents::
+#   [sec2]
+#   var2='something'
+cfg.parser 'myfile.ini'
+ 
+# enable section called 'sec2' (in the file [sec2]) for reading
+cfg.section.sec2
+
+# read the content of the variable called 'var2' (in the file
+# var2=XXX). If your var2 is an array, then you can use
+# ${var[index]}
+echo "$var2"
+----
+
+==== 用shell解释yaml
+
+.脚本
+[source,sh]
+----
+#!/bin/sh
+function parse_yaml {
+   local prefix=$2
+   local s='[[:space:]]*' w='[a-zA-Z0-9_]*' fs=$(echo @|tr @ '\034')
+   sed -ne "s|^\($s\):|\1|" \
+        -e "s|^\($s\)\($w\)$s:$s[\"']\(.*\)[\"']$s\$|\1$fs\2$fs\3|p" \
+        -e "s|^\($s\)\($w\)$s:$s\(.*\)$s\$|\1$fs\2$fs\3|p"  $1 |
+   awk -F$fs '{
+      indent = length($1)/2;
+      vname[indent] = $2;
+      for (i in vname) {if (i > indent) {delete vname[i]}}
+      if (length($3) > 0) {
+         vn=""; for (i=0; i<indent; i++) {vn=(vn)(vname[i])("_")}
+         printf("%s%s%s=\"%s\"\n", "'$prefix'",vn, $2, $3);
+      }
+   }'
+}
+----
+
+.样例
+[source,yaml]
+----
+## global definitions
+global:
+  debug: yes
+  verbose: no
+  debugging:
+    detailed: no
+    header: "debugging started"
+
+## output
+output:
+   file: "yes"
+----
+
+[source,sh]
+----
+parse_yaml sample.yml
+----
+
+will output:
+
+[source,sh]
+----
+global_debug="yes"
+global_verbose="no"
+global_debugging_detailed="no"
+global_debugging_header="debugging started"
+output_file="yes"
+----
+
+.用法
+[source,sh]
+----
+eval $(parse_yaml sample.yml)
+eval $(parse_yaml sample.yml "CONF_")
+----
+
+==== 解析flashget的url
+
+[source,sh]
+----
+sed -e 's!flashget://!!' -e 's!\&[0-9]\+$!!' | base64 -d | iconv -f gbk | sed -e 's/\(\[FLASHGET\]\)\+/\n/g'
+----
+
+=== 参数解释及环境检测
+
+==== 参数扩展
+
+参数长度:: +++${#parameter}+++
+
+得到字符数
+
+去掉前缀:: +++${parameter#word} / ${parameter##word}+++
+
+从头开始，去掉parameter前面与word匹配的部分。\#是最小匹配，\##是最大匹配。
+
+如：
+
+path=/path/to/something.tar.gz
+
++++${path#*/}将得到"path/to/something.tar.gz"，+++
+
++++${path##*/}将得到"something.tar.gz"。+++
+
+去掉后缀:: +++${parameter%word} / ${parameter%%word}+++
+
+从尾开始，去掉parameter后面与word匹配的部分。%是最小匹配，%%是最大匹配。
+
+如：
+
+path=/path/to/something.tar.gz
+
++++${path%.*}将得到"/path/to/something.tar"，+++
+
++++${path%%.*}将得到"/path/to/something"。+++
+
+取文件名的部分:: basename / dirname
+
+字符串替换:: +++${parameter/pat/sub} / ${parameter//pat/sub}+++
+
+前者只替换一个，后者全部替换
+
+==== getopt
+
+[source,sh]
+----
+#!/bin/bash
+
+# A small example program for using the new getopt(1) program.
+# This program will only work with bash(1)
+# An similar program using the tcsh(1) script language can be found
+# as parse.tcsh
+
+# Example input and output (from the bash prompt):
+# ./parse.bash -a par1 'another arg' --c-long 'wow!*\?' -cmore -b " very long "
+# Option a
+# Option c, no argument
+# Option c, argument `more'
+# Option b, argument ` very long '
+# Remaining arguments:
+# --> `par1'
+# --> `another arg'
+# --> `wow!*\?'
+
+# Note that we use `"$@"' to let each command-line parameter expand to a
+# separate word. The quotes around `$@' are essential!
+# We need TEMP as the `eval set --' would nuke the return value of getopt.
+TEMP=`getopt -o ab:c:: --long a-long,b-long:,c-long:: \
+     -n 'example.bash' -- "$@"`
+
+if [ $? != 0 ] ; then echo "Terminating..." >&2 ; exit 1 ; fi
+
+# Note the quotes around `$TEMP': they are essential!
+eval set -- "$TEMP"
+
+while true ; do
+	case "$1" in
+		-a|--a-long) echo "Option a" ; shift ;;
+		-b|--b-long) echo "Option b, argument \`$2'" ; shift 2 ;;
+		-c|--c-long)
+			. c has an optional argument. As we are in quoted mode,
+			. an empty parameter will be generated if its optional
+			. argument is not found.
+			case "$2" in
+				"") echo "Option c, no argument"; shift 2 ;;
+				*)  echo "Option c, argument \`$2'" ; shift 2 ;;
+			esac ;;
+		--) shift ; break ;;
+		*) echo "Internal error!" ; exit 1 ;;
+	esac
+done
+echo "Remaining arguments:"
+for arg do echo '--> '"\`$arg'" ; done
+----
+
+==== getopts
+
+似乎比getopt好。
+
+The getopts utility was chosen in preference to the System V getopt utility because getopts handles option-arguments containing <blank>s.
+
+[source,sh]
+----
+aflag=
+bflag=
+while getopts ab: name
+do
+    case $name in
+    a)    aflag=1;;
+    b)    bflag=1
+          bval="$OPTARG";;
+    ?)    printf "Usage: %s: [-a] [-b value] args\n" $0
+          exit 2;;
+    esac
+done
+if [ ! -z "$aflag" ]; then
+    printf "Option -a specified\n"
+fi
+if [ ! -z "$bflag" ]; then
+    printf 'Option -b "%s" specified\n' "$bval"
+fi
+shift $(($OPTIND - 1))
+printf "Remaining arguments are: %s\n" "$*"
+----
+
+==== 分辨当前操作系统
+
+* https://en.wikipedia.org/wiki/Uname
+
+[source,sh]
+----
+case "$(uname -s)" in
+   Darwin)
+     echo 'Mac OS X'
+     ;;
+
+   Linux)
+     echo 'Linux'
+     ;;
+
+   CYGWIN*|MINGW32*|MSYS*)
+     echo 'MS Windows'
+     ;;
+
+   *)
+     echo 'other OS (or missing cases for above OSs)' 
+     ;;
+esac
+----
+
+.WSL (BashOnWindows)
+
+[source,sh]
+----
+$ uname -s
+Linux
+
+$ cat /proc/version
+Linux version 3.4.0-Microsoft (Microsoft@Microsoft.com) (gcc version 4.7 (GCC) ) #1 SMP PREEMPT Wed Dec 31 14:42:53 PST 2014
+
+$ cat /proc/sys/kernel/osrelease
+3.4.0-Microsoft
+----
+
+https://github.com/Microsoft/BashOnWindows/issues/423#issuecomment-221627364
+
+[source,sh]
+----
+if [ "$(uname -s)" = "Linux" ] && grep "Microsoft\|WSL" /proc/sys/kernel/osrelease > /dev/null
+then
+    echo "WSL"
+fi
+----
+
+==== 判断当前系统是否64位
+
+[source,sh]
+----
+if [ $(uname -m) == 'x86_64' ]; then
+  # 64-bit stuff here
+else
+  # 32-bit stuff here
+fi
+----
+
+==== 检测标准输出是否被重定向
+
+[source,sh]
+----
+if [ -t 1 ] ; then
+  echo stdout is a terminal
+else
+  echo stdout is not a terminal
+fi
+----
+
+==== 用type命令判断一个命令的类型
+
+type [-tpa] name
+
+-t:: 显示name的类型：file/alias/builtin
+-p:: 如果后面接的name为命令，会显示完整文件名或显示为内置命令
+-a:: 在PATH变量定义的路径中，列出所有含有name的命令，包含alias
+
+==== 判断目前的SHELL嵌套层次
+
+~$SHLVL~ 为SHELL层次，从1开始。
+
+=== 小工具
+
+==== 生成UUID
+
+[source,sh]
+----
+uuidgen
+----
+
+==== urlencode
+
+[source,sh]
+----
+echo 测试 | od -t x1 -A n -w1000|tr " " "%"
+----
+
+==== toupper/tolower
+
+[source,sh]
+----
+tr [:lower:] [:upper:]
+tr [:upper:] [:lower:]
+----
+
+==== 取文件长度
+[source,sh]
+----
+#!/bin/bash
+FILENAME=/home/heiko/dummy/packages.txt
+FILESIZE=$(stat -c%s "$FILENAME")
+echo "Size of $FILENAME = $FILESIZE bytes."
+----
+
+==== 生成随机数
+
+[source,sh]
+----
+# 生成10进制
+cat /dev/urandom | od -N10 -An -i
+# 生成16进制
+cat /dev/urandom | od -N10 -An -t x1
+----
+
+==== 进制转换
+
+===== 任何进制转换为10进制
+
+[source,sh]
+----
+echo $((base#number))
+echo $((36#7PS)) # 10000
+----
+
+===== 10进制转换为36进制
+
+[source,sh]
+----
+dec2b36() {
+    b36arr=($(echo {0..9} {A..Z}))
+    while [ ! -z "$1" ]
+    do
+        for i in $(echo "obase=36; $1" | bc)
+        do
+            echo -n ${b36arr[${i#0}]}
+        done
+        echo
+        shift
+    done
+}
+----
+
+===== 10进制和16进制转换
+
+[source,sh]
+----
+dec2hex() {
+    while [ ! -z "$1" ]
+    do
+        printf "%x\n" "$1"
+        shift
+    done
+}
+
+hex2dec() {
+    while [ ! -z "$1" ]
+    do
+        echo $((0x$1))
+        shift
+    done
+}
+----
+
+==== 用bash进行网络掩码转换
+
+255.255.255.0 <=> 24
+
+http://stackoverflow.com/questions/20762575/explanation-of-convertor-of-cidr-to-netmask-in-linux-shell-netmask2cdir-and-cdir
+
+[source,sh]
+----
+mask2cdr ()
+{
+   # Assumes there's no "255." after a non-255 byte in the mask
+   local x=${1##*255.}
+   set -- 0^^^128^192^224^240^248^252^254^ $(( (${#1} - ${#x})*2 )) ${x%%.*}
+   x=${1%%$3*}
+   echo $(( $2 + (${#x}/4) ))
+}
+
+
+cdr2mask ()
+{
+   # Number of args to shift, 255..255, first non-255 byte, zeroes
+   set -- $(( 5 - ($1 / 8) )) 255 255 255 255 $(( (255 << (8 - ($1 % 8))) & 255 )) 0 0 0
+   [ $1 -gt 1 ] && shift $1 || shift
+   echo ${1-0}.${2-0}.${3-0}.${4-0}
+}
+----
+
+==== 列对齐输出（模拟一个表格）
+
+使用++column++命令
+
+[source,sh]
+----
+lsmod | grep '^snd' | column -t
+----
+
+==== 解压zlib数据
+
+[source,sh]
+----
+openssl zlib -d < /tmp/data
+openssl zlib -d -in /tmp/data
+----
+=== 文件和目录操作
+
+==== 删除重复文件
+
+.使用脚本
+
+[source,sh]
+----
+find -not -empty -type f -printf "%s\n" | sort -rn | uniq -d | xargs -I{} -n1 find -type f -size {}c -print0 | xargs -0 md5sum | sort | uniq -w32 --all-repeated=separate
+----
+
+.fdupes
+
+[source,sh]
+----
+fdupes -r ./folder > duplicates_list.txt
+----
+
+==== 查找无效的符号链接
+
+[source,sh]
+----
+find -L . -type l
+# 删除无效的符号链接
+find -L . -type l -print0 | xargs -0 rm
+----
+
+== 脚本片断
+
+=== 使用mktemp创建临时文件或目录
+
+[source,sh]
+----
+tmpdir=`mktemp -d`
+trap "rm -rf '$tmpdir'" EXIT
+----
+
+=== 对文件名或其它字符串中的特殊字符进行转义，生成grep适用的搜索串
+
+[source,sh]
+----
+escaped_filename=`echo "${f}" | sed 's/[]\\.|$(){}?+*^[]/\\\\&/g'`
+grep -E -q "^${escaped_filename}(${hori_tab}|\$)"
+----
+
+=== 把脚本放到后台，daemonize
+
+==== 不完整的方法
+
+(./program.sh </dev/null >/dev/null 2>/dev/null &) &
+
+==== 完整后台化
+
+http://stackoverflow.com/questions/3430330/best-way-to-make-a-shell-script-daemon/29107686#29107686
+
+[source,sh]
+----
+#!/bin/bash
+DEBUG=false
+
+# This part is for fun, if you consider shell scripts fun- and I do.
+trap process_USR1 SIGUSR1
+
+process_USR1() {
+    echo 'Got signal USR1'
+    echo 'Did you notice that the signal was acted upon only after the sleep was done'
+    echo 'in the while loop? Interesting, yes? Yes.'
+    exit 0
+}
+# End of fun. Now on to the business end of things.
+
+print_debug() {
+    whatiam="$1"; tty="$2"
+    [[ "$tty" != "not a tty" ]] && {
+        echo "" >$tty
+        echo "$whatiam, PID $$" >$tty
+        ps -o pid,sess,pgid -p $$ >$tty
+        tty >$tty
+    }
+}
+
+me_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+me_FILE=$(basename $0)
+cd /
+
+#### CHILD HERE --------------------------------------------------------------------->
+if [ "$1" = "child" ] ; then   # 2. We are the child. We need to fork again.
+    shift; tty="$1"; shift
+    $DEBUG && print_debug "*** CHILD, NEW SESSION, NEW PGID" "$tty"
+    umask 0
+    $me_DIR/$me_FILE XXrefork_daemonXX "$tty" "$@" </dev/null >/dev/null 2>/dev/null &
+    $DEBUG && [[ "$tty" != "not a tty" ]] && echo "CHILD OUT" >$tty
+    exit 0
+fi
+
+##### ENTRY POINT HERE -------------------------------------------------------------->
+if [ "$1" != "XXrefork_daemonXX" ] ; then # 1. This is where the original call starts.
+    tty=$(tty)
+    $DEBUG && print_debug "*** PARENT" "$tty"
+    setsid $me_DIR/$me_FILE child "$tty" "$@" &
+    $DEBUG && [[ "$tty" != "not a tty" ]] && echo "PARENT OUT" >$tty
+    exit 0
+fi
+
+##### RUNS AFTER CHILD FORKS (actually, on Linux, clone()s. See strace -------------->
+                               # 3. We have been reforked. Go to work.
+exec >/tmp/outfile
+exec 2>/tmp/errfile
+exec 0</dev/null
+
+shift; tty="$1"; shift
+
+$DEBUG && print_debug "*** DAEMON" "$tty"
+                               # The real stuff goes here. To exit, see fun (above)
+$DEBUG && [[ "$tty" != "not a tty" ]]  && echo NOT A REAL DAEMON. NOT RUNNING WHILE LOOP. >$tty
+
+$DEBUG || {
+while true; do
+    echo "Change this loop, so this silly no-op goes away." >/dev/null
+    echo "Do something useful with your life, young man." >/dev/null
+    sleep 10
+done
+}
+
+$DEBUG && [[ "$tty" != "not a tty" ]] && sleep 3 && echo "DAEMON OUT" >$tty
+
+exit # This may never run. Why is it here then? It's pretty.
+     # Kind of like, "The End" at the end of a movie that you
+     # already know is over. It's always nice.
+----
+
+.精简
+
+[source,sh]
+----
+#!/bin/bash
+me_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+me_FILE=$(basename $0)
+cd /
+
+#### CHILD HERE --------------------------------------------------------------------->
+if [ "$1" = "child" ] ; then   # 2. We are the child. We need to fork again.
+    shift; tty="$1"; shift
+    umask 0
+    $me_DIR/$me_FILE XXrefork_daemonXX "$tty" "$@" </dev/null >/dev/null 2>/dev/null &
+    exit 0
+fi
+
+##### ENTRY POINT HERE -------------------------------------------------------------->
+if [ "$1" != "XXrefork_daemonXX" ] ; then # 1. This is where the original call starts.
+    tty=$(tty)
+    setsid $me_DIR/$me_FILE child "$tty" "$@" &
+    exit 0
+fi
+
+##### RUNS AFTER CHILD FORKS (actually, on Linux, clone()s. See strace -------------->
+                               # 3. We have been reforked. Go to work.
+exec >/tmp/outfile
+exec 2>/tmp/errfile
+exec 0</dev/null
+
+shift; tty="$1"; shift
+# you can output stuff using >$tty
+
+# work begins here
+----
+
+=== 取当前脚本路径
+
+[source,sh]
+----
+$(dirname "$(readlink -f "$0")")"
+----
+
+=== 取当前脚本名称（支持bash和zsh）
+
+[source,sh]
+----
+if [ -s $BASH ]; then
+    file_name=${BASH_SOURCE[0]}
+elif [ -s $ZSH_NAME ]; then
+    file_name=${(%):-%x}
+fi
+----
+
+== 其它技巧
+
+=== 脚本的追踪与调试
+
+sh的几个有用参数：
+
+-n:: 不要执行脚本，仅查询语法问题
+-v:: 在执行脚本前，先将脚本的内容输出屏幕上
+-x:: 在执行每条语句后，先将命令显示在屏幕上
+
+=== vim的bashsupport插件
+
+http://www.vim.org/scripts/script.php?script_id=365
+
+可以配合bashdb进行调试
+
+=== 让bash completer正确处理冒号
+
+把冒号从COMP_WORDBREAKS中移除即可
+
+[source,sh]
+----
+export COMP_WORDBREAKS=${COMP_WORDBREAKS//:}
+----
+
+=== acroread会导致bash_completion在补全目录时出问题
+
+[source,sh]
+----
+sudo sed -i "s/_filedir/_filedir_acroread/" /etc/bash_completion.d/acroread
+----
+
+=== 在命令提示符前显示上个命令的返回值
+
+[source,sh]
+----
+PROMPT_COMMAND='RET=$?; if [[ $RET = 0 ]]; then echo -ne "\033[0;32m$RET\033[0m ;)"; else echo -ne "\033[0;31m$RET\033[0m ;("; fi; echo -n " "'
+----
+
+=== 不自动补全.开头的文件
+
+在``$HOME/.inputrc``中加入：
+
+[source,sh]
+----
+set match-hidden-files off
+----
+
+== Data Science Toolbox 科学数据工具箱
+
+* http://datasciencetoolbox.org/
+
+可以使用``vagrant``安装虚拟机
+
+[source,sh]
+----
+mkdir MyDataScienceToolbox
+cd MyDataScienceToolbox
+vagrant init data-science-toolbox/dst
+vagrant up
+----
+

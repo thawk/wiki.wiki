@@ -1,0 +1,2013 @@
+// vim: filetype=asciidoc fileencoding=utf-8
+= C++ Tips
+:Author: Tommy Tam
+
+== compiler/linker
+
+.g++
+
+enable all warnings and warning as error:
+
+-Wall -Werror
+
+== STL tricks
+
+toupper:: transform(s.begin(), s.end(), s.begin(), ::toupper);
+
+tolower:: transform(s.begin(), s.end(), s.begin(), ::tolower);
+
+trim(head):: s.erase(0, s.find_first_not_of(" \n"));
+
+trim(head):: str.erase(str.begin(), std::find_if(str.begin(), str.end(), std::not1(std::ptr_fun<int, int>(std::isspace))));
+
+trim(tail):: s.erase(s.find_last_not_of(' ') + 1); // 对于尾部没有空格的串是否有问题？
+
+trim(tail):: str.erase(std::find_if(str.rbegin(), str.rend(), std::not1(std::ptr_fun<int, int>(std::isspace))).base(), str.end());
+
+erase all spaces:: s.erase(remove_if(s.begin(),s.end(), bind2nd(equal_to<char>(), ' ')), s.end());
+
+replace string:: s.replace(s.find(sub), sub.size(), "appy ");
+
+start with:: bool startwith = s.compare(0, head.size(), head) == 0;
+
+end with:: bool endwith = s.compare(s.size() - tail.size(), tail.size(), tail) == 0;
+
+string to int:: stringstream(str) >> intVal
+
+string to bool:: stringstream(boolStr) >> boolalpha >> boolVal
+
+concat:: vector<string> vect; cout << accumulate(vect.begin(), vect.end(), string(""));
+
+find file extension:: filename.substr(filename.rfind('.') == std::string::npos ? filename.length() : filename.rfind('.') + 1)
+
+== stream tricks
+
+read a line:: string input; ifstream ifs("input.txt"); getline(ifs, input);
+
+read whole file:: string input(istreambuf_iterator<char>(instream.rdbuf()), istreambuf_iterator<char>());
+
+file duplicate:: fstream fs("temp.txt"); cout << fs.rdbuf();
+
+== 重定向cerr
+
+[source,cpp]
+--------------------
+std::fstream out(...);
+std::streambuf orig = std::cerr.rdbuf(out.rdbuf());
+
+... // use redirected cerr
+
+// restore
+std::cerr.rdbuf(orig);
+--------------------
+
+== 重定向STDERR_FILENO句柄
+
+[source,cpp]
+--------------------
+int fd = open(...);
+if (fd)
+{
+    if (dup2(fd, STDERR_FILENO) != -1)
+    {
+        fcntl(STDERR_FILENO, F_SETFD,
+            fcntl(STDERR_FILENO, F_GETFD) & (~FD_CLOEXEC));
+    }
+        
+}
+--------------------
+
+== Linux下改进程名
+
+http://www.uofr.net/~greg/processname.html
+
+[source,cpp]
+--------------------
+int argv0size = strlen(argv[0]); //Take note of how many chars have been allocated
+...
+strncpy(argv[0],"main-thread-name",argv0size); //replace argv[0][0..argv0size]
+...
+fork(); //make child process
+...
+strncpy(argv[0],"child-thread-name",argv0size); //replace argv[0][0..argv0size]
+--------------------
+
+== compile time assert
+
+[source,cpp]
+--------------------
+#ifndef CTASSERT
+template<bool> struct CTAssert;
+template<> struct CTAssert<true>
+{
+    static void test()
+    {}
+};
+
+#define CTASSERT(b) CTAssert<(b)>::test()
+#endif
+--------------------
+
+== MFC
+=== 字符串与BSTR之间的转换
+
+--
+* CString -> BSTR
+
+. 分配一个新的BSTR
+
+[source,cpp]
+--------------------
+CString strBstrConv = "Sample for CString to BSTR";
+BSTR bstrVariable = strBstrConv.AllocSysString();
+::SysFreeString(bstr);
+--------------------
+
+. 把字符串放到一个原有的BSTR中
+[source,cpp]
+--------------------
+BSTR bstr = ::SysAllocString(L"Golf is fun!");
+
+// create a CAtlString and change the OLE
+// string to the contents of the BSTR
+//typedef CStringT< TCHAR, StrTraitATL< TCHAR > > CAtlString;
+
+CAtlString str("Soccer is best!");
+BSTR bstr2 = str.SetSysString(&bstr);
+
+// Now, both bstr and bstr2 reference a single instance of
+// the "Soccer" string. The "Golf" string has been freed.
+_ASSERT(bstr2 == bstr);
+--------------------
+
+* 其它字符串 -> BSTR
+[source,cpp]
+--------------------
+// Declare a CComBSTR object. Although the argument is ANSI,
+// the constructor converts it into UNICODE.
+CComBSTR bstrMyString( "Hello World" );
+// Convert the string into an ANSI string
+CW2CT szMyString( bstrMyString );
+// Display the ANSI string
+MessageBox( NULL, szMyString, _T("String Test"), MB_OK );
+--------------------
+--
+=== 把命令行中的命令与参数分开（找到参数开始点）
+
+[source,cpp]
+--------------------
+static const TCHAR SPACECHAR  = _T(' ');
+static const TCHAR DQUOTECHAR = _T('\"');
+
+bool inDoubleQuote=false;
+LPTSTR lpszCommandLine = GetCommandLine();
+
+while (*lpszCommandLine > SPACECHAR ||
+       (*lpszCommandLine&&inDoubleQuote)) {
+    /*
+     * Flip the count from 1 to 0 or 0 to 1 if current character
+     * is DOUBLEQUOTE
+     */
+    if (*lpszCommandLine==DQUOTECHAR) inDoubleQuote=!inDoubleQuote;
+#ifdef _MBCS
+    if (_ismbblead(*lpszCommandLine)) {
+        if (lpszCommandLine) {
+            lpszCommandLine++;
+        }
+    }
+#endif  /* _MBCS */
+    ++lpszCommandLine;
+}
+
+/*
+ * Skip past any white space preceeding the second token.
+ */
+while (*lpszCommandLine && (*lpszCommandLine <= SPACECHAR)) {
+    lpszCommandLine++;
+}
+--------------------
+
+=== 在Console程序中使用MFC
+
+# 生成一个MFC项目
+
+# 在项目属性中，C/C++ － 预处理器画面中，从预处理器定义中去掉_WINDOWS，改为_CONSOLE
+
+# 在项目属性中，链接器 － System画面中，把子系统从Windows改为控制台
+
+# 添加_tmain函数
+
+[source,cpp]
+--------------------
+#ifdef _CONSOLE
+    extern int AFXAPI AfxWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,LPTSTR lpCmdLine, int nCmdShow);
+    extern "C" int _tmain( int /*argc*/, TCHAR** /*argv*/, TCHAR** /*envp*/)
+    {
+        static const TCHAR SPACECHAR  = _T(' ');
+        static const TCHAR DQUOTECHAR = _T('\"');
+
+        bool inDoubleQuote=false;
+        LPTSTR lpszCommandLine = GetCommandLine();
+
+        while (*lpszCommandLine > SPACECHAR ||
+               (*lpszCommandLine&&inDoubleQuote)) {
+            /*
+             * Flip the count from 1 to 0 or 0 to 1 if current character
+             * is DOUBLEQUOTE
+             */
+            if (*lpszCommandLine==DQUOTECHAR) inDoubleQuote=!inDoubleQuote;
+#ifdef _MBCS
+            if (_ismbblead(*lpszCommandLine)) {
+                if (lpszCommandLine) {
+                    lpszCommandLine++;
+                }
+            }
+#endif  /* _MBCS */
+            ++lpszCommandLine;
+        }
+
+        /*
+         * Skip past any white space preceeding the second token.
+         */
+        while (*lpszCommandLine && (*lpszCommandLine <= SPACECHAR)) {
+            lpszCommandLine++;
+        }
+
+        return AfxWinMain(GetModuleHandle(NULL), NULL, lpszCommandLine, SW_SHOW);
+    }
+      // remember to instantiate app class
+#endif // _CONSOLE
+--------------------
+
+# 在CWinApp的派生类的InitInstance()函数中，增加对参数的处理
+
+    由于console项目会出现一个控制台，因此在显示图形界面时，要通过CreateProcess加上DETACHED_PROCESS参数重新启动一个新进程，在新进程中显示画面而把原来的进程退掉。
+
+    根据参数进行不同的处理：
+
+    * 无参数时，以/gui参数重新启动一个进程，以便与当前控制台脱离
+    * 参数为/gui时，正常启动图形界面
+    * 参数为其它内容时，调用命令行版本
+
+[source,cpp]
+--------------------
+BOOL Cids2stepApp::InitInstance()
+{
+    /* 在InitInstance()函数中，根据程序的参数决定启动命令行版本还是对话框版本
+     * 根据参数进行不同的处理：
+     * 无参数时，以/gui参数重新启动一个进程，以便与当前控制台脱离
+     * 参数为/gui时，正常启动图形界面
+     * 参数为其它内容时，调用命令行版本
+     */
+
+    CString cmdLine(m_lpCmdLine);
+
+    if (cmdLine == _T("/gui"))
+    {   // 图形界面
+
+        // 如果一个运行在 Windows XP 上的应用程序清单指定要
+        // 使用 ComCtl32.dll 版本 6 或更高版本来启用可视化方式，
+        //则需要 InitCommonControls()。否则，将无法创建窗口。
+        InitCommonControls();
+
+        CWinApp::InitInstance();
+
+        // 标准初始化
+        // 如果未使用这些功能并希望减小
+        // 最终可执行文件的大小，则应移除下列
+        // 不需要的特定初始化例程
+        // 更改用于存储设置的注册表项
+        // TODO: 应适当修改该字符串，
+        // 例如修改为公司或组织名
+        SetRegistryKey(_T("应用程序向导生成的本地应用程序"));
+
+        Cids2stepDlg dlg;
+        m_pMainWnd = &dlg;
+        INT_PTR nResponse = dlg.DoModal();
+        if (nResponse == IDOK)
+        {
+            // TODO: 在此放置处理何时用“确定”来关闭
+            //对话框的代码
+        }
+        else if (nResponse == IDCANCEL)
+        {
+            // TODO: 在此放置处理何时用“取消”来关闭
+            //对话框的代码
+        }
+    } else if (cmdLine.IsEmpty())
+    {   // 没有命令行参数，另起一个进程执行图形界面
+        // 由于console项目会出现一个控制台，因此在显示图形界面时，
+        // 要通过CreateProcess加上DETACHED_PROCESS参数重新启动一个新进程，
+        // 在新进程中显示画面而把原来的进程退掉，从而解除了原来的控制台
+
+        CString newCmdLine = GetCommandLine();
+        newCmdLine += _T(" /gui");
+
+        vector<TCHAR>   vecCmdLine(newCmdLine.GetString(), newCmdLine.GetString() + newCmdLine.GetLength() + 1);
+
+        PROCESS_INFORMATION pi;
+        STARTUPINFO si;
+
+        memset(&pi, 0, sizeof(pi));
+        memset(&si, 0, sizeof(si));
+        si.cb = sizeof(si);
+
+        ::CreateProcess(
+            NULL,
+            &vecCmdLine.front(),
+            NULL,
+            NULL,
+            FALSE,
+            DETACHED_PROCESS,
+            NULL,
+            NULL,
+            &si,
+            &pi);
+    } else
+    {   // 命令行
+        main_cmdline(__argc, __argv);
+    }
+
+    // 由于对话框已关闭，所以将返回 FALSE 以便退出应用程序，
+    // 而不是启动应用程序的消息泵。
+    return FALSE;
+}
+--------------------
+
+=== 在指定的Rect中输出指定字符串，自动计算字体大小（MFC）
+
+[source,cpp]
+--------------------
+    /**
+     * @brief 指定字体，计算不超过指定矩形的最佳字体大小
+     *
+     * @param  string       要显示的字符串
+     * @param  dc           DC
+     * @param  boundingRect 矩形，最后输出的文字不能超过矩形的大小。以logical unit为单位
+     * @param  fontFaceName 要使用的字体名称
+     * @return 字体大小(0.1point为单位，120表示12point)
+     */
+	int DetermineFontPointSize(const string& string, CDC* dc, CRect boundingRect, LPCTSTR fontFaceName)
+    {
+        assert(dc);
+        if (!dc | string.empty())
+            return 100;
+
+        const int MIN_FONT_SIZE = 10;               // 最小为1point的大小
+        const int height = boundingRect.Height();
+
+        // fontSize是以0.1 point为单位
+        int fontSize = height * 720 / dc->GetDeviceCaps(LOGPIXELSY);
+
+        int minFontSize = 0;    // 记录找到的大小不超过boundingRect的字体大小
+        int maxFontSize = 0;    // 记录找到的大小超过boundingRect的字体大小
+
+        // 找出一个不超过矩形大小及一个超过矩形大小的字号，所要求的字号肯定在这两个字号之间。
+        // 每次找两个字号的中值，缩小两个字号之间的差距，直到得到一个可行的字号
+        for (;;)
+        {
+            if (fontSize <= 1)
+                break;
+
+            CFont   font;
+            if (!font.CreatePointFont(fontSize, fontFaceName, dc))
+                return fontSize;
+
+            CFont*  oldFont = dc->SelectObject(&font);
+
+			static CFont* (CDC::*pfSelectObject)(CFont*) = &CDC::SelectObject;
+            ON_BLOCK_EXIT_OBJ1(*dc, pfSelectObject, oldFont);
+
+            // 取得在此字体下的真正输出大小
+            CRect realRect(0, 0, 0, 0);
+            if (!dc->DrawText(string.c_str(), &realRect, DT_NOPREFIX | DT_CALCRECT))
+                return fontSize;
+
+            if ((realRect.Width()  > boundingRect.Width()) ||
+                (realRect.Height() > boundingRect.Height()))
+            {   // 比目标矩形大
+                maxFontSize = fontSize;
+            } else if ((realRect.Width()  == boundingRect.Width()) ||
+                       (realRect.Height() == boundingRect.Height()))
+            {   // 不比目标矩形大，而且有一维（长或宽）等于目标矩形大小，此字号即为所需的字号
+                return fontSize;
+            } else
+            {   // 比目标矩形小
+                minFontSize = fontSize;
+            }
+
+            assert(fontSize > 0);
+            assert((maxFontSize != 0) || (minFontSize != 0));
+
+            if (!maxFontSize)
+            {   // 还没找出超过矩形大小的字号
+                fontSize *= 2;
+            } else if (!minFontSize)
+            {   // 还没找出小于矩形大小的字号
+                fontSize /= 2;
+            } else
+            {   // 取minFontSize和maxFontSize的中值
+                fontSize = (maxFontSize + minFontSize) / 2;
+                if (fontSize <= minFontSize)
+                {   // maxFontSize和minFontSize的差距不大于1，说明minFontSize是能满足需求的最大字号
+                    return minFontSize;
+                }
+            }
+        }
+
+        if (fontSize <= MIN_FONT_SIZE)
+            return MIN_FONT_SIZE;
+
+        return fontSize;
+    }
+
+    /**
+     * @brief 按指定的字体，把字符串输出在一张不超过指定大小的bitmap上
+     */
+	bool DrawFontInRect(CBitmap* bitmap, const string& string, CDC* dc, const CRect& boundingRect, LPCTSTR fontFaceName)
+    {
+        if (!bitmap)
+            return false;
+
+        if (!dc)
+            return false;
+
+        CRect rect(boundingRect);
+        dc->DPtoLP(rect);
+
+        // 计算出字体大小
+        int fontSize = DetermineFontPointSize(string, dc, rect, fontFaceName);
+        if (fontSize <= 0)
+            return false;
+
+        CFont font;
+        if (!font.CreatePointFont(fontSize, fontFaceName, dc))
+            return false;
+
+        CDC memDC;
+        if (!memDC.CreateCompatibleDC(dc))
+            return false;
+
+		memDC.SetBkColor(dc->GetBkColor());
+		memDC.SetBkMode(dc->GetBkMode());
+		memDC.SetTextColor(dc->GetTextColor());
+		memDC.SetMapMode(dc->GetMapMode());
+
+        CFont*  oldFont = memDC.SelectObject(&font);
+
+		static CFont* (CDC::*pfSelectObject)(CFont*) = &CDC::SelectObject;
+        ON_BLOCK_EXIT_OBJ1(memDC, pfSelectObject, oldFont);
+
+        // 把字符串画到bitmap上
+        CRect realRect(0, 0, 0, 0);
+        if (!memDC.DrawText(string.c_str(), &realRect, DT_NOPREFIX | DT_CALCRECT))
+            return false;
+
+        assert(realRect.Width()  <= rect.Width());
+        assert(realRect.Height() <= rect.Height());
+
+        if (!bitmap->CreateCompatibleBitmap(dc, realRect.Width(), realRect.Height()))
+            return false;
+
+        CBitmap* oldBitmap = memDC.SelectObject(bitmap);
+
+        memDC.FillSolidRect(0, 0, realRect.Width(), realRect.Height(), dc->GetBkColor());
+        memDC.DrawText(string.c_str(), &realRect, DT_NOPREFIX);
+        memDC.SelectObject(oldBitmap);
+
+        return true;
+    }
+--------------------
+
+== 编码转换
+
+=== 编码设置及查询
+
+http://www.nd.edu/~hpcc/solaris_opt/SUNWspro/WS6U2/lib/locale/C/html/manuals/stdlib/stdug/loc_io/3_3.htm
+
+C locale和C\++ locale是独立的。C locale用setlocale(LC_CTYPE, "")初始化，
+C++ locale用std::locale::global(std::locale(""))初始化。
+
+--
+.根据环境变量中设置编码信息
+
+使用第二个参数为""的setlocale()调用会自动根据LC_ALL、LC_CTYPE和LANG环境变量的值设置合适的值。
+
+[source,cpp]
+--------------------
+#include <locale.h>
+#include <locale>
+
+using std::locale;
+
+int main()
+{
+    setlocale(LC_CTYPE, "");
+
+		// 使用当前locale，但numpunct使用缺省的，因此不会在输出数字时加上千位分隔符
+    locale::global(locale("").combine<std::numpunct<char> >(locale::classic()));
+--------------------
+
+或使用Boost.Locale：
+
+[source,cpp]
+--------------------
+#include <locale>
+#include <boost/locale/generator.hpp>
+
+using std::locale;
+using boost::locale::generator;
+using boost::locale::formatting_facet;
+using boost::locale::parsing_facet;
+
+int main()
+{
+    generator gen;
+    gen.categories(gen.categories() & ~formatting_facet & ~parsing_facet);
+    locale::global(gen(""));
+--------------------
+
+.setlocale()的有效的locale串
+
+在windows下可以用".codepage"如".936"来指定，linux下可以指定得更详细："zh_CN.GB18030"。
+
+windows下不能直接指定“GB18030”，可能只能用“GBK”。
+
+.检测当前的语言环境是否使用了 UTF-8 编码
+
+- 先用setlocale()设置编码，再用nl_langinfo()进行检测
+
+为检测当前语言环境是否使用了 UTF-8 编码。首先必须调用 setlocale(LC_CTYPE, "") 函数，依据环境变量设置语言环境。nl_langinfo(CODESET) 函数也是由 locale charmap 命令调用，从而查找当前语言环境指定的编码名称。
+
+[source,cpp]
+--------------------
+BOOL utf8_mode = FALSE;
+if(!strcmp(nl_langinfo(CODESET), "UTF-8")
+   utf8_mode = TRUE;
+--------------------
+
+- 直接查询环境变量
+
+这项测试假设 UTF-8 语言环境名称中有值“UTF-8”，但实际情况并不总是如此，所以应该使用 nl_langinfo() 方法。
+
+[source,cpp]
+--------------------
+char *s;
+BOOL utf8_mode = FALSE;
+if ((s = getenv("LC_ALL")) || (s = getenv("LC_CTYPE")) || (s = getenv ("LANG")))
+{
+    if (strstr(s, "UTF-8"))
+        utf8_mode = TRUE;
+}
+--------------------
+--
+
+=== 多字节编码的最大长度
+
+[source,cpp]
+--------------------
+#include <limits.h>
+MB_LEN_MAX
+--------------------
+
+=== 示例程序
+
+--------------------
+http://www.unicode.org/Public/PROGRAMS/CVTUTF/
+--------------------
+
+=== 混合使用cout/wcout的问题
+
+如果只使用cout或只使用wcout都不会有问题。
+
+混合使用cout/wcout的话，在Windows下没有发现问题，但在Linux下有问题。如
+果先使用cout，则后面使用cout都正常，但使用wcout的地方不正常，反过来也
+一样。
+
+此时，需要在程序中加入：
+
+[source,cpp]
+--------------------
+ios::sync_with_stdio(false);
+--------------------
+
+这样cout/wcout都能正常使用了。但从文档上看来，这样在cout/wcout 与
+scanf/printf等传统stdio函数混用时可能又会有问题了。
+
+因此，最好能避免源用cout/wcout。
+
+.示例程序
+
+[source,cpp]
+--------------------
+#include <iostream>
+#include <string>
+#include <locale>
+
+using namespace std;
+
+int main()
+{
+    locale::global(locale(""));
+    ios::sync_with_stdio(false);
+
+    wcout << L"中文 wide 1" << endl;
+
+    cout << "中文 narrow" << endl;
+
+    wcout << L"\u4e2d\u6587 wide 2" << endl;
+    wcout << L"中文 wide 3" << endl;
+
+    return 0;
+}
+--------------------
+
+== 源文件编码问题
+
+VC/gcc都会把源文件中的字符串转换为统一的编码（简体中文VC为GBK，gcc缺省
+为utf-8但可以通过-fexec-charset参数进行修改）。因此无论源文件为什么编
+码，只要编译器能正确识别，得到的结果就是一样的（都会变成转换后的编码）。
+
+所以，只要windows程序在gbk环境下运行，Linux程序在utf-8环境下运行，中文
+处理就不应有问题。
+
+=== gcc/g++中指定源文件编码
+
+--------------------
+gcc -finput-charset=gbk
+--------------------
+
+会把源文件中的编码转换为-fexec-charset参数指定的编码（缺省是UTF-8）。
+
+=== 不同编译器对源文件编码的不同处理
+
+http://stackoverflow.com/questions/688760/how-to-create-a-utf-8-string-literal-in-visual-c-2008
+
+.gcc/vc各版本对C++源文件编码的不同处理：
+
+* gcc (v4.3.2 20081105):
+
+  ** string literals are used as is (raw strings)
+  ** supports UTF-8 encoded source files
+  ** source files must not have a UTF-8 BOM
++
+根据 http://gcc.gnu.org/bugzilla/show_bug.cgi?id=33415，似乎gcc
+4.4.0开始支持带BOM的UTF-8文件。
+
+* vc2003:
+
+  ** string literals are used as is (raw strings)
+  ** supports UTF-8 encoded source files
+  ** source files may or may not have a UTF-8 BOM (it doesn't matter)
+
+* vc2005+:
+
+  ** string literals are massaged by the compiler (no raw strings)
+  ** char string literals are re-encoded to a specified locale
+  ** UTF-8 is not supported as a target locale
+  ** source files must have a UTF-8 BOM
+
+.vc 2008正确处理utf-8
+
+http://www.bureau14.fr/blogea/index.php/2009/04/utf-8-strings-in-visual-c/
+
+. First step, you have to make sure the source file is UTF-8 encoded with the byte order mark (BOM). The BOM is an extremely important thing, without it the C++ compiler will not behave correctly.
++
+In Visual Studio 2008, this can be done directly from the IDE with the Advanced save command located in the File menu. A dialog box will pop up. Select UTF-8 with signature.
+
+. If you compile and run a test program, [you are not going to get the expected result.] What happens is that, although your text is properly encoded in UTF-8, for compatibility reasons the C/C++ runtime is by default set to the “C” locale. This locale assumes that all char are 1 byte. Erm. Not quite the case with UTF-8 my dear!
++
+You need to change the locale with the setlocale function to have the string properly interpreted by the input output stream processors.
++
+In our case, the locale of whatever the system is using is fine, this is done in passing “” as the second parameter.
+
+. To be rigorous, you must check the return value of setlocale, if it returns 0, an error occurred. In multi-language applications, you will need to use setlocale with more precision, explicitly supplying the locale you want to use (for example you may want to have your application display Russian text on a Japanese computer).
+
+== Linux下取相对时间
+
+.来源
+
+http://blog.chinaunix.net/u/5251/showart_498628.html
+
+.方法
+
+--
+. 访问/proc/uptime
+
+通过读proc伪文件系统下的/proc/uptime文件，我们能够获得相对于系统启动时刻的相对时间，其精度为百分之一秒。适合在脚本中使用
+
+[source,sh]
+--------------------
+cat /proc/uptime
+--------------------
+
+. sysinfo()
+
+sysinfo()的返回值中，uptime是一个long型值，含义是系统启动后的秒数。
+
+. times()
+
+times的返回值是相对于某个固定时刻的时间。这个固定时刻，在2.4内核及其之前是系统
+启动，以后就改成了系统启动（（2^32/HZ）- 300）秒之前（这个对jiffies初始值的改动是
+为了使Linux内核能够尽快地暴露有关jiffies变量回卷的bug）。
+
+所以，应用程序不要依赖于这个开始时刻，如果非要依赖，可以通过其他的方式先得到系
+统的启动时间，然后与其做差值，求得偏移量，以后就能参考这个偏差求得系统的启动时
+间。
+
+这个函数的返回值 clock_t的单位为(1/sysconf(_SC_CLK_TCK);)秒（
+sysconf(_SC_CLK_TCK)通常为100），并且clock_t可能溢出（在2.6内核的Linux系统上，
+系统启动5分钟就会溢出），所以需要特别小心。
+
+[source,cpp]
+--------------------
+#include <sys/times.h>
+clock_t times(struct tms *buf);
+--------------------
+
+. clock_getres()/clockgettime()
+
+[source,cpp]
+--------------------
+#include <time.h>
+int clock_getres(clockid_t clk_id, struct timespec *res);
+int clock_gettime(clockid_t clk_id, struct timespec *tp);
+--------------------
+
+clk_id为CLOCK_MONOTONIC的单调时钟能够满足我们的需求，并且它的精度一般都
+会很高，略微地浏览了一遍它的内核实现，也较为轻量，可谓完美！
+
+--
+
+== Windows下取高精度时钟
+
+Windows下的时间片一般是1/64秒，约15～16ms，因此用一般的Windows API（包括GetTickCount()）只能取到精度为1/64秒的时间值，精度不够。
+
+但 Intel 的指令集提供以下的 CPU Clock 的 Counter, 可用以取得更精确的时间。
+
+QueryPerformanceCounter()   :: CPU Clock 的累計數
+QueryPerformanceFrequency() :: CPU Clock 的取样頻率
+
+=== 例子
+
+[source,cpp]
+--------------------
+LARGE_INTEGER counter;
+LARGE_INTEGER freq;
+
+QueryPerformanceCounter(&counter);
+QueryPerformanceFrequency(&freq);
+
+return static_cast<DWORD>(counter.QuadPart * 1000 / freq.QuadPart);
+--------------------
+
+=== 参考资料
+
+http://www.lochan.org/2005/keith-cl/useful/win32time.html
+
+== Windows下精确延时
+
+Windows下Sleep()的精度不高，有些情况下只到1/64秒，用多媒体库可以在一定程序上解决此问题：
+
+=== 使用timeBeginPeriod
+
+.介绍
+
+[source,cpp]
+--------------------
+#include <windows.h>
+#pragma comment(lib, "winmm")
+
+timeBeginPeriod(UINT uPeriod)
+timeEndPeriod(UINT uPeriod)
+--------------------
+
+uPeriod指定了一个**全局**时钟分辨率，timeBeginPeriod/timeEndPeriod应该成对出现，而且参数应该相同。
+
+在timeBeginPeriod和timeEndPeriod之间的Sleep()/WaitForSingleObject及其它和时间相关的调用的时间精确度都将设为uPeriod毫秒。
+
+uPeriod设小的话，会对系统性能造成一定的影响。
+
+WinNT3.1/Win95以后就可以用。
+
+.效果
+
+在Intel Core2 Quad Q6600 @ 2.4GHz机器上，用了timeBeginPeriod(1)后，Sleep(5)的结果是休眠了大约5.86毫秒，改为不同的休眠值时，真正休眠的时间似乎都比计划时间多0.86毫秒左右。偶尔也会有偏差较大的时候。
+
+在这台机器上，timeBeginPeriod()调用约需时0.023 ~ 0.057毫秒，timeEndPeriod()调用约需时0.003毫秒，因此应该是可以直接放在Sleep()指令前后。
+
+.参考资料
+
+http://www.eggheadcafe.com/software/aspnet/32823760/how-do-you-set-timeslici.aspx
+
+=== 使用timeSetEvent/timeKillEvent
+
+.介绍
+
+windows提供了内置的定时器timeSetEvent，函数原型为
+
+[source,cpp]
+--------------------
+MMRESULT timeSetEvent(
+UINT uDelay,                //以毫秒指定事件的周期
+UINT uResolution,           //以毫秒指定延时的精度，数值越小定时器事件分辨率越高。缺省值为1ms
+LPTIMECALLBACK lpTimeProc,  //指向一个回调函数
+WORD dwUser,                //存放用户提供的回调数据
+UINT fuEvent)               // 标志参数，TIME_ONESHOT：执行一次；TIME_PERIODIC：周期性执行
+--------------------
+
+具体应用时，可以通过调用timeSetEvent()函数，将需要周期性执行的任务定义在 lpFunction回调函数中(如：定时采样、控制等)，从而完成所需处理的事件。
+需要注意的是：任务处理的时间不能大于周期间隔时间。另外，在定时器使用完毕后，应及时调用timeKillEvent()将之释放。
+
+NOTE: timeSetEvent指定的精度与timeBeginPeriod一样，是全局性的，会影响整个系统的Sleep()等调用的时间精度。
+
+== openssl
+
+=== 检索extension
+
+. 取出指定的extension
+
+[source,cpp]
+--------------------
+//检索证书
+X509* ClientCert=SSL_get_peer_certificate(ssl);
+//检索并获取扩展域
+int new_nid = OBJ_txt2nid("1.2.4.5.1");
+if (new_nid == NID_undef)
+  error;
+
+int pos = X509_get_ext_by_NID(ClientCert,new_nid,-1);
+X509_EXTENSION* extension = X509_get_ext(ClientCert, pos);  // extension是不需要释放的
+
+ASN1_OCTET_STRING* octetString = X509_EXTENSION_get_data(extension);  // octetString也是不需要释放的
+
+const unsigned char* encodedData = ASN1_STRING_data(octetString);
+long encodedLen = ASN1_STRING_length(octetString);
+ASN1_STRING* s = d2i_ASN1_type_bytes(NULL, &encodedData, encodedLen, B_ASN1_UTF8STRING | B_ASN1_PRINTABLESTRING);
+
+// 根据ASN1_STRING_type(s)分别进行解码
+--------------------
+
+. 遍历extension
+
+[source,cpp]
+--------------------
+int ext_count = X509_get_ext_count(ClientCert);
+
+//遍历扩展域，给出扩展字段的内容
+for (int i=0;i<ext_count;i++)
+{
+    X509_EXTENSION_get_data* extension = X509_get_ext(ClientCert,i);
+    if (extension == NULL)
+    {
+    	  msg_out("extension %d is null",i);
+    } else
+    {   // 处理extension
+    }
+}
+--------------------
+
+== Debugging
+
+=== 查找linux内存泄漏
+
+mtrace
+
+=== 查找程序中的错误
+
+通过 valgrid 来运行，能检测出对内存的非法使用
+
+=== 用 Graphviz 可视化函数调用
+
+中文： http://www.ibm.com/developerworks/cn/linux/l-graphvis/
+
+英文： http://www.ibm.com/developerworks/linux/library/l-graphvis/index.html
+
+摘要：
+
+. 使用gcc的-finstrument-functions 和 -g 选项进行编译
+
+. 提供 __cyg_profile_func_enter 及 __cyg_profile_func_exit 函数以记录函数调用关系
+
+. 使用pvtrace工具（调用了GNU Binutils中的addr2line）把记录下来的函数调用关系转化为graphviz的dot源文件
+
+. 用Graphviz中的dot工具生成调用图
+
+=== gcov/lcov gcc内建的代码覆盖率检查工具
+
+主要用于检查单元测试测试用例是否覆盖到被测试程序的所有逻辑。
+
+几个有用的链接：
+
+* http://magustest.com/blog/whiteboxtesting/using-gcov-lcov/
+* http://magustest.com/blog/whiteboxtesting/code-coverage-gcov-lcov/
+* http://magustest.com/blog/ppt/ppt-gcov-lcov-code-coverage/
+
+==== 基本用法
+
+gcov是一个可用于C/C++的代码覆盖工具，是gcc的内建工具。下面介绍一下如何
+利用gcov 来收集代码覆盖信息。
+
+想要用gcov收集代码覆盖信息，需要在gcc编译代码的时候加上这2个选项“
+-fprofile-arcs -ftest-coverage”，把这个简单的程序编译一下
+
+[source,sh]
+--------------------
+gcc -fprofile-arcs -ftest-coverage hello.c -o hello
+--------------------
+
+编译后会得到一个可执行文件hello和hello.gcno文件，当用gcc编译文件的时候
+，如果带有“-ftest-coverage”参数，就会生成这个.gcno文件，它包含了程序块
+和行号等信息接下来可以运行这个hello的程序。
+
+./hello 5
+./hello 12
+
+运行结束以后会生成一个hello.gcda文件，如果一个可执行文件带有“-fprofile-arcs”
+参数编译出来，并且运行过至少一次，就会生成。这个文件包含了程序基本块跳转的信息
+。接下来可以用gcov生成代码覆盖信息：
+
+gcov hello.c
+
+运行结束以后会生成2个文件hello.c.gcov和myfunc.c.gcov。打开看里面的信息：
+
+--------------------
+-: 0:Source:myfunc.c
+-: 0:Graph:hello.gcno
+-: 0:Data:hello.gcda
+-: 0:Runs:1
+-: 0:Programs:1
+-: 1:#include
+-: 2:
+-: 3:void test(int count)
+1: 4:{
+-: 5: int i;
+10: 6: for (i = 1; i < count; i++)
+-: 7: {
+9: 8: if (i % 3 == 0)
+3: 9: printf (“%d is divisible by 3 \n”, i);
+9: 10: if (i % 11 == 0)
+#####: 11: printf (“%d is divisible by 11 \n”, i);                                                                                                      9: 12: if (i % 13 == 0)
+#####: 13: printf (“%d is divisible by 13 \n”, i);                                                                                                      -: 14: }
+1: 15:}
+--------------------
+
+被标记为#####的代码行就是没有被执行过的，代码覆盖的信息是正确的，但是
+让人去读这些文字，实在是一个杯具。不用担心，有另外一个工具叫lcov，可以
+用程序解析这些晦涩的字符，最终输出成html格式的报告，很好吧！
+
+[source,sh]
+--------------------
+lcov -d . -t ‘Hello test’ -o ‘hello_test.info’ -b . -c
+--------------------
+
+指定lcov在当前目录“.”去找代码覆盖的信息，输出为’hello_test.info’，这个
+hello_test.info是一个中间结果，需要把它用genhtml来处理一下，genhtml是
+lcov里面的一个工具。
+
+[source,sh]
+--------------------
+genhtml -o result hello_test.info
+--------------------
+
+指定输出目录是 result。一个完整的html报告就生成了，做一个连接，把这个
+目录连到随便一个web server的目录下，就可以看报告了。
+
+==== 使用gcovr生成更友好的报告 
+
+* http://gcovr.com
+
+gcovr是用于扩展gcov功能的Python脚本，通过解释gcov数据来统计每行代码的覆盖情况。
+
+* 查看行覆盖率
++
+[source,sh]
+----
+gcovr -r .
+----
+
+* 查看分支覆盖率
++
+[source,sh]
+----
+gcovr -r . --branches
+----
+
+* 生成 http://cobertura.sourceforge.net/xml/coverage-03.dtd[Cobertura XML] 格式的XML文件
++
+[source,sh]
+----
+gcovr -r . --xml-pretty
+----
+
+* 生成HTML报告
++
+[source,sh]
+----
+gcovr -r . --html -o 文件名.html
+----
+
+* 生成HTML报告，附带每行的覆盖情况
++
+[source,sh]
+----
+gcovr -r . --html --html-details -o 文件名.html
+----
++
+NOTE: ++--html-details++选项必须和++-o++选项一起使用。如++-o coverage.html++，将为每个文件独立生成一个++coverage.<filename>.html++报告文件。
+
+
+== 让make自动处理头文件的依赖关系
+
+http://www.stlchina.org/twiki/bin/view.pl/ScriptProgram/LearnMakefile
+http://www.tlug.org.za/wiki/index.php/Writing_a_Makefile
+
+自动为每个.cpp文件生成一个.d文件，.d文件中包含了该cpp文件依赖的头文件。此.d文件
+会自动更新，因此可以不必手工为每个cpp文件填写所依赖的头文件。
+
+[source,makefile]
+--------------------
+TARGET = stepconv
+
+# Listing all sources
+SRC = \
+	main.cpp \
+	convertexception.cpp \
+	converter.cpp \
+	converter_order.cpp
+
+all: $(TARGET)
+
+# TARGET depends on ".o"s, where every .cpp metioned in SRC are substituted into a .o
+$(TARGET): $(SRC:.cpp=.o)
+	$(CXX) -g -o $@ $^
+
+# .o depends on correspending .cpp
+%.o: %.cpp
+	$(CXX) -c $(CXXFLAGS) -o $@ $<
+
+# Every .d contains the header files which the correspending .cpp depends on
+# In gnu make, as of a sub makefile, this rule will automatic checked on the next include command
+%.d: %.cpp
+	@set -e; rm -f $@; \
+	$(CC) -MM $(CXXFLAGS) $< > $@.$$$$; \
+	sed 's,\($*\)\.o[ :]*,\1.o $@ : ,g' < $@.$$$$ > $@; \
+	rm -f $@.$$$$
+
+# Include ".d"s for each .cpp
+-include $(SRC:.cpp=.d)
+--------------------
+
+== boost
+
+=== 利用asio::io_service::post延后执行signals2::signal
+
+post需要对funcobj进行一个拷贝，而signal是noncopyable的，无法进行拷贝，因此需要用boost::bind配合boost::ref得到一个引用
+
+[source,cpp]
+--------------------
+m_ioService->post(boost::bind(ref(m_statusSig)));
+--------------------
+
+=== 避免sleep_for受到主机时间调整的影响
+
+``boost::this_thread::sleep_for``应改为``boost::this_thread::no_interruption_point::sleep_for``。
+
+=== date_time
+
+[source,cpp]
+--------------------
+#include <boost/date_time/posix_time/posix_time_types.hpp>
+boost::posix_time::ptime now = boost::posix_time::second_clock::local_time();
+boost::posix_time::ptime now = boost::posix_time::microsec_clock::local_time();
+outbound_message_.sendtime = (now - start_time_).total_microseconds();
+--------------------
+
+=== 把一个浮点vector转换为逗号分隔的字符串
+
+[source,cpp]
+----
+#include <iostream>
+#include <vector>
+#include <string>
+
+#include <boost/algorithm/string/join.hpp>
+#include <boost/range/adaptor/transformed.hpp>
+
+int main()
+{
+    using boost::adaptors::transformed;
+    using boost::algorithm::join;
+
+    std::vector<double> v{1.1, 2.2, 3.3, 4.4};
+
+    std::cout 
+      << join( v | 
+               transformed( static_cast<std::string(*)(double)>(std::to_string) ), 
+               ", " );
+}
+----
+
+=== asio
+
+==== 发送UDP广播
+
+[source,cpp]
+--------------------
+bs::error_code error;
+ba::ip::udp::socket socket(_impl->_ioService);
+
+socket.open(ba::ip::udp::v4(), error);
+if (!error)
+{
+    socket.set_option(ba::ip::udp::socket::reuse_address(true));
+    socket.set_option(ba::socket_base::broadcast(true));
+
+    ba::ip::udp::endpoint senderEndpoint(ba::ip::address_v4::broadcast(), port);            
+
+    socket.send_to(data, senderEndpoint);
+    socket.close(error);
+}
+--------------------
+
+==== 找一个本机空闲的端口
+
+两种方法：
+
+* acceptor::listen时，使用的endpoint中的port为0，然后使用 acceptor::get_local_endpoint()取实际使用的端口
+
+* resolver::resolve()时，query的端口使用空串""（不能使用0）
+
+==== openssl多线程相关文章
+
+* Problem with boost::asio::ssl when using multiple threads
++
+http://permalink.gmane.org/gmane.comp.lib.boost.asio.user/5548 
+
+* To improve asio multi-thread SSL performance
++
+http://permalink.gmane.org/gmane.comp.lib.boost.asio.user/4099
+
+* 介绍了boost::asio中strand的作用
++
+提到asio使用ADL保证中间的调用都在原来的strand下进行
++
+http://stackoverflow.com/questions/12794107/why-do-i-need-strand-per-connection-when-using-boostasio/12801042#12801042
+
+=== Boost.Build
+
+==== 引用header only的Boost库
+
+在jamfile中加上<dependency>/boost//headers即可
+
+==== 在Boost.Build以外的目录调用bjam
+
+设置BOOST_BUILD_PATH环境变量即可
+
+==== 取文件名
+
+--------------------
+# 取文件名部分
+$(path:BS)
+# 取文件名（不含扩展名）
+$(path:BS=)
+--------------------
+
+* http://david.freetype.org/jam/jam-language-2.html
+
+--------------------
+$(VARIABLE:modifier) 
+--------------------
+
+.Simple modifiers
+
+[options="autowidth"]
+|========
+|U |expand each variable element to uppercase
+|L |expand each variable element to lowercase
+|========
+
+.path component modifiers
+
+[options="autowidth"]
+|========
+|B | Select filename base. this does not include the suffix
+|S | Select last filename suffix, if any; this includes the last dot (.)
+|D | Select directory path
+|P | Select "parent" directory path
+|G | Select the grist. See below
+|M | Select filename archive member
+|========
+
+[options="autowidth"]
+|========
+|B=basename |	Replace each element's base name. Does not change the suffix, if any
+|S=suffix 	| Replace each element's last suffix by suffix.
+|D=path 	  | Replace each element's directory path by path.
+|G=grist 	  | Replace each element's grist by path.
+|M=member 	| Replace each element's member by member.
+|R=root 	  | Prepend root to each element, if it's not already rooted/absolute.
+|========
+
+.Other modifiers
+
+[options="autowidth"]
+|========
+|E           | Expand to the empty string if the variable is undefined, or normally otherwise
+|E=value     | Expand to a given value if the variable is undefined, or normally otherwise
+|J=separator | Expands the variable into a single string, by concatenating its element with separator
+|========
+
+要使用BOOST_TEST_ALTERNATIVE_INIT_API，必须*静态*连接boost_test组件。
+
+==== 在本地路径和规范路径间进行转换
+
+----
+import path ;
+normalized-path = [ path.make $(native-path) ] ;
+native-path = [ path.native $(normalized-path) ] ;
+----
+
+=== 安装
+
+.安装到一个目录（不分子目录）
+
+使用++<location>++指定目标目录即可：
+
+----
+import stage
+
+stage.install stage-bin
+    : tcs/core//tcs_core
+      tcs/comm//tcs_comm
+    : <location>./stage/bin
+    ;
+----
+
+.安装到一个目录（分子目录）
+
+使用++<install-source-root>++指定从源文件中去掉的前缀，将把去掉前缀的
+部分与目标目录组成目标文件名。
+
+使用++sequence.filter++配合++CHECK_IF_FILE++把找出来的目录去掉，只保留
+文件名。
+
+NOTE: 指定了++<install-source-root>++就会按子目录存放，不指定就放在统
+一的目录中。
+
+----
+import path
+import sequence
+import stage
+
+stage.install stage-others
+    : [ sequence.filter CHECK_IF_FILE : [ path.glob-tree $(PROJECT_ROOT)/distribution : * : .* ] ]
+    : <location>$(PROJECT_ROOT)/stage
+      <install-source-root>$(PROJECT_ROOT)/distribution
+    ;
+----
+      
+=== 通配符匹配
+
+[source,cpp]
+----
+#include <boost/regex.hpp>
+#include <boost/algorithm/string/replace.hpp>
+
+using std::string;
+
+bool MatchTextWithWildcards(const string &text, string wildcardPattern, bool caseSensitive /*= true*/)
+{
+    // Escape all regex special chars
+    EscapeRegex(wildcardPattern);
+
+    // Convert chars '*?' back to their regex equivalents
+    boost::replace_all(wildcardPattern, "\\?", ".");
+    boost::replace_all(wildcardPattern, "\\*", ".*");
+
+    boost::regex pattern(wildcardPattern, caseSensitive ? regex::normal : regex::icase);
+
+    return regex_match(text, pattern);
+}
+
+void EscapeRegex(string &regex)
+{
+    boost::replace_all(regex, "\\", "\\\\");
+    boost::replace_all(regex, "^", "\\^");
+    boost::replace_all(regex, ".", "\\.");
+    boost::replace_all(regex, "$", "\\$");
+    boost::replace_all(regex, "|", "\\|");
+    boost::replace_all(regex, "(", "\\(");
+    boost::replace_all(regex, ")", "\\)");
+    boost::replace_all(regex, "[", "\\[");
+    boost::replace_all(regex, "]", "\\]");
+    boost::replace_all(regex, "*", "\\*");
+    boost::replace_all(regex, "+", "\\+");
+    boost::replace_all(regex, "?", "\\?");
+    boost::replace_all(regex, "/", "\\/");
+}
+----
+
+== 利用template限制函数参数为数组
+
+[source,cpp]
+--------------------
+template<typename T, size_t N>
+void println_all(T (&array)[N])
+{
+	std::for_each(array, array + N, println<T>);
+}
+--------------------
+
+== 设置线程名称
+
+=== Linux
+
+[source,cpp]
+----
+#include <sys/prctl.h>
+prctl(PR_SET_NAME, (unsigned long)work_thread_name.c_str(), 0, 0, 0)
+----
+
+== gdb
+
+=== 友好打印STL容器内容
+
+* http://sourceware.org/gdb/wiki/STLSupport
+* http://stackoverflow.com/questions/11606048/pretty-printing-stl-containers-in-gdb
+* http://sourceforge.net/projects/boost-gdb-printers/
+* https://github.com/ruediger/Boost-Pretty-Printer
+
+gdb 7.0以上支持用python编写打印命令。
+
+. 获取STL的相关脚本
+** gcc高版本
++
+[source,sh]
+----
+svn export http://gcc.gnu.org/svn/gcc/trunk/libstdc++-v3/python/ ~/libexec/gdb_printers
+----
+
+** gcc 4.6及以下版本
++
+[source,sh]
+----
+svn export http://gcc.gnu.org/svn/gcc/branches/gcc-4_6-branch/libstdc++-v3/python/ ~/libexec/gdb_printers
+----
+
+. 获取
+. 在++~/.gdbinit++中加入
++
+[source,python]
+----
+python
+import sys
+sys.path.insert(0, '/home/maude/gdb_printers/python')
+from libstdcxx.v6.printers import register_libstdcxx_printers
+register_libstdcxx_printers (None)
+end
+----
+
+
+=== 线程相关
+
+* 查看线程列表
++
+--------------------
+info threads
+--------------------
+
+* 切换线程
++
+--------------------
+thread 1
+--------------------
+
+* 查看所有线程的调用栈
++
+--------------------
+thread apply all backtrace
+--------------------
+
+=== 调用栈
+
+* 查看调用栈
++
+--------------------
+bt(backtrace)
+--------------------
+
+* 切换到调用者
++
+--------------------
+up
+--------------------
+
+=== 调试子进程
+
+设置：
+
+--------------------
+set follow-fork-mode <mode>
+--------------------
+
+mode可以是parent/child/ask
+
+
+查看当前状态：
+
+--------------------
+show follow-fork-mode
+--------------------
+
+=== 调试xinetd
+
+[source,sh]
+--------------------
+# 停止现有的xinetd
+sudo /etc/init.d/xinetd stop
+# 启动
+sudo gdb /usr/sbin/xinetd
+set follow-fork-mode child
+run -d
+--------------------
+
+=== 批处理执行
+
+[source,sh]
+----
+gdb -batch -ex "命令" 可执行程序 进程号
+----
+
+=== 查看一个mutex被哪个线程占用
+
+http://en.wikibooks.org/wiki/Linux_Applications_Debugging_Techniques/Deadlocks
+
+----
+(gdb) thread apply all bt
+...
+Thread 4 (Thread 0x419bc940 (LWP 12275)):
+#0  0x0000003684c0d4c4 in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003684c08e1a in _L_lock_1034 () from /lib64/libpthread.so.0
+#2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400a50 in thread1 (threadid=0x1) at deadlock.c:66
+#4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
+#5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
+ 
+Thread 3 (Thread 0x421bd940 (LWP 12276)):
+#0  0x0000003684c0d4c4 in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003684c08e1a in _L_lock_1034 () from /lib64/libpthread.so.0
+#2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400c07 in thread2 (threadid=0x2) at deadlock.c:111
+#4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
+#5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
+...
+ 
+ 
+(gdb) thread 4
+[Switching to thread 4 (Thread 0x419bc940 (LWP 12275))]#2  0x0000003684c08cdc in pthread_mutex_lock ()
+   from /lib64/libpthread.so.0
+ 
+(gdb) frame 2
+#2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
+ 
+(gdb) info reg
+...
+r8             0x6015a0	6296992
+...
+ 
+(gdb) p *(pthread_mutex_t*)0x6015a0
+$3 = {
+  __data = {
+    __lock = 2, 
+    __count = 0, 
+    __owner = 12276,   <== LWP 12276 is Thread 3
+    __nusers = 1, 
+    __kind = 0,        <== non-recursive
+    __spins = 0, 
+    __list = {
+      __prev = 0x0, 
+      __next = 0x0
+    }
+  }, 
+  __size =     "\002\000\000\000\000\000\000\000\364/\000\000\001", '\000' <repeats 26 times>, 
+  __align = 2
+}
+ 
+(gdb) thread 3
+[Switching to thread 3 (Thread 0x421bd940 (LWP 12276))]#0  0x0000003684c0d4c4 in __lll_lock_wait ()
+   from /lib64/libpthread.so.0
+ 
+(gdb) bt
+#0  0x0000003684c0d4c4 in __lll_lock_wait () from /lib64/libpthread.so.0
+#1  0x0000003684c08e1a in _L_lock_1034 () from /lib64/libpthread.so.0
+#2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
+#3  0x0000000000400c07 in thread2 (threadid=0x2) at deadlock.c:111
+#4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
+#5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
+#2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
+ 
+(gdb) info reg
+...
+r8             0x6015e0	6297056
+...
+ 
+(gdb) p *(pthread_mutex_t*)0x6015e0
+$4 = {
+  __data = {
+    __lock = 2, 
+    __count = 0, 
+    __owner = 12275,  <=== Thread 4
+    __nusers = 1, 
+    __kind = 0, 
+    __spins = 0, 
+    __list = {
+      __prev = 0x0, 
+      __next = 0x0
+    }
+  }, 
+  __size =     "\002\000\000\000\000\000\000\000\363/\000\000\001", '\000' <repeats 26 times>, 
+  __align = 2
+}
+----
+
+Threads 3 and 4 are deadlocking over two mutexes.
+
+Note: If gdb is unable to find the symbol pthread_mutex_t because it has not loaded the symbol table for pthreadtypes.h, you can still print the individual members of the struct as follows:
+
+----
+(gdb) print *((int*)(0x6015e0))
+$4 = 2
+(gdb) print *((int*)(0x6015e0)+1)
+$5 = 0
+(gdb) print *((int*)(0x6015e0)+2)
+$6 = 12275
+----
+
+=== gdb extension
+
+http://sourceware.org/gdb/wiki/ExtensionsInPython
+
+
+== windows/posix下的命令行程序框架，可以用ctrl-c中断程序
+
+=== windows
+
+[source,cpp]
+--------------------
+//
+// win_main.cpp
+// ~~~~~~~~~~~~
+//
+// Copyright (c) 2003-2008 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+//
+// Distributed under the Boost Software License, Version 1.0. (See accompanying
+// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+//
+
+#include <iostream>
+#include <string>
+#include <boost/asio.hpp>
+#include <boost/bind.hpp>
+#include <boost/function.hpp>
+#include "server.hpp"
+
+#if defined(_WIN32)
+
+boost::function0<void> console_ctrl_function;
+
+BOOL WINAPI console_ctrl_handler(DWORD ctrl_type)
+{
+  switch (ctrl_type)
+  {
+  case CTRL_C_EVENT:
+  case CTRL_BREAK_EVENT:
+  case CTRL_CLOSE_EVENT:
+  case CTRL_SHUTDOWN_EVENT:
+    console_ctrl_function();
+    return TRUE;
+  default:
+    return FALSE;
+  }
+}
+
+int main(int argc, char* argv[])
+{
+  try
+  {
+    // Check command line arguments.
+    if (argc != 4)
+    {
+      std::cerr << "Usage: http_server <address> <port> <doc_root>\n";
+      std::cerr << "  For IPv4, try:\n";
+      std::cerr << "    http_server 0.0.0.0 80 .\n";
+      std::cerr << "  For IPv6, try:\n";
+      std::cerr << "    http_server 0::0 80 .\n";
+      return 1;
+    }
+
+    // Initialise server.
+    http::server::server s(argv[1], argv[2], argv[3]);
+
+    // Set console control handler to allow server to be stopped.
+    console_ctrl_function = boost::bind(&http::server::server::stop, &s);
+    SetConsoleCtrlHandler(console_ctrl_handler, TRUE);
+
+    // Run the server until stopped.
+    s.run();
+  }
+  catch (std::exception& e)
+  {
+    std::cerr << "exception: " << e.what() << "\n";
+  }
+
+  return 0;
+}
+
+#endif // defined(_WIN32)
+--------------------
+
+=== posix
+
+[source,cpp]
+--------------------
+//
+// posix_main.cpp
+// ~~~~~~~~~~~~~~
+//
+// Copyright (c) 2003-2008 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+//
+// Distributed under the Boost Software License, Version 1.0. (See accompanying
+// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+//
+
+#include <iostream>
+#include <string>
+#include <boost/asio.hpp>
+#include <boost/thread.hpp>
+#include <boost/bind.hpp>
+#include "server.hpp"
+
+#if !defined(_WIN32)
+
+#include <pthread.h>
+#include <signal.h>
+
+int main(int argc, char* argv[])
+{
+  try
+  {
+    // Check command line arguments.
+    if (argc != 4)
+    {
+      std::cerr << "Usage: http_server <address> <port> <doc_root>\n";
+      std::cerr << "  For IPv4, try:\n";
+      std::cerr << "    receiver 0.0.0.0 80 .\n";
+      std::cerr << "  For IPv6, try:\n";
+      std::cerr << "    receiver 0::0 80 .\n";
+      return 1;
+    }
+
+    // Block all signals for background thread.
+    sigset_t new_mask;
+    sigfillset(&new_mask);
+    sigset_t old_mask;
+    pthread_sigmask(SIG_BLOCK, &new_mask, &old_mask);
+
+    // Run server in background thread.
+    http::server::server s(argv[1], argv[2], argv[3]);
+    boost::thread t(boost::bind(&http::server::server::run, &s));
+
+    // Restore previous signals.
+    pthread_sigmask(SIG_SETMASK, &old_mask, 0);
+
+    // Wait for signal indicating time to shut down.
+    sigset_t wait_mask;
+    sigemptyset(&wait_mask);
+    sigaddset(&wait_mask, SIGINT);
+    sigaddset(&wait_mask, SIGQUIT);
+    sigaddset(&wait_mask, SIGTERM);
+    pthread_sigmask(SIG_BLOCK, &wait_mask, 0);
+    int sig = 0;
+    sigwait(&wait_mask, &sig);
+
+    // Stop the server.
+    s.stop();
+    t.join();
+  }
+  catch (std::exception& e)
+  {
+    std::cerr << "exception: " << e.what() << "\n";
+  }
+
+  return 0;
+}
+
+#endif // !defined(_WIN32)
+--------------------
+
+== doxygen
+
+=== 让doxygen认识boost::shared_ptr
+
+在某个头文件中放入下列语句，此头文件不能被任何cpp、h文件包含：
+
+[source,cpp]
+--------------------
+namespace boost { template<class T> class shared_ptr { T *impl; }; }
+--------------------
+
+== C/C++代码统计工具
+
+. CCCC
++
+cccc.sf.net
+
+. SLOCCount
++
+http://www.dwheeler.com/sloccount/
+
+=== CLOC
+
+http://cloc.sourceforge.net/
+
+使用了SLOCCount的代码，可以统计注释行数、代码行数等
+
+--exclude-dir=test可以排除单元测试目录。
+
+--match-d=test只包含单元测试目录。
+
+==== 使用SQL
+
+生成两张表：
+
+.表metadata
+
+----
+Field     Type
+timestamp text
+project   text
+elapsed_s real
+----
+
+.表t
+
+----
+Field    Type
+project  text
+language text
+file     text
+nBlank   integer
+nComment integer
+nCode    integer
+nScaled  real
+----
+
+记录到sqlite中：
+
+[source,sh]
+--------------------
+cloc --sql 1 --sql-project mysql mysql-5.1.42.tar.gz    | sqlite3 code.db
+cloc --sql 1 --sql-project postgresql --sql-append postgresql-8.4.2.tar.bz2          | sqlite3 code.db
+cloc --sql 1 --sql-project sqlite     --sql-append sqlite-amalgamation-3.6.22.tar.gz | sqlite3 code.db
+cloc --sql 1 --sql-project python     --sql-append Python-2.6.4.tar.bz2              | sqlite3 code.db
+cloc --sql 1 --sql-project perl       --sql-append perl-5.10.0.tar.gz                | sqlite3 code.db
+--------------------
+
+[source,sh]
+--------------------
+sqlite3 code.db 'select project, language, sum(nCode) as SumCode from t group by project,language order by project,SumCode desc;' | sqlite_formatter
+--------------------
+
+== protobuf
+
+[source,makefile]
+--------------------
+PROTO_SRC = \
+	$(wildcard *.proto) \
+
+client: $(CLIENT_SRC:.cpp=.o) $(PROTO_SRC:.proto=.pb.o)
+	$(CXX) -g $(LIBS) -o $@ $^
+
+$(PROTO_SRC:.proto=.pb.o):%.pb.o:%.pb.cc
+	$(CXX) -c $(CXXFLAGS) -o $@ $<
+
+%.pb.cc %.pb.h: %.proto
+	protoc --cpp_out=. $<
+
+%.pb.d: %.pb.cc
+	@set -e; rm -f $@; \
+	$(CXX) -MM $(CXXFLAGS) $< > $@.$$$$; \
+	sed 's,\($*\)\.o[ :]*,\1.o $@ : ,g' < $@.$$$$ > $@; \
+	rm -f $@.$$$$
+
+-include $(PROTO_SRC:.proto=.pb.d)
+--------------------
+
+== c++中产生backtrace
+
+http://stackoverflow.com/questions/3151779/how-its-better-to-invoke-gdb-from-program-to-print-its-stacktrace/4611112#4611112
+http://stackoverflow.com/questions/77005/how-to-generate-a-stacktrace-when-my-gcc-c-app-crashes
+http://www.linuxjournal.com/article/6391
+
+assert()失败会产生 SIGABRT
+
+== 静态检查工具
+
+* cppcheck
+* http://code.google.com/p/cppclean/[cppclean]
++
+主要查找跨模块的问题而不是单个模块内部的问题。
+
+== google-breakpad
+
+google的一个开源的程序崩溃信息记录程序。
+
+Breakpad is a library and tool suite that allows you to distribute an application to users with compiler-provided debugging information removed, record crashes in compact "minidump" files, send them back to your server, and produce C and C++ stack traces from these minidumps. Breakpad can also write minidumps on request for programs that have not crashed.
+
+Breakpad is currently used by Google Chrome, Firefox, Google Picasa, Camino, Google Earth, and other projects. 
+
+== VC常见问题
+
+=== ws2def.h和winsock.h冲突
+
+warning C4005: 'AF_IPX' : macro redefinition
+
+* 编译时加上_WINSOCKAPI_
+* 先包含<winsock2.h>再包含<windows.h>
+
+=== 链接时找不到 _vsnprintf
+
+编译选项中加入 ++/Dvsnprintf=_vsnprintf++ 即可
+
+=== 屏蔽编译警告
+
+.屏蔽编译警告
+----
+/wd4503
+----
+
+.屏蔽链接警告
+----
+/ignore:4099
+----
+
+=== 常用开关
+
+/P :: 生成预处理文件
+/E :: 预处理到console
+
+== 查看windows obj/lib中的符号
+
+[source]
+----
+dumpbin /symbols 文件名
+dumpbin /symbols 文件名 | findstr 符号
+----
+
+== 预先生成tags
+
+=== stl
+
+* http://www.vim.org/scripts/script.php?script_id=2358
+
+[source,sh]
+--------------------
+wget http://www.vim.org/scripts/download_script.php?src_id=9178
+tar xvf cpp_src.tar.bz2 	
+ctags -R --c++-kinds=+p --fields=+iaS --extra=+q --language-force=C++ cpp_src -f cpp.tags
+--------------------
+
+=== 生成Boost tags
+
+[source,sh]
+--------------------
+find boost -type f -name "*.h" -o -name "*.hpp" | grep -v '/aux_/' | grep -v '/preprocess' | grep -v '/support' | grep -v '/detail/' | grep -v '/typeof/' | ctags --sort=foldcase --c++-kinds=+p --fields=+iaS --extra=+q -f boost.tags -L -
+--------------------
+
+== 获取编译器的缺省include路径
+
+[source,sh]
+----
+g++ -E -x c++ - -v < /dev/null 
+clang++ -E -x c++ - -v < /dev/null
+----
+
+.只留下include路径行
+
+[source,sh]
+----
+echo '' | g++ -E -x c++ - -v |& sed -e '1,/#include <.*search starts here/d' -e '/End of search list/,$d'
+----
+
+== 去掉Linux可执行程序中的调试信息
+
+[source,sh]
+----
+cp foo foo.full
+objcopy --strip-debug foo
+objcopy --add-gnu-debuglink=foo.full foo
+----
+
+== 杂项代码
+
+=== 读取tar文件 
+
+* http://techoverflow.net/blog/2013/03/29/reading-tar-files-in-c/
+
+=== libzip
+
+* http://www.nih.at/libzip/libzip.html
+
+[source,c]
+----
+#include <zip.h>
+
+int main()
+{
+    //Open the ZIP archive
+    int err = 0;
+    zip *z = zip_open("foo.zip", 0, &err);
+
+    //Search for the file of given name
+    const char *name = "file.txt";
+    struct zip_stat st;
+    zip_stat_init(&st);
+    zip_stat(z, name, 0, &st);
+
+    //Alloc memory for its uncompressed contents
+    char *contents = new char[st.size];
+
+    //Read the compressed file
+    zip_file *f = zip_fopen(z, "file.txt", 0);
+    zip_fread(f, contents, st.size);
+    zip_fclose(f);
+
+    //And close the archive
+    zip_close(z);
+}
+----
+
+* https://github.com/ctabin/libzippp
+
+=== 输出enum class值
+
+[source,cpp]
+----
+template<typename T>
+std::ostream& operator<<(typename std::enable_if<std::is_enum<T>::value, std::ostream>::type& stream, const T& e)
+{
+    return stream << static_cast<typename std::underlying_type<T>::type>(e);
+}
+----
+
+[source,cpp]
+----
+template<typename T>
+std::ostream& operator<<(typename boost::enable_if<boost::is_enum<T>, std::ostream>::type& stream, const T& e)
+{
+    return stream << static_cast<boost::int64_t>(e);
+}
+----
+
+== ccache
+
+[source,sh]
+----
+sudo groupadd devel
+sudo gpasswd -a user devel
+sudo mkdir -p /var/cache/ccache
+sudo chown root:devel /var/cache/ccache
+sudo chmod 775 /var/cache/ccache
+sudo chmod g+s /var/cache/ccache
+----
+
+./usr/local/etc/ccache.conf
+----
+max_size=15.0G
+umask=002
+cache_dir=/var/cache/ccache
+----
+
+NOTE: 如果在tmux中，可能需要退出tmux并执行`tmux kill-server`，否则用户所属分组可能不含devel，导致无法在/var/cache/ccache/下创建文件。
+
+== cppman在线查找C++文档
+
+.安装
+[source,sh]
+----
+pip install cppman
+----
+
+.下载所有文档
+[source,sh]
+----
+cppman -c
+----
+
+.把文档导出为man的格式
+[source,sh]
+----
+cppman -m true
+----
+

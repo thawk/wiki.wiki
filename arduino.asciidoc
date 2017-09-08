@@ -1,0 +1,481 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= arduino
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== mbot
+
+=== mCore主板使用的端口
+
+image:img/arduino_mcore_ports.png[alt="mCore主板端口图"]
+
+== 电子配件
+
+=== 9g servo 舵机
+
+.有效角度范围
+* 0度为完全张开
+* 75度为抓紧
+
+== 购买
+
+=== 质量比较好的兼容厂商
+
+OpenJumper、SeeedStudio、DFrobot
+
+=== 适合新手的型号
+
+UNO、Mega、Leonardo，绝大多数Arduino库都是针对这三个型号的控制器写成的，你的学习之路也会很轻松。
+
+=== 其它
+
+. 不要购买使用pl2303芯片生产的Arduino控制器，国内这个芯片99%都是假货，质量非常糟糕。（99%是瞎说的，我没调查过）
+. 谨慎购买使用FT232芯片的Arduino控制器，详细参考：http://www.elecspark.com/ftdi-fanshanzhai/
+. 购买各种传感器和模块前，先了解卖家是否有相关文档支持（主要是Arduino库和例程）。
+
+== 与VIM结合
+
+* https://github.com/stevearc/vim-arduino
++
+需要*nix
+
+* https://github.com/jplaut/vim-arduino-ino
++
+需要安装 link:http://inotool.org/[ino]
+
+* https://github.com/z3t0/arduvim
+
+== 命令行编译上传
+
+=== Arduino IDE自身的命令行
+
+https://github.com/arduino/Arduino/blob/ide-1.5.x/build/shared/manpage.adoc
+
+arduino --upload --board arduino:avr:uno myfile.ino
+
+===
+
+== 在mblock中，编译上传的完整命令
+
+----
+C:\Program Files (x86)\mBlock\ArduinoC:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/abi.cpp,-o,abi.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/CDC.cpp,-o,CDC.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HardwareSerial.cpp,-o,HardwareSerial.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HardwareSerial0.cpp,-o,HardwareSerial0.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HardwareSerial1.cpp,-o,HardwareSerial1.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HardwareSerial2.cpp,-o,HardwareSerial2.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HardwareSerial3.cpp,-o,HardwareSerial3.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/HID.cpp,-o,HID.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/IPAddress.cpp,-o,IPAddress.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/main.cpp,-o,main.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/new.cpp,-o,new.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/Print.cpp,-o,Print.cpp.o
+3-13 11:34: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/Stream.cpp,-o,Stream.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/Tone.cpp,-o,Tone.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/USBCore.cpp,-o,USBCore.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/WMath.cpp,-o,WMath.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/WString.cpp,-o,WString.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\libraries\Wire/Wire.cpp,-o,Wire.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\Servo\src\avr/Servo.cpp,-o,Servo.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\libraries\SoftwareSerial/SoftwareSerial.cpp,-o,SoftwareSerial.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/Me4Button.cpp,-o,Me4Button.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/Me7SegmentDisplay.cpp,-o,Me7SegmentDisplay.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeBluetooth.cpp,-o,MeBluetooth.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeBuzzer.cpp,-o,MeBuzzer.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeCompass.cpp,-o,MeCompass.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeDCMotor.cpp,-o,MeDCMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeEncoderMotor.cpp,-o,MeEncoderMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeEncoderNew.cpp,-o,MeEncoderNew.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeFlameSensor.cpp,-o,MeFlameSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeGasSensor.cpp,-o,MeGasSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeGyro.cpp,-o,MeGyro.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeHostParser.cpp,-o,MeHostParser.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeHumitureSensor.cpp,-o,MeHumitureSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeInfraredReceiver.cpp,-o,MeInfraredReceiver.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeIR.cpp,-o,MeIR.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeJoystick.cpp,-o,MeJoystick.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeLEDMatrix.cpp,-o,MeLEDMatrix.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeLightSensor.cpp,-o,MeLightSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeLimitSwitch.cpp,-o,MeLimitSwitch.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeLineFollower.cpp,-o,MeLineFollower.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeMbotDCMotor.cpp,-o,MeMbotDCMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeOneWire.cpp,-o,MeOneWire.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MePIRMotionSensor.cpp,-o,MePIRMotionSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MePort.cpp,-o,MePort.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MePotentiometer.cpp,-o,MePotentiometer.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeRGBLed.cpp,-o,MeRGBLed.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeSerial.cpp,-o,MeSerial.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeShutter.cpp,-o,MeShutter.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeSoundSensor.cpp,-o,MeSoundSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeStepper.cpp,-o,MeStepper.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeTemperature.cpp,-o,MeTemperature.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeTouchSensor.cpp,-o,MeTouchSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeUltrasonicSensor.cpp,-o,MeUltrasonicSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeUSBHost.cpp,-o,MeUSBHost.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeVoice.cpp,-o,MeVoice.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\libraries\makeblock\src/MeWifi.cpp,-o,MeWifi.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-x,assembler-with-cpp,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,C:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino/wiring_pulse.S,-o,./wiring_pulse.S.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/hooks.c,-o,hooks.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/WInterrupts.c,-o,WInterrupts.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/wiring.c,-o,wiring.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/wiring_analog.c,-o,wiring_analog.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/wiring_digital.c,-o,wiring_digital.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/wiring_pulse.c,-o,wiring_pulse.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\cores\arduino/wiring_shift.c,-o,wiring_shift.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-c,-g,-Os,-w,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,C:\Program Files (x86)\mBlock\Arduino\hardware\arduino\avr\libraries\Wire\utility/twi.c,-o,twi.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,abi.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,CDC.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HardwareSerial.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HardwareSerial0.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HardwareSerial1.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HardwareSerial2.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HardwareSerial3.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,HID.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,hooks.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,IPAddress.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,main.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Me4Button.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Me7SegmentDisplay.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeBluetooth.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeBuzzer.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeCompass.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeDCMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeEncoderMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeEncoderNew.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeFlameSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeGasSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeGyro.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeHostParser.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeHumitureSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeInfraredReceiver.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeIR.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeJoystick.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeLEDMatrix.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeLightSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeLimitSwitch.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeLineFollower.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeMbotDCMotor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeOneWire.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MePIRMotionSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MePort.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MePotentiometer.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeRGBLed.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeSerial.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeShutter.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeSoundSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeStepper.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeTemperature.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeTouchSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeUltrasonicSensor.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeUSBHost.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeVoice.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,MeWifi.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,new.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Print.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Servo.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,SoftwareSerial.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Stream.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Tone.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,twi.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,USBCore.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,WInterrupts.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,Wire.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring_analog.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring_digital.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring_pulse.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring_pulse.S.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,wiring_shift.c.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,WMath.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-ar.exe
+rcs,core.a,WString.cpp.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-g++.exe
+-c,-g,-Os,-w,-fno-exceptions,-ffunction-sections,-fdata-sections,-MMD,-mmcu=atmega328p,-DF_CPU=16000000L,-DARDUINO=10605,-DARDUINO_AVR_UNO,-DARDUINO_ARCH_AVR,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/cores/arduino,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/variants/standard,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo/src,-IC:\Program Files (x86)\mBlock\Arduino/libraries/Servo,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/Wire/utility,-IC:\Program Files (x86)\mBlock\Arduino/hardware/arduino/avr/libraries/SoftwareSerial,-IC:\Program Files (x86)\mBlock\Arduino/libraries/makeblock/src,project_____2_0.ino.cpp,-o,project_____2_0.ino.o
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-gcc.exe
+-Os,-Wl,--gc-sections,-mmcu=atmega328p,-o,project_____2_0.ino.elf,project_____2_0.ino.o,core.a,-L./,-lm
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-objcopy.exe
+-O,ihex,-j,.eeprom,--set-section-flags=.eeprom=alloc,load,--no-change-warnings,--change-section-lma,.eeprom=0,project_____2_0.ino.elf,project_____2_0.ino.eep
+3-13 11:35: Process exited with 0
+C:\Program Files (x86)\mBlock\Arduino\hardware\tools\avr\bin\avr-objcopy.exe
+-O,ihex,-R,.eeprom,project_____2_0.ino.elf,project_____2_0.ino.hex
+3-13 11:35: Process exited with 0
+
+----
+
+== 网站
+
+http://www.arduino.cn/
+http://www.botdiy.com
+
+== 库
+
+=== coroutines
+
+* https://github.com/renaudbedard/littlebits-arduino/tree/master/Libraries/Coroutines
+* http://www.fihl.net/arduino/hscoroutines

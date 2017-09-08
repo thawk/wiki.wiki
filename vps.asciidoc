@@ -1,0 +1,328 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= VPS
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== VPS
+
+cloudatcost.com::
+http://51.ruyo.net/p/1735.html
+
+=== cloudhero.io
+
+支持自定义端口映射，低位端口映射。像 25,80,443,138,137 等端口都可以使用！
+
+分配的IP是亚马逊德国。
+
+缺点是没有界面操作，全部都是命令操作。只能得到一个专属域名(IP)。
+
+注册地址 ： https://beta.cloudhero.io/signup
+
+=== arukas.io
+
+....
+----------------------------------------------------------------------
+CPU model            : Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz
+Number of cores      : 4
+CPU frequency        : 2294.704 MHz
+Total amount of ram  : 16052 MB
+Total amount of swap : 0 MB
+System uptime        : 0days, 12:4:14
+Load average         : 1.29, 0.80, 0.71
+OS                   : CentOS 6.8
+Arch                 : x86_64 (64 Bit)
+Kernel               : 4.7.0-coreos
+----------------------------------------------------------------------
+Node       Name                IPv4 address    Download Speed
+CacheFly                       204.93.150.152  31.1MB/s
+Linode,    Tokyo,         JP   106.187.96.148  61.9MB/s
+Linode,    Singapore,     SG   139.162.23.4    1.10MB/s
+Linode,    London,        UK   176.58.107.39   7.43MB/s
+Linode,    Frankfurt,     DE   139.162.130.8   7.86MB/s
+Linode,    Fremont,       CA   50.116.14.9     13.1MB/s
+Softlayer, Dallas,        TX   173.192.68.18   13.4MB/s
+Softlayer, Seattle,       WA   67.228.112.250  16.3MB/s
+Softlayer, Frankfurt,     DE   159.122.69.4    6.67MB/s
+Softlayer, Singapore,     SG   119.81.28.170   25.6MB/s
+Softlayer, HongKong,      CN   119.81.130.170  28.8MB/s
+----------------------------------------------------------------------
+I/O speed(1st run) : 154 MB/s
+I/O speed(2nd run) : 152 MB/s
+I/O speed(3rd run) : 154 MB/s
+Average I/O speed  : 153.333 MB/s
+....
+
+== docker
+
+=== GFW
+
+http://51.ruyo.net/p/2058.html
+
+==== SS+NetSpeeder
+
+* image
++
+----
+lowid/ss-with-net-speeder:latest
+----
+* command
++
+[source,sh]
+----
+ssserver -p 1111 -k 666666 -m aes-256-cfb
+----
+
+==== ShadowsocksR SSR
+
+PS: 该方式运行不稳定，会自动挂。
+
+* image
++
+----
+smounives/shadowsocksr-docker
+----
+* command
++
+[source,sh]
+----
+ssserver -s 0.0.0.0 -p 8787 -k RUYO.net -m aes-256-cfb -P auth_sha1 -o http_simple -t 300
+----
+
+==== CentOS6 + SS
+
+该方法略复杂，动手能力强的可以试一试！！
+
+这个优点： 可定制性能强。可按照各种变态的加速软件！
+
+* image
++
+----
+jdeathe/centos-ssh:centos-6
+----
+
+=== Linux
+
+[cols="3*", options="header"]
+|===
+| OS     | 镜像                   | 用户名、密码                 | 备注
+| CentOS | kinogmt/centos-ssh     | 默认用户名root，密码password | CentOS6.7
+| Debian | itscaro/debian-ssh     | 默认用户名root，密码root     | Debian Jessie
+| Ubuntu | rastasheep/ubuntu-sshd | 默认用户名root，密码root     |
+|===
+
+== 常用软件安装
+
+=== 锐速安装
+
+. CentOS 6.7 x64 一键锐速安装脚本 以及锐速配置。
++
+[source,sh]
+----
+wget http://7narpe.com1.z0.glb.clouddn.com/serverspeeder_CloudAtCost_CentOS6_X64.sh
+chmod 775 serverspeeder_CloudAtCost_CentOS6_X64.sh
+bash serverspeeder_CloudAtCost_CentOS6_X64.sh
+----
+
+. 修改配置
++
+[source,sh]
+----
+vi /serverspeeder/etc/config
+----
++
+关键数值
++
+[source,ini]
+----
+acc="1"
+advacc="1"
+advinacc="1"
+l2wQLimit="512 4096"
+w2lQLimit="512 4096"
+rsc="1"
+gso="0"
+----
+
+=== 安装shadowsocks-go
+
+.秋水的一键脚本
+
+[source,sh]
+----
+yum install wget -y
+wget --no-check-certificate https://raw.githubusercontent.com/teddysun/shadowsocks_install/master/shadowsocks-go.sh
+chmod +x shadowsocks-go.sh
+./shadowsocks-go.sh 2>&1 | tee shadowsocks-go.log
+----
+
+[source,json]
+----
+{
+  "server" : "45.62.230.90",
+  "server_port" : 443,
+  "password" : "RUYO.net",
+  "method" : "aes-256-cfb",
+  "remarks" : "Developer-DC-2"
+},
+{
+  "server" : "64.137.231.209",
+  "server_port" : 443,
+  "password" : "443",
+  "method" : "aes-256-cfb",
+  "remarks" : "Developer-DC-3"
+}
+----
+
+== 新VPS的完整配置（Debian）
+
+. 在命令行或命令窗口中执行
++
+[source,sh]
+----
+# 配置``SSH``免密码访问
+mkdir /root/.ssh
+echo "~~SSH public key~~" >> /root/.ssh/authorized_keys
+chmod 700 /root/.ssh
+chmod 600 /root/.ssh/authorized_keys
+----
+
+. SSH到服务器执行后续命令
++
+[source,sh]
+----
+# 更新软件源
+apt-get update -y
+# 更新已安装的软件
+apt-get upgrade -y
+# 安装必备的软件
+apt-get install -y tmux git gawk zsh curl
+
+# 下载配置
+git clone https://github.com/thawk/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
+git submodule init
+git submodule update
+./bootstrap.sh
+----
+
+. 把``SHELL``改为更好用的``zsh``
++
+[source,sh]
+----
+chsh -s /usr/bin/zsh
+----
+
+. <<upgrade_kernel,升级Linux Kernel到4.9>>以上，并<<bbr,开启BBR>>
+
+. 安装``<<docker,Docker>>``和``<<docker_shadowsocks-libev,Shadowsocks>>``
+
+== 升级debian kernel（针对7.x版本） [[upgrade_kernel]]
+
+[source,sh]
+----
+apt-get install linux-base -t jessie-backports
+apt-get install linux-image-4.9.0-0.bpo.3-686-pae
+----
+
+== 启用BBR [[bbr]]
+
+. 启用``bbr``模块
+.. 检测``bbr``模块是否启用
++
+[source,sh]
+----
+lsmod | grep bbr
+----
+
+.. 如未启用，则
++
+[source,sh]
+----
+modprobe tcp_bbr
+echo "tcp_bbr" >> /etc/modules-load.d/modules.conf
+----
+
+. 启用``bbr``
++
+[source,sh]
+----
+echo "net.core.default_qdisc=fq" >> /etc/sysctl.conf
+echo "net.ipv4.tcp_congestion_control=bbr" >> /etc/sysctl.conf
+# reload
+sysctl -p
+----
+
+. 检验是否启用``bbr``
++
+[source,sh]
+----
+# 都应出现bbr
+sysctl net.ipv4.tcp_available_congestion_control
+sysctl net.ipv4.tcp_congestion_control
+----
+
+== 安装Docker [[docker]]
+
+[source,sh]
+----
+curl -sSL https://get.docker.com/ | sh
+----
+
+[source,sh]
+----
+apt-get install docker-compose
+----
+
+https://github.com/docker/compose
+
+=== shadowsocks-libev [[docker_shadowsocks-libev]]
+
+* https://github.com/shadowsocks/shadowsocks-libev/tree/master/docker/alpine
+
+==== 一键安装
+
+curl -sSL https://github.com/shadowsocks/shadowsocks-libev/raw/master/docker/alpine/Dockerfile | docker build -t shadowsocks-libev -
+
+==== 使用docker-compose安装
+
+Docker源位于：https://hub.docker.com/r/easypi/shadowsocks-libev/
+
+. 找一个目录，创建``docker-compose.yml``
++
+参见 https://raw.githubusercontent.com/EasyPi/docker-shadowsocks-libev/master/docker-compose.yml
++
+[source,yaml]
+----
+shadowsocks-libev:
+  image: easypi/shadowsocks-libev
+  ports:
+    - "8388:8388/tcp"
+    - "8388:8388/udp"
+  environment:
+    - SERVER_PORT=8388
+    - METHOD=chacha20-ietf-poly1305
+    - PASSWORD=5ouMnqPyzseL
+  restart: always
+----
+
+. 创建并运行
++
+[source,sh]
+----
+docker-compose up -d
+----
+
+. 可以用``docker``查看状态
++
+[source,sh]
+----
+# 查看简略情况
+docker-compose ps
+# 在docker中运行命令
+docker exec docker_shadowsocks-libev_1 ps
+----

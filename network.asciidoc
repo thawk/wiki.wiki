@@ -1,0 +1,105 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= WireShark、TcpDump等网络工具
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== WireShark
+
+=== 常用filter
+
+ip.addr == 10.0.0.1:: Sets a filter for any packet with 10.0.0.1, as either the source or dest
+
+ip.addr==10.0.0.1  && ip.addr==10.0.0.2:: sets a conversation filter between the two defined IP addresses
+
+http or dns:: sets a filter to display all http and dns
+
+tcp.port==4000:: sets a filter for any TCP packet with 4000 as a source or dest port
+
+tcp.flags.reset==1:: displays all TCP resets
+
+http.request:: displays all HTTP GET requests
+
+tcp contains traffic:: displays all TCP packets that contain the word ‘traffic’. Excellent when searching on a specific string or user ID
+
+!(arp or icmp or dns):: masks out arp, icmp, dns, or whatever other protocols may be background noise. Allowing you to focus on the traffic of interest
+
+udp contains 33:27:58:: sets a filter for the HEX values of 0x33 0x27 0x58 at any offset
+
+tcp.analysis.retransmission:: displays all retransmissions in the trace. Helps when tracking down slow application performance and packet loss
+
+=== tshark
+
+==== 常用选项
+
+-r:: 从pcap文件中读取
+-c:: 限制抓取或读取记录数
+
+==== 显示一个文件中的每个FIX消息在类型和ClOrdID
+
+[source,sh]
+----
+tshark -r input.pcap -Tfields -e frame.time_relative -e fix.MsgType -e fix.SenderCompID -e fix.TargetCompID -e fix.ClOrdID -R fix
+----
+
+==== 解密SSL流
+
+
+
+== iPerf
+
+测速工具
+
+=== 用法
+
+.Server
+[source,sh]
+----
+# 缺省端口5201
+iperf3 -s
+----
+
+.Client
+[source,sh]
+----
+# 测试Client发送速率
+iperf3 -c [服务器IP地址]
+# 测试Client接收速率
+iperf3 -c [服务器IP地址] -R
+----
+
+[[wget]]
+== wget
+
+=== 有用的参数
+
+--restrict-file-names=nocontrol :: 保存中文文件名，而非urlencode后的文件名
+-nc                             :: 不下载已经存在的文件
+--trust-server-names            :: 在发生重定向时，使用重定向后的URL的最后一部分作为文件名。缺省是使用原URL的最后一部分作为文件名
+
+=== 下载wbzd.net
+
+. 从firefox上，利用Live Http Headers插件查看cookie
+
+. 下载命令
++
+[source,sh]
+----
+wget --header=="Cookie: cookie" --referer="http://bbs.wbzd.net/read.php?tid=416433" -U "Mozilla/5.0 (X11; U; Linux i686; en-US; rv:1.9.0.2pre) Gecko/2008070523 Firefox/3.0.2pre (Swiftfox)" --content-disposition 要下载的地址
+----
+
+=== mirror镜像
+
+[source,sh]
+----
+wget -m -np -p "url"
+----
+
+-m :: --mirror
+-np :: --no-parent
+-p :: 下载
+

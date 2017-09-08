@@ -6,18 +6,19 @@
 vim  :: Ctrl-V u XXXX
 word :: XXXX Alt-X （十六进制）
 word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码（十进制），再松开Alt键（不输入0好像也行）
+html :: &#21512;
 
 == Tick/X 对钩及交叉
 
 ✗ :: U+2717     BALLOT X (cross)
 ✘ :: U+2718     HEAVY BALLOT X (bold cross)
+☒ :: U+2612     BALLOT BOX WITH X (square with cross)
 × :: U+00D7     multiplication sign
 ⨯ :: U+2A2F     cross product also known as Gibbs vector product
+☐ :: U+2610     BALLOT BOX (square)
 ✓ :: U+2713     check mark
 ✔ :: U+2714     heavy check mark
-☐ :: U+2610     BALLOT BOX (square)
 ☑ :: U+2611     ballot box with check
-☒ :: U+2612     BALLOT BOX WITH X (square with cross)
 
 == 圆形
 
@@ -56,6 +57,17 @@ word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码
 ◹ :: U+25F9     UPPER RIGHT TRIANGLE
 ◺ :: U+25FA     LOWER LEFT TRIANGLE
 ◿ :: U+25FF     LOWER RIGHT TRIANGLE
+▸ :: U+25B8     BLACK RIGHT-POINTING SMALL TRIANGLE
+► :: U+25BA Dec:9658 BLACK RIGHT-POINTING POINTER
+▻ :: U+25BB Dec:9659 WHITE RIGHT-POINTING POINTER
+▼ :: U+25BC Dec:9660 BLACK DOWN-POINTING TRIANGLE
+▽ :: U+25BD Dec:9661 WHITE DOWN-POINTING TRIANGLE
+▾ :: U+25BE Dec:9662 BLACK DOWN-POINTING SMALL TRIANGLE
+◂ :: U+25C2 Dec:9666 BLACK LEFT-POINTING SMALL TRIANGLE
+
+== 竖线
+
+| ¦ ┆ │
 
 == 其它（可能支持不好）
 
@@ -348,3 +360,8 @@ word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码
 ╔ ╗╝╚ ╬ ═ ╓ ╩ ┠ ┨┯ ┷┏ ┓┗ ┛┳⊥﹃﹄┌╭╮╯╰
 ----
 
+* 表情符号
++
+----
+*^_^* ^*^ ^-^ ^_^ ^︵^
+----

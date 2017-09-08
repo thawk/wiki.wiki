@@ -1,0 +1,692 @@
+= Git经验技巧
+:Author: Tommy Tam
+
+== 对中文文件名和路径不进行quote
+
+[source,sh]
+----
+git config core.quotepath false
+----
+
+== 查看一个旧版本的文件
+
+可以使用rev:path/file的方式指定一个指定版本的文件，而不用checkout整个项目
+
+[source,sh]
+----
+git cat-file blob HEAD^^^:some/file.c
+git show HEAD^^^:some/file.c
+----
+
+== 增加颜色显示
+
+[source,sh]
+----
+git config --global color.diff auto
+git config --global color.status auto
+git config --global color.branch auto
+----
+
+== push到另一个分支
+
+[source,sh]
+----
+git config remote.origin.url .
+git config remote.origin.push work:master
+git config remote.origin.fetch master:work
+----
+
+push时会把work分支push到master上，pull时会把master分支pull到work上
+
+== 合并另一个目录或另一个库中的修改
+
+[source,sh]
+----
+# 把bob的分支取到bob_incoming分支下
+git fetch /home/bob/myrepo master:bob_incoming
+# 看看有什么东西被修改了
+git whatchanged -p master..bob_incoming
+# 合并到master上
+git checkout master
+git pull . bob_incoming
+# 删除临时分支
+git branch -d bob_incoming
+----
+
+== pull时自动rebase
+
+[source,sh]
+----
+# 在branchname上自动rebase
+git config branch.<branchname>.rebase true
+# 自动设置branch.<branchname>.rebase
+git config branch.autosetuprebase always
+----
+
+== 通过bundle为两个不联网的库进行同步
+
+* http://stackoverflow.com/questions/3635952/how-to-use-git-bundle-for-keeping-development-in-sync
+
+. on hostA, the initial home of the repo
++
+[source,sh]
+----
+hostA$ git bundle create hostA.bundle --branches --tags
+----
+
+. transfer the bundle to hostB, and continue:
++
+[source,sh]
+----
+hostB$ git clone /path/to/hostA.bundle my-repo
+----
+. you now have a clone, complete with remote branches and tags
+  just to make it a little more obvious, rename the remote:
++
+[source,sh]
+----
+hostB$ git remote rename origin hostA
+----
+
+. make some commits on hostB; time to transfer back to hostA
+  use the known master branch of hostA as a basis
++
+[source,sh]
+----
+hostB$ git bundle create hostB.bundle ^hostA/master --branches --tags
+----
+
+. copy the bundle back over to hostA and continue:
++
+[source,sh]
+----
+hostA$ git remote add hostB /path/to/hostB.bundle
+----
+. fetch all the refs from the remote (creating remote branches like hostB/master)
++
+[source,sh]
+----
+hostA$ git fetch hostB
+----
+. pull from hostB's master, for example
++
+[source,sh]
+----
+hostA$ git pull
+----
+
+. make some commits on hostA; time to transfer to hostB
+  again, use the known master branch as a basis
++
+[source,sh]
+----
+hostA$ git bundle create hostA.bundle ^hostB/master --branches --tags
+----
+
+. copy the bundle to hostB, **replacing** the original bundle
+  update all the refs
++
+[source,sh]
+----
+hostB$ git fetch hostA
+----
+
+. and so on and so on
+
+== gitvimdiff
+
+http://www.vim.org/scripts/script.php?script_id=1989
+
+可能要把tempfile -p $suffix改为mktemp $suffix.XXXXXXXXXX
+
+== 修正一个错误的commit
+
+[source,sh]
+----
+git commit ...
+git reset --soft HEAD^
+edit
+git commit -a -c ORIG_HEAD
+----
+
+== 设置缺省的push范围
+
+设置 push.default 为 matching 即可
+
+可以在~/.gitconfig中加入
+
+----
+[push]
+    default = matching
+----
+
+== 使用vimdiff作为合并工具
+
+在~/.gitconfig中加入
+
+----
+[merge]
+    tool = my_vimdiff
+[mergetool "my_vimdiff"]
+    cmd = "vim --noplugin -d \"$PWD/$MERGED\" \
+        +\":split $PWD/$REMOTE\"             +\":set buftype=nowrite\" \
+        +\":vertical diffsplit $PWD/$LOCAL\" +\":set buftype=nowrite\" \
+        +\":vertical diffsplit $PWD/$BASE\"  +\":set buftype=nowrite\" \
+        +\":wincmd j\" \
+        +\":nmap 1 :diffget BASE:diffupdate\" \
+        +\":nmap 2 :diffget LOCAL:diffupdate\" \
+        +\":nmap 3 :diffget REMOTE:diffupdate\" "
+----
+
+使用git mergetool启动即可
+
+== 使用全局的gitignore
+
+. 指定一个全局忽略设置文件
+
+[source,sh]
+----
+git config --global core.excludesfile ~/.gitignore 
+----
+
+. 向\~/.gitignore中放入需要忽略的内容
+
+== The Git Community Book
+
+.网页
+
+http://book.git-scm.com/
+
+.源代码
+
+[source,sh]
+----
+git clone git://github.com/schacon/gitbook
+----
+
+.编译需要
+
+rake :: A simple ruby build program with capabilities similar to make
+rubygems :: A package management framework for the Ruby programming language
+
+用rubygems安装其它工具包：
+
+----
+gem install builder rdiscount uv
+----
+
+== Git Community Book中的内容
+
+=== 初级用法
+
+==== git merge 合并分支
+
+将指定分支合并到当前分支：
+
+[source,sh]
+----
+git merge branchname
+----
+
+如果发生冲突：
+
+* 解决冲突
++
+[source,sh]
+----
+编辑冲突文件，解决冲突
+git add
+git commit
+----
++
+* 取消合并
++
+[source,sh]
+----
+git reset --hard HEAD
+----
++
+如果要取消已经提交的合并：
++ 
+[source,sh]
+----
+git reset --hard ORIG_HEAD
+----
+
+==== git log 日志
+
+[source,sh]
+----
+# 左边用一些线表示分支之间的关系
+git log --pretty=format:'%h:%s' --graph
+
+# 同上，按topo顺序，一条线上的commit会放在一起
+git log --pretty=format:'%h:%s' --graph --topo-order
+
+# 同上，按日期顺序
+git log --pretty=format:'%h:%s' --graph --date-order
+----
+
+==== git diff 查看修改内容
+
+[source,sh]
+----
+# 查看当前内容与index的区别
+git diff
+
+# 查看index与last commit的区别
+git diff --cached
+
+# 查看当前内容与HEAD的区别，即git commit -a会提交的内容
+git diff HEAD
+
+# 查看当前内容与test分支的区别
+git diff test
+
+# 查看当前内容与HEAD的区别，限定比较的目录范围
+git diff HEAD -- ./lib
+----
+
+NOTE: git diff --stat 可以只看有区别的文件列表，不显示具体内容
+
+==== 与他人协作
+
+[source,sh]
+----
+# 为repo_url起一个别名，以后就不用输入长的URL
+git remote add bob repo_url
+
+# 用别名从bob处拉数据到本地，但不进行合并
+git fetch bob
+
+# 查看上次同步以来，bob的修改情况
+git log -p master..bob/master
+
+# 将bob的修改合并到本地
+git merge bob/master
+----
+
+==== git push 失败的处理
+
+在进行git push将本地的修改提交给服务器时，可能由于服务器的HEAD已经改变，因此push失败。
+
+可能有几种原因：
+
+. 其它人往服务器上进行了push，因此本地的push不是fast forward的
++
+此时应该先从服务器上取得最新的版本，合并到本地（git pull 或 git fetch/git rebase），再次push。
+
+. 本地对已经发布到服务器上的commit进行了修改
++
+--
+** 在本地删除了已经发布的commit
++
+[source,sh]
+----
+git reset --hard
+----
+
+** 在本地把一个已经发布的commit进行了修改
++
+[source,sh]
+----
+git commit --amend
+----
+
+** 在本地把一个已经发布的commit进行了rebase
+
+此时，如果确实需要的话，可以在分支名前加上加号，强制push
+
+[source,sh]
+----
+git push ssh://yourserver.com/~you/proj.git +master
+----
+--
+
+==== git tag 标签
+
+[source,sh]
+----
+# 轻量标签
+git tag tagname 1b2e1d
+
+# 生成标签节点，可以添加注释
+git tag -a tagname 1b2e1d
+----
+
+=== 中级用法
+
+==== git rebase
+
+可以把节点间的棱形关系变为线形
+
+[source,sh]
+----
+git rebase
+----
+
+如果在rebase时出现冲突，rebase会暂停：
+
+. 修正冲突的部分
+. 继续rebase
++
+[source,sh]
+----
+# 修正冲突后，继续rebase
+git add 修正过的文件
+git rebase continue
+----
+
+[NOTE]
+===================
+如果要中止rebase，可以
+
+[source,sh]
+----
+# 返回到git rebase开始前的状态
+git rebase abort
+----
+===================
+
+交互式rebase
+
+[source,sh]
+----
+git rebase -i origin/master
+----
+
+==== git add -i 选择提交一部分修改
+
+[source,sh]
+----
+git add -i
+----
+
+==== git stash 保存当前状态
+
+可以在进行程序修改过程中，发现有需要马上修正的错误或更紧急的修改时使用。
+
+会把当前作的修改保存起来，并恢复到修改前的状态。以后可以把这些修改调出来。
+
+[source,sh]
+----
+# 保存当前的状态
+git stash "comment"
+
+# 进行一些错误修正等工作，并commit
+
+# 调出上次stash的信息
+git stash apply
+----
+
+可以查看现在有哪些stash，并选择其中的一个
+
+[source,sh]
+----
+# 查看stash列表
+git stash list
+
+# 取出一个
+git stash apply stash@{1}
+
+# 清除stash列表
+git stash clear
+----
+
+==== 指定commit的方法
+
+* 昨天的版本
++
+----
+master@{yesterday}
+----
+
+* 一个月以前的版本
++
+----
+master@{1 month ago}
+----
+
+* 之前第5个版本
++
+----
+master@{5}
+----
+
+* 在多个parents中，指定是哪一个
++
+----
+master^2
+----
+
+* 父节点的父节点
++
+----
+master~2
+master^^
+----
+
+* 指定范围，不含begin，但含end
++
+----
+begin..end
+----
+
+* begin以来的版本
++
+----
+begin..
+----
+
+== 常见git host的访问方式
+
+=== repo.or.cz
+
+----
+git://repo.or.cz/vim_mainline.git
+http://repo.or.cz/r/vim_mainline.git
+----
+
+=== git.debian.org
+
+----
+git://git.debian.org/pkg-vim/vim.git
+git+ssh://git.debian.org/git/pkg-vim/vim.git
+----
+
+=== github.com
+
+----
+git://github.com/progit/progit.git
+http://github.com/progit/progit.git
+----
+
+.以443端口，通过ssh访问github。
+
+在~/.ssh/config中添加：
+
+----
+Host github.com
+  Hostname ssh.github.com
+  User git
+  Port 443
+----
+
+=== naquadah.org
+
+----
+git://git.naquadah.org/oocairo.git
+http://git.naquadah.org/git/oocairo.git
+ssh://git.naquadah.org/var/cache/git/git.naquadah.org/oocairo.git
+----
+
+=== gitorious.org
+
+----
+git://gitorious.org/bashets/bashets.git
+http://git.gitorious.org/bashets/bashets.git
+----
+
+== 在本地checkout pull
+
+. 在++.git/config++的++[remote "origin"]++节中加入
++
+----
+  fetch = +refs/pull/*/head:refs/remotes/origin/pr/*
+----
++
+----
+[remote "origin"]
+  fetch = +refs/heads/*:refs/remotes/origin/*
+  url = git@github.com:<USERNAME>/<REPO_NAME>.git
+  fetch = +refs/pull/*/head:refs/remotes/origin/pr/*
+----
+
+. fetch all the pull requests
++
+[source,sh]
+----
+$ git fetch origin 
+From github.com:joyent/node 
+* [new ref] refs/pull/1000/head -> origin/pr/1000 
+* [new ref] refs/pull/1002/head -> origin/pr/1002 
+* [new ref] refs/pull/1004/head -> origin/pr/1004 
+* [new ref] refs/pull/1009/head -> origin/pr/1009
+----
+
+. checkout指定的pull
++
+[source,sh]
+----
+$ git checkout pr/999
+Branch pr/999 set up to track remote branch pr/999 from origin.
+Switched to a new branch 'pr/99
+----
+
+== gitolite -- Git server
+
+http://gitolite.com
+
+=== 安装
+
+. 一般以git用户进行安装
+. 克隆gitolite
++
+[source,sh]
+----
+https://github.com/sitaramc/gitolite.git
+----
+. 安装 
++
+[source,sh]
+----
+gitolite/install -ln
+gitolite setup -pk $HOME/USER.pub
+----
+
+=== 配置
+
+. 克隆配置库
++
+[source,sh]
+----
+git clone git@172.31.0.72:gitolite-admin
+----
+
+. 修改`conf/gitolite.conf`
+. 提交变更
+
+=== 将服务器上现成的git库迁移到gitolite中
+
+. 把git库移到`$HOME/repositories`下
+. 保证`$HOME/repositories`下的库都以`.git`结尾，而且都是*bare*库
+. 增加hooks
++
+[source,sh]
+----
+gitolite setup
+----
+. 把库加入gitolite列表
+** 对于普通（非wild）库：
++
+在`gitolite-admin`库的`conf/gitolite.conf`中加入本库
+** 对于wild库
++
+... 确保在`gitolite-admin`库的`conf/gitolite.conf`中有匹配的条目
+... 在库中创建`gl-creator`文件，包含创建者的用户名
++
+[source,sh]
+----
+echo username > ~/repositories/path/to/repo.git/gl-creator
+----
+
+
+                                                   
+
+
+== 清理
+
+[source,sh]
+----
+git fsck
+git prune
+----
+
+== 管理多个repo
+
+=== mr - myrepos
+
+* http://myrepos.branchable.com/
+
+==== 安装
+
+[source,sh]
+----
+# Debian
+apt-get install myrepos
+# Homebrew
+brew install mr
+# FreeBSD
+pkg install myrepos
+----
+
+==== 使用
+
+在每个要管理的目录下，运行``mr register``
+
+更新：``mr update``
+
+5进程并发更新： ``mr -j5 update``
+
+指定库不进行push：
++
+~/.mrconfig
++
+----
+[.oh-my-zsh]
+checkout = git clone 'https://github.com/robbyrussell/oh-my-zsh.git' '.oh-my-zsh'
+skip = [ "$1" = commit -o "$1" = push ]
+----
+
+=== mu-repo
+
+NOTE: 要求所有repo都在一个目录下
+
+==== 安装
+
+* http://fabioz.github.io/mu-repo/
+
+[source,sh]
+pip install mu-repo
+
+==== 配置
+
+[source,sh]
+----
+# 允许并发操作
+mu set-var serial=false
+
+# 指定git命令的路径
+mu set-var git=d:\bin\git\bin\git.exe
+----
+

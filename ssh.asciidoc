@@ -1,0 +1,100 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= ssh
+
+== 作跳板
+
+=== 支持ssh和scp
+
+http://serverfault.com/questions/37629/how-do-i-do-multihop-scp-transfers
+
+在\~/.ssh/config中加入
+
+----
+Host distant
+    ProxyCommand ssh near nc distant 22
+----
+
+将与直接访问distant一样，身份验证也是使用本机的密钥进行。
+
+=== 通过中转服务器进行scp
+
+[source,sh]
+----
+cp -o ProxyCommand="ssh $jump_host nc $host 22" $local_path $host:$destination_path
+----
+
+=== 老作法
+
+[source,sh]
+----
+ssh -t user@host ssh user2@host2
+----
+
+== 拷贝public key到server的authorized_keys
+
+[source,sh]
+----
+ssh-copy-id [-i [identity_file]] server
+----
+
+NOTE: identity_file缺省是~/.ssh/identity.pub
+
+== 用keychain管理私钥
+
+NOTE: 可以用pam_ssh，就不需要keychain了
+
+=== 基本用法
+
+对于设置了密码的私钥，ssh-agent可以在每个session中只需要输入一次密码，而keychain则可以在每次系统启动后只输入一次密码。
+
+----
+When keychain is run, it checks for a running ssh-agent, otherwise it starts
+one.  It saves the ssh-agent environment variables to
+~/.keychain/${HOSTNAME}-sh, so that subsequent logins and non-interactive
+shells such as cron jobs can source the file and make passwordless ssh
+connections.  In addition, when keychain runs, it verifies that the key files
+specified on the command-line are known to ssh-agent, otherwise it loads them,
+prompting you for a password if necessary.
+----
+
+设置方法如下：
+
+在.bashrc中加入：
+
+[source,sh]
+----
+/usr/bin/keychain -Q -q ~/.ssh/id_rsa
+[[ -f $HOME/.keychain/$HOSTNAME-sh ]] && source $HOME/.keychain/$HOSTNAME-sh
+----
+
+可以用 --timeout 参数指定在一定的时间后，密码失效，需要重新输入
+
+=== 与X结合
+
+x11-ssh-askpass :: 可以弹出对话框询问密码
+
+== 在登录时自动解开私钥
+
+. 安装pam_ssh
+
+. 在/etc/pam.d下适当的服务下(如sshd、login、slim)调用pam_ssh
+
+----
+auth            optional        pam_ssh.so use_first_pass
+session         optional        pam_ssh.so
+----
+
+. 在登录后，使用私钥时就不需要再输入密码了。在console和X11下都有效，不再需要keychain
+
+== 自动添加新host的key，不再要求用户输入yes
+
+把 StrictHostKeyChecking no 加到/etc/ssh/sshconfig 可以让ssh客户端自动接受新主机的hostkey,不用每次都自己输入yes
+
+== 在登录后自动进入特定的目录
+
+[source,sh]
+----
+ssh -t server_ip "cd /my/remote/directory; $SHELL --login"
+----
+
+

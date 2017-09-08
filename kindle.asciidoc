@@ -1,5 +1,55 @@
 = Kindow PaperWhite 2
 
+== Windows 10下安装RNDIS驱动，以usbnet访问Kindle
+
+http://www.mobileread.com/forums/showthread.php?p=3283986
+
+. 当越狱的Kindle连接到Windows时，会显示为“端口(COM和LPT)”-“USB串行设备(COM3)”。
+
+. 从上帖下载 kindle_rndis.inf_amd64-v1.0.0.1.zip
+
+. 以管理员运行 "5-runasadmin_register-CA-cer.cmd"，注册证书
+
+. 在COM3上右键，更新驱动程序，选择解压的位置，将出现新网卡“Kindle USB RNDIS Device (USBNetwork enabled)”
+
+. 为新网卡指定IP地址“192.168.15.1”，应能ping通设备192.168.15.244
+
+== usbnet
+
+=== 禁止password登录
+
+. 把允许登录的SSH key加入 /mnt/us/usbnet/etc/authorized_keys
+. /mnt/us/usbnet/etc/config.default
+
+=== 更换dropbear的host key
+
+在安装了dropbear的电脑上执行：
+
+[source,sh]
+----
+dropbearkey -t rsa -f rsa
+dropbearkey -t dss -f dss
+
+scp rsa 192.168.2.2:/mnt/us/usbnet/etc/dropbear_rsa_host_key
+scp dss 192.168.2.2:/mnt/us/usbnet/etc/dropbear_dss_host_key
+----
+
+=== 通过Wifi访问usbnet
+
+需要通过KUAL的BBB扩展打开ssh端口。
+
+`\mnt\us\extensions\bbb\frags\fw-base.txt` 下，增加一行：
+
+----
+-A wlan-in -p tcp -m tcp   --dport 22 -s 172.31.0.0/24 -j ACCEPT 
+----
+
+应在此行前：
+
+----
+-A wlan-in -p tcp -j DROP 
+----
+
 == 使用老牛样式字体
 
 === 多看系统
@@ -15,3 +65,198 @@
 == EPUB 3不能识别&nbsp;
 
 EPUB 3改为HTML 5而非EPUB 2使用的XHTML，因此不能识别++&nbsp;++，改用++&#160;++即可。
+
+== 使/可写
+
+[source,sh]
+----
+mntroot rw
+mntroot ro
+----
+
+== 自定义字体大小
+
+* http://www.mobileread.com/forums/showthread.php?p=3060893
+* http://www.hi-pda.com/forum/viewthread.php?tid=1597716
+
+USB线连接电脑，在kindle盘根目录下新建两个文本文件，文件名分别改为 FONT_RAMP 和 CJK_FONT_RAMP （两个文件名都无后缀），编辑文件内容如下
+
+----
+7.49 8.43 9.37 10.31 11.25 12.19 13.13 14.07
+----
+
+八个数字对应八个字号的大小，修改完成后重启 kindle 生效。
+
+可能需要firmware >= 5.6.1
+
+建议改成31至17的8个连续奇数，基本覆盖了常用的大小又保证了平滑缩放的最小间距2；千万不要把字号改成偶数，会丢失楷体和圆体，原因未知；如果改成过偶数，可以把这俩文件删除以后重启再放入全奇数的文件重启即可找回楷体和圆体。
+
+.缺省值为：
+
+----
+7.13 7.81 8.49 9.17 10.53 12.56 16.98 29.2
+----
+
+.数值含义（参见 http://www.the-ebook.org/forum/viewtopic.php?p=1219747 ）
+
+字体大小为 X / 100 inch。
+
+KV / PW2 的最小间隔约为 0.25。猜想不应低于点距：
+
+* KV (300 dpi) ~ 0.34 (0.00333英寸 / 0.08467 mm)
+* PW2 (213 dpi) ~ 0.47 (0.004695英寸/0.119125 mm; 212 dpi - 0.00471英寸/0.11969 mm)
+* KT2 (167 dpi) ~ 0.6 (0.006英寸/0.1524 mm; 168.212 dpi - 0.005945英寸/0.151 mm)
+
+PW2，12.20对应的字体大小计算为：
+
+. (12.20 / 100) / 0.004695=26 pixels.
+. (12.20 / 100) * 25.4 = 3.1 mm
+. 3.1 / 0.119125 = 26 pixels.
+. 26 * 0.119125 = 3.1 mm
+
+.根据字体大小（pixels或mm）计算FONT_RAMP值
+
+. (26 * 0.004695) * 100 = 12.20
+. (3.1 / 25.4) * 100 = 12.20
+
+== 字体推荐
+
+* link:https://www.zhihu.com/question/20727176[有哪些值得推荐的中文字体？]
+
+== 遥控kindle
+
+通过各种手段远程控制kindle进行翻页等操作。
+
+=== 防止进入屏保
+
+* 直接屏蔽屏保功能
++
+[source,sh]
+----
+lipc-set-prop com.lab126.powerd preventScreenSaver 1
+----
+
+* 不禁用屏保，但通过脚本保持唤醒 
++
+[source,sh]
+----
+/usr/bin/powerd_test -p
+----
+
+
+=== 模拟按键
+
+----
+[root@kindle root]# echo "send 193" > /proc/keypad
+[root@kindle root]# echo "send 191" > /proc/keypad
+----
+
+=== 一个解决方案
+
+* https://mbarabasz.wordpress.com/2013/11/20/kindle-remote-page-turner/
+
+源代码：
+
+* https://github.com/mbarabasz/KindleTurn
+
+
+=== KindleLazy
+
+* http://www.mobileread.com/forums/showthread.php?t=278776
+* https://github.com/llakssz/KindleLazy
+
+=== 参考资料
+
+* http://tieba.baidu.com/p/3536795002
+* http://pan.baidu.com/s/1i3GcNbB
+* http://tieba.baidu.com/p/3301585297
+* http://www.mobileread.com/forums/showthread.php?t=215558
+
+== 内容推送
+
+=== KindleEar
+
+==== 订阅微信号
+
+
+可以使用
+
+https://github.com/zhu327/rss
+
+== Kindle上运行的相关软件和插件
+
+* link:http://www.mobileread.com/forums/showthread.php?p=2290044["Rescue pack" for Voyage / Paperwhite / Touch]
+* link:http://www.mobileread.com/forums/showthread.php?t=186305[Collections Manager]
+* link:http://www.mobileread.com/forums/showthread.php?t=265675[5.6.5 Jailbreak]
+* link:http://www.mobileread.com/forums/showpost.php?p=3004892&postcount=1597[5.6.5 jailbreak所需要的hotfix文件]
+* link:http://www.mobileread.com/forums/showthread.php?t=203326[KUAL]
+* link:http://www.mobileread.com/forums/showthread.php?t=205666[BackDoorLock hack - prevents silent updates]
+* link:http://www.mobileread.com/forums/showthread.php?t=186645[Jailbreak and USBNetwork]
+* link:https://github.com/koreader/koreader[koreader]
+* link:https://github.com/koreader/kpvbooklet[kpvbooklet]
+* link:http://www.mobileread.com/forums/showthread.php?t=195474[FW 5.x ScreenSavers Hack and Python]
+* link:http://www.mobileread.com/forums/showthread.php?t=219405[FW 5.3.x - 5.7.x Fonts Hack]
+* link:http://www.mobileread.com/forums/showpost.php?p=2591705&postcount=1014[Kual Plus]
+* link:http://www.mobileread.com/forums/showpost.php?p=2636883&postcount=50[Gnu Awk Installer。比busybox awk更快，提高extension解释速度]
+
+
+== jailbreak之
+
+http://www.mobileread.com/forums/showthread.php?t=276292
+
+http://www.mobileread.com/forums/showthread.php?p=3272458#post3272458
+
+== 调整Kindle内部设置
+
+* https://www.hi-pda.com/forum/viewthread.php?tid=2113495
+
+NOTE: 全部需求先越狱，并设``/``可写。
++
+[source,sh]
+----
+# SSH后，运行
+mntroot rw
+----
+
+=== 禁用索引功能
+
+索引容易导致卡死，大量耗电。
+
+. 在``/etc/upstart/framework``中，把``DENABLE_SEARCH_INDEXING_THREAD``从``true``改为``false``
+. 重启设备
+
+=== 调节背光
+
+``/sys/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-bl.0/backlight/max77696-bl/brightness``控制背光。``49``约为界面上的``7``档。``0``为关闭背光。
+
+.自动调节背光和定时开关 wifi
+
+在``/etc/crontab/root``中:
+
+[source,crontab]
+----
+# 晚上开背光
+1 19 * * * /bin/echo -n 49 > /sys/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-bl.0/backlight/max77696-bl/brightness
+# 早上半背光
+1 7 * * * /bin/echo -n 0 >  /sys/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-bl.0/backlight/max77696-bl/brightness
+# 每15分钟检查一次，把背光1变成背光0（完全关闭）
+*/15 * * * * var=$(cat /sys/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-bl.0/backlight/max77696-bl/brightness | grep -e '[0-9]');if [ "$var" = 1 ]; then echo -n 0 > /sys/devices/platform/imx-i2c.0/i2c-0/0-003c/max77696-bl.0/backlight/max77696-bl/brightness; fi
+----
+
+=== 定时开关WiFi
+
+在``/etc/crontab/root``中:
+
+[source,crontab]
+----
+# 定时开WiFi
+0 8 * * * lipc-set-prop com.lab126.cmd wirelessEnable 1
+# 定时关WiFi
+0 23 * * * lipc-set-prop com.lab126.cmd wirelessEnable 0
+----
+
+== 其它相关软件
+
+=== https://www.clippings.io/ 管理笔记
+
+可以上传“My Clippings.txt”至clippings.io进行管理

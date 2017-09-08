@@ -1,118 +1,56 @@
 = VIM常用命令
+:Author: tanht
 
-本文档中部分命令是vim自带的，部分是通过插件提供的。
+== 常用热键和命令
 
-本文档所使用的vim配置可在 https://github.com/thawk/dotvim 上找到。
-配置中的所有插件都通过NeoBundle插件进行模块化管理，
-可以在vimrc中注释相应的NeoBundle行禁用指定的插件。
+=== 普通模式热键
 
-本文档只介绍了较常用到的功能，还有大量功能有待进一步挖掘。
+==== VIM缺省热键
 
-== 参考配置
-
-https://github.com/skwp/dotfiles
-
-== 常用热键
-
-=== 基本操作（都在normal模式下输入）
+.常用
 
 ##.## :: 重复上一条编辑命令
-u :: undo
-<C-R> :: redo
-ESC :: 终止命令，回到normal模式
 <C-[> :: 相当于ESC键，但手不用离开基本区
-/ :: 从光标处向下搜索
-? :: 从光标处向上搜索
-* :: 从光标处向下搜索光标下的单词
-# :: 从光标处向上搜索光标下的单词
-% :: 如果光标在左括号处则跳到相应的右括号处，相反亦然。对于XML文件还可以在开始、结束tag之间进行跳转
-i :: 在当前位置插入内容（将插入到光标位置前）
-a :: 在当前位置追加内容（将追加到光标位置后）
-c\{motion} :: 删除\{motion}涉及的内容，并键入新内容
-d\{motion} :: 删除\{motion}涉及的内容
-dd :: 删除当前行
 
-=== 常用\{motion}
-
-可以执行++:help motion.txt++查看关于motion的详细信息。
-
-常用的motion有这些：
-
-w :: word，光标后的一个word，包含其后的空白字符（空格、TAB等）。如果光标在一个word的中间，只包含光标后的内容
-iw :: inner word，光标所在的一个word，不含其后的空白字符
-aw :: a word，光标所在的一个word，包含其前后的空白字符
-ip :: inner paragraph，光标所在的一个段落（一般以空行分隔），不含其后的空行
-ap :: a paragraph，光标后的一个段落，包含其后的空行
-
-=== 缓冲区切换
-
-<C-^> :: 切换到上一个文件。在两个文件间来回切换时很方便
-数字<C-^> :: 切换到指定编号的缓冲区（可以通过:ls列出所有缓冲区）
-
-=== 光标移动
+.光标跳转
 
 gg :: 跳到第一行
 G :: 跳到最后一行
 数字G :: 跳到指定行
 gf :: 打开光标下的文件名
 % :: 从左括号跳到对应的右括号或相反
-H :: 跳到屏幕第一行
-M :: 跳到屏幕中间的行
-L :: 跳到屏幕显示的最后一行
-'. :: 跳到当前文件最近一次修改的行的行首
-`. :: 跳到当前文件最近一次修改位置
 
-<C-O> :: 回到上次跳转前的位置（可以跨缓冲区、跨文件进行跳转）
+<C-]> :: 跳转到光标下的符号处。需要ctags支持。
+<C-O> :: 回到上次跳转前的位置
 <C-I> :: 在<C-O>后，可以前进到<C-O>之前的位置
 
-=== 屏幕滚动
-
-<C-E> :: 屏幕向下滚动指定数量的行
-<C-Y> :: 屏幕向上滚动指定数量的行
-<C-D> :: 屏幕向下滚动'scroll'参数配置的行，缺省是半屏
-<C-U> :: 屏幕向上滚动'scroll'参数配置的行，缺省是半屏
-<C-F> :: 屏幕向下翻页
-<C-B> :: 屏幕向上翻页
-zh :: 屏幕向左滚动指定数量的字符
-zl :: 屏幕向右滚动指定数量的字符
-zH :: 屏幕向左滚动半屏
-zL :: 屏幕向右滚动半屏
-zs :: 移动到以光标位置作为屏幕的左边缘
-ze :: 移动到以光标位置作为屏幕的右边缘
-
-=== 复制、粘贴
+.复制、粘贴
 
 v :: 进入选择模式
 V :: 进入行选择模式
 <C-V> :: 进入块选择模式
-y :: 复制。选择后，按y可以复制选中部分
 p :: 粘贴。在按p后，可以通过按<C-P>粘贴，切换为剪切板上的历史内容
 
-=== 窗口操作
+.缓冲区切换
 
-<C-W>c :: 关闭当前窗口
-<C-W>n :: 新建一个窗口
+<C-^> :: 切换到上一个文件。在两个文件间来回切换时很方便
+数字<C-^> :: 切换到指定编号的缓冲区（可以通过:ls列出所有缓冲区）
+
+.窗口操作
+
 <C-W><C-S> :: 水平切分窗口
 <C-W><C-V> :: 垂直切分窗口
-<C-W>h/j/k/l（小写） :: 跳转到相应方向的切分窗口中
+<C-W>+HJKL等方向键 :: 跳转到相应方向的切分窗口中
 
 <C-W><C-Z> :: 关闭Preview窗口
-<C-W>} :: 在preview窗口中查看当前光标下的word
+<C-W> } :: 在preview窗口中查看当前光标下的word
 
 <C-W>r :: rotate windows downwards/rightwards
 <C-W>R :: rotate windows upwards/leftwards
 <C-W>x :: exchange current window with next one. or exchange current window with Nth window
-<C-W>K/J/H/L（大写） :: 把当前窗口移动到最上/下/左/右
+<C-W>K/J/H/L :: 把当前窗口移动到最上/下/左/右
 
-== 编程常用操作
-
-=== 查找光标下的字符
-
-<C-]> :: 跳转到光标下的符号处
-g] 或 g<C-]> :: 列出光标下的符号处的可能的定义点，方便跳转
-
-<F3> :: 在当前文件中查找光标下字符，在下面的窗口中列出所有位置
-g<F3> :: 在当前目录及子目录中查找光标下字符
+.符号查找
 
 [i :: 列出当前文件及头文件中，包含光标下word的第一行
 ]i :: 与[i类似，但从当前位置开始找
@@ -124,65 +62,55 @@ g<F3> :: 在当前目录及子目录中查找光标下字符
 ]d :: 与[d类似，从当前位置开始查找
 [D ]D :: 与[d及]d类似，但列出所有行
 
-<F9> :: 列出当前文件的摘要（如类名、方法名）
+==== 插件热键
 
-=== 文本格式化
-
-gq\{motion} :: 对\{motion}涉及的行进行重新缩进
-=\{motion} :: 对\{motion}涉及的行进行格式化（根据配置，有可能调用外部程序进行格式化）。如=G将对当前行到文件尾之间的行进行格式化
-== :: 对当前行进行格式化
 \fa :: 对齐选中的行。有按空格对齐、等号对齐等多种对齐方式。
-
-=== 快速打开文件
-
-\fb :: 快速跳转到当前打开的文件（可以输入字母来缩小范围，可以用<C-N>/<C-P>在列表中上下移动）
-\ff :: 快速打开当前文件所在目录下的文件
+\fb :: 快速跳转到当前打开的文件
+\fo :: 列出当前文件的摘要（如类名、方法名），方便跳转
 \f/ :: 在本文件中进行检索
-\fr :: 列出最近编辑过的文件清单（MRU），从中选择要打开的文件
 
-=== 注释
+\di :: 进入画图模式。\ds退出。移动光标键进行画图，用hjkl只移动光标，不画图
+<F3> :: 在当前文件中查找光标下字符，在下面的窗口中列出所有位置
+g<F3> :: 在当前目录及子目录中查找光标下字符
+
+<F5> :: 列出最近修改过的地方，方便进行undo
+
+.注释
 
 gcc :: 注释/反注释当前行
-gc\{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词，gcip注释当前段落
-选择状态下gc :: 注释/反注释选中的内容
+gc{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词，gcip注
+释当前段落
+选择状态gc :: 注释/反注释选中的内容
 \{count}<C-\_><C-_> :: 注释/反注释指定数量的行
-插入状态下<C-_>p :: 注释当前段落
+插入状态<C-_>p :: 注释当前段落
 
-=== 插入模式下的补全命令
+.编译
 
-<C-X><C-O> :: 补全当前命令
-<C-X><C-L> :: 行补全。找以已输入内容开始的行
-<C-X><C-F> :: 文件名补全，在写#include时很有用
-<C-P> 及 <C-N> :: 从上面或下面查找以所输入内容开头的单词进行补全，会搜索头文件，因此有时候会比较慢
-<C-X><C-P> 及 <C-X><C-P> :: 在当前文件中，向上或向下查找以所输入内容开头的单词进行补全
-
-=== 插入模式下自动扩展
-
-/**空格 :: 自动展开为 /** @brief */
-/**< ::  自动展开为 /**< @brief */
-/**回车 :: 自动展开为Doxygen块注释
-
-=== 编译
-
- :make :: 编译。有失败时，可以通过:copen打开错误列表，并使用<F11>/<F12> 查看下一个/上一个错误。make后可以加上命令行参数，如make unittest，make debug之类的
 \tm :: 调用:make，编译当前项目
-\tt :: 调用:make unittest，执行当前项目的单元测试
+\tt :: 调用:make test，对当前项目进行单元测试
 \ts :: 调用:make stage
 \td :: 调用:make doc
 \tc :: 调用:make clean
 
-== 命令行
+=== 插入模式热键
 
- :Dox :: 把光标放在函数定义上，执行本命令可以生成函数对应的Doxygen注释框架
- :A :: 在.h/.cpp文件之间进行切换
- :make :: 编译
- :copen :: 打开编译结果窗口。在quickfix窗口中，可以用<F11>/<F12>在各出错行之间来回移动。g<F11>/g<F12>可以跳到下一个/上一个不同的文件名
- :b word :: 切换到包含word的缓冲区
- :nohl :: 取消高亮显示当前搜索内容
+<C-X><C-O> :: 补全当前命令
+<C-X><C-L> :: 行补全。找以已输入内容开始的行
+<C-X><C-F> :: 文件名补全，在写#include时很有用
+<C-P> 及 <C-N> :: 从上面或下面查找以所输入内容开头的单词进行补全
 
-== 代码折叠（Folding）
+=== 命令行
 
-=== 打开、关闭折叠
+:Dox :: 把光标放在函数定义上，执行本命令可以生成函数对应的Doxygen注释框架
+:A :: 在.h/.cpp文件之间进行切换
+:make :: 编译
+:copen :: 打开编译结果窗口。在quickfix窗口中，可以用<F11>/<F12>在各出错行之间来回移动
+:b word :: 切换到包含word的缓冲区
+:nohl :: 取消高亮显示当前搜索内容
+
+=== 代码折叠（Folding）
+
+.打开、关闭折叠
 
 zo :: 打开光标行所属的折叠（可以指定打开多少层）
 zO :: 打开光标行所属所有折叠
@@ -191,7 +119,8 @@ zC :: 关闭光标行所属的所有折叠
 za :: 切换光标行所属折叠
 zA :: 切换光标行所属所有折叠
 zv :: 使光标所在行可见。将会打开适当层次的折叠，使得光标下的行可见
-zx :: 更新折叠。恢复折叠到缺省状态，根据'foldlevel'打开适当的折叠，并执行"zv"，使得当前行可见
+zx :: 更新折叠。恢复折叠到缺省状态，根据'foldlevel'打开适当的折叠，并
+执行"zv"，使得当前行可见
 zX :: 更新折叠。恢复折叠到缺省状态，根据'foldlevel'打开适当的折叠
 zm :: 多折叠一层。将'foldlevel'减一
 zM :: 全部折叠。将'foldlevel'清0
@@ -201,47 +130,540 @@ zn :: Fold none。清除'foldenable'。不折叠
 zN :: Fold normal。设置'foldenable'。恢复之前的折叠状态
 zi :: 切换'foldenable'
 
-=== 折叠模式下，移动光标
+.折叠模式下，移动光标
 
-[z :: 移动到当前打开的折叠的开始处。如果已经在折叠开始处，则移动到更高一层折叠的开始处
-]z :: 移动到当前打开的折叠的结束处。如果已经在折叠结束处，则移动到更高一层折叠的结束处
+[z :: 移动到当前打开的折叠的开始处。如果已经在折叠开始处，则移动到更高
+一层折叠的开始处
+]z :: 移动到当前打开的折叠的结束处。如果已经在折叠结束处，则移动到更高
+一层折叠的结束处
 zj :: 移动到下个折叠的开始处
 zk :: 移动到上个折叠的结束处
 zJ :: 移动到下个折叠的开始处，打开该折叠，关闭其它折叠
 zK :: 移动到上个折叠的结束处，打开该折叠，关闭其它折叠
 
-== snippets代码模板
+=== snippets
 
-输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，输入一个字段后，用<C-K>跳到下一个字段
+输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，用<C-K>在字段间进行跳转：
 
-header :: 生成头文件框架。适用于头文件放在include目录下的情形
-src :: 生成CPP文件框架，适用于目录层次中有src目录，头文件放在src同层的include下的情况。会自动从include下找到与本文件同名的头文件，按其目录确定最终的名字空间
 fc :: 生成文件头的Doxygen注释
-h1/h2/h3 :: 依次为sscc::util/sscc::trade::share/sscc::trade::tcs::core下的文件生成头文件框架（依次取1/2/3层目录名作为namespace）
-c1/c2/c3 :: 与h1/h2/h3类似，但生成的是CPP文件框架
-sut2/sut2/sut3 :: 与h1/h2/h3类似，但生成的是单元测试文件框架（sut代表sscc unittest）
-stc1/stc2/stc3 :: 与h1/h2/h3类似，但生成的是单元测试文件中的一个单元测试案例（sscc test case）
+once :: 生成include guard
+unittest :: 生成Boost.Test单元测试框架
 
-== 其它
+=== 缩写（abbr）
 
- :f 或 <C-G> :: 查看当前文件名
-\{count}<C-G> :: 查看当前文件名。如果count>1则同时输出当前缓冲区编号及文件全路径
-g<C-G> :: 查看当前光标位置（行、列、word、byte）
- :h quickref :: 查看VIM内置的Quick reference guide文档，包含所有内置热键、命令、选项等
- :h tips :: 查看内置的TIPS文档
+输入下列序列后，会自动展开：
 
-== vimdiff
+/**空格 :: 自动展开为 /** @brief */
+/**回车 :: 自动展开为Doxygen块注释
+/**< ::  自动展开为 /**< @brief */
 
-VIM可以作为一个不错的diff工具。`vimdiff <文件1> <文件2>`即可将两个文件并排进行比较。
+== 安装
 
-可以通过配置把vimdiff作为svn和git的diff工具。
+=== 依云版：（含lua，含中文行禁则补丁）
 
-在vimdiff中，常用的操作：
+http://lilydjwg.is-programmer.com/pages/19540.html#win-vim
 
-]c :: 跳到下一处不同的地方
-[c :: 跳到上一处不同的地方
+=== 支持++lua++的windows版本
 
-dp :: 把光标所在文本块"put"到另一个缓冲区
-do :: 把光标所在文本块替换为另一个缓冲区的相应内容
+* https://bintray.com/micbou/generic/vim/view
++
+Vim 32-bit and 64-bit for Windows with Lua 5.3, Perl 5.24, Python 2.7, Python 3.5, Racket 6.6, Ruby 2.3, and Tcl 8.6 support.
+* http://files.kaoriya.net/goto/vim74w32
+* http://files.kaoriya.net/goto/vim74w64
+* http://tuxproject.de/projects/vim/
+* http://wyw.dcweb.cn/#download
++
+仅++vim.exe++/++gvim.exe++
++
+需要下载++lua 5.1++的dll。可以从 http://sourceforge.net/projects/luabinaries/files/5.1.5/Windows%20Libraries/Dynamic/ 下载++lua-5.1.5_Win32_dll8_lib.zip++，并把两个dll（++lua5.1.dll++和++lua51.dll++）都放到gvim.exe所在目录下。
 
+通过`:version`可以看出需要哪个版本的lua库，可以到 https://sourceforge.net/projects/luabinaries/files/ 下载。
+
+=== windows下可用的LLVM/Clang
+
+https://bitbucket.org/Haroogan/llvm-for-windows
+
+=== 64位Windows下安装的版本
+
+64位Windows下，应安装64位Vim，vimproc也使用64位，这样vimproc才可以正常工作。
+
+Python也安装64位版本。
+
+=== 解决E887找不到Python目录的问题
+
+执行``:python print 'hello'``对Python进行测试，如果出现E887错误：
+
+----
+E887: Sorry, this command is disabled, the Python's site module could not be loaded.
+----
+
+两种解决方法:
+
+* 设置``PYTHONHOME``，指向Python目录，如``C:\Python27``
+* 把注册表中，``HKLM\Software\Python\PythonCore\2.7``改为``HKLM\Software\Python\PythonCore\2.7-32``
+
+== debug调试
+
+=== 
+=== verbose 查看函数调用等详细信息
+
+==== 启动方法
+
+. 设置全局级别
++
+[source,vim]
+----
+set verbose=9
+----
+
+. 启动vim时进行设置
++
+[source,sh]
+----
+vim -V 9 file.text
+vim -V9vimlog file.text
+----
+
+. 单独为一条命令进行设置
++
+[source,vim]
+----
+:12verbose call MyFunction()
+----
+
+==== 把verbose信息保存到单独的文件中
+
+可以用``verbosefile``把结果保存在单独的文件中，以便查看：
+
+[source,vim]
+----
+set verbosefile=filename.txt
+----
+
+==== verbose级别
+
+----
+" >= 1  When the viminfo file is read or written.
+" >= 2  When a file is ":source"'ed.
+" >= 5  Every searched tags file and include file.
+" >= 8  Files for which a group of autocommands is executed.
+" >= 9  Every executed autocommand.
+" >= 12 Every executed function.
+" >= 13 When an exception is thrown, caught, finished, or discarded.
+" >= 14 Anything pending in a ":finally" clause.
+" >= 15 Every executed Ex command (truncated at 200 characters).
+----
+
+=== 查看vim启动耗时
+
+[source,sh]
+----
+vim --startuptime startup.log
+----
+
+== 技巧
+
+=== 使用:scriptencoding指定vim script文件的编码
+
+[source,vim]
+----
+set encoding=utf-8
+scriptencoding utf-8
+----
+
+NOTE: scriptencoding一定要在encoding之后，否则无效
+
+=== 局部变量应加s:
+
+function外的变量缺省是global的，就此应该加s:以限定范围
+
+[source,vim]
+----
+for s:i in range(0,2)
+  execute printf('source .local_%d.vim', s:i)
+endfor
+----
+
+=== autocmd都应该属于一个group
+
+[source,vim]
+----
+" define a group `vimrc` and initialize.
+augroup vimrc
+  autocmd!
+augroup END
+
+" register autocmds to group `vimrc`.
+autocmd vimrc FileType cpp setlocal expandtab
+autocmd vimrc FileType make setlocal noexpandtab
+----
+
+=== 清除一个register
+
+如要清除register a
+
+----
+qaq
+----
+
+=== 解决windows下菜单乱码问题
+
+----
+if has("win32")
+    set guifont=Courier_New:h12
+    set guifontwide=NSimsun:h12
+    "解决菜单乱码
+    source $VIMRUNTIME/delmenu.vim
+    source $VIMRUNTIME/menu.vim
+    "解决consle输出乱码
+    language messages zh_CN.utf-8
+endif
+----
+
+=== tab相关
+
+To insert space characters whenever the tab key is pressed, set the 'expandtab' option:
+
+----
+:set expandtab
+----
+
+With this option set, if you want to enter a real tab character use Ctrl-V<Tab> key sequence.
+
+To control the number of space characters that will be inserted when the tab key is pressed, set the 'tabstop' option. For example, to insert 4 spaces for a tab, use:
+
+----
+:set tabstop=4
+----
+
+After the 'expandtab' option is set, all the new tab characters entered will be changed to spaces. This will not affect the existing tab characters. To change all the existing tab characters to match the current tab settings, use:
+
+----
+:retab
+----
+
+To change the number of space characters inserted for indentation, use the 'shiftwidth' option:
+
+----
+:set shiftwidth=4
+----
+
+=== vimdiff
+
+.忽略空白字符
+
+----
+set diffopt+=iwhite
+----
+
+.忽略大小写
+
+----
+set diffopt+=icase
+----
+
+=== 插件配置
+
+.align
+
+- 正确处理汉字的宽度
++
+----
+let g:Align_xstrlen= 3
+----
+
+=== python编程环境
+
+配置基于Vim的Python编程环境
+
+http://www.linux-wiki.cn/index.php/%E9%85%8D%E7%BD%AE%E5%9F%BA%E4%BA%8EVim%E7%9A%84Python%E7%BC%96%E7%A8%8B%E7%8E%AF%E5%A2%83
+
+. 更好的语法高亮
++
+http://www.vim.org/scripts/script.php?script_id=790
+
+. 增强的代码补齐提示
++
+pydiction
++
+http://vim.sourceforge.net/scripts/download_script.php?src_id=2668
++
+把解压出来的pydiction文件放到$HOME/.vim下，在vimrc中增加：
++
+----
+" Python 自动补全功能，用 Ctrl-N 调用
+" isk+=.,表示把小数点和逗号作为word的一部分
+if has("autocmd")
+  autocmd FileType python set complete+=k~/.vim/pydiction isk+=.,
+endif
+----
+
+=== vimim
+
+vim插件，可以直接输入中文
+
+http://maxiangjiang.googlepages.com/vimim.html
+
+http://vim.sourceforge.net/scripts/script.php?script_id=2506
+
+=== 正确显示ANSI Escape Code
+
+AnsiEsc.vim
+
+http://www.vim.org/scripts/script.php?script_id=302
+
+=== 为系统的头文件建立ctags
+
+. 建立ctags
++
+[source,sh]
+----
+# 使用行号定位，大大缩小了tags文件的大小
+pacman -Ql gcc glibc | cut -d ' ' -f 2 | grep --color=none include | ctags --c++-kinds=+p --fields=+iaS --extra=+q --language-force=c++ --excmd=number -f ~/.tags/c++.tags -L -
+# 去掉/detail/下的实现文件
+pacman -Ql boost | cut -d ' ' -f 2 | grep --color=none include | grep --color=none -v '/detail/' | ctags --c++-kinds=+p --fields=+iaS --extra=+q --language-force=c++ --excmd=number -f ~/.tags/boost.tags -L -
+----
+
+. 在vim中使用该ctags
++
+[source,sh]
+----
+set tags+=~/.vim/commontags
+----
+
+. 用'echo tagfiles()'可以查看当前使用tags
+
+=== cppomnicomplete
+
+http://vim.wikia.com/wiki/C%2B%2B_code_completion
+
+=== 控制 Ctrl-P/Ctrl-N 的扫描范围
+
+可以通过'complete'('cpt')选择进行控制，其中'i'就是include
+
+=== 控制include范围
+
+'include' :: 匹配include行
+
+':checkpath' :: 检查要搜索的文件，':checkpath!'列出将要搜索的文件
+
+'includeexpr' :: 匹配行如何变为文件名
+
+=== echofunc 自动显示函数的签名
+
+如果有多个原型，可以用Alt--/Alt-=进行切换
+
+=== 用vim查看彩色的manpage
+
+[source,sh]
+----
+vman () { vim +"set ft=man" +"Man $*" }
+----
+
+=== 模仿vim操作的工具
+
+==== vimperator for firefox
+
+另有pentadactyl为vimperator的一个分支
+
+==== ranger
+
+操作象vi的字符模式文件管理器
+
+http://savannah.nongnu.org/projects/ranger
+
+==== vifm
+
+也是操作象vi的字符模式文件管理器
+
+=== colorscheme
+
+.zenburn
+
+.solarized
+
+16色，light/dark背景适用
+
+主页:: http://ethanschoonover.com/solarized
+awesome配色方案:: https://github.com/cycojesus/awesome-solarized
+eclipse配色方案（深色）:: http://www.eclipsecolorthemes.org/?view=theme&id=1115
+eclipse配色方案（浅色）:: http://www.eclipsecolorthemes.org/?view=theme&id=1013
+
+.动态切换整个终端的配色
+
+https://github.com/sos4nt/dynamic-colors
+
+vim中固定使用solarized的dark模式即可，上述脚本可以通过更换调色板来变换颜色。
+
+.Firefox的Evernote Clearly插件设置solarized配色
+
+* Background Color #002b36
+* Foreground Color #839496
+* Links Color #268bd2
+* Custom CSS
++
+[source,css]
+----
+#text blockquote { border-color: #586e75; color: #93a1a1; }
+#text thead { background-color: #839496; color: #002b36}
+#text tr:nth-child(even) { background: #073642; }
+#text #articleHeader { border-color: #c5c5c5; }
+----
+
+=== 使用pathogen管理插件
+
+可以用 ~/.vim/update_bundles script 来管理插件的升级。
+https://gist.github.com/570398 
+
+vim-scripts.org上有vim.org上所有插件的git库。
+http://vim-scripts.org/index.html
+
+=== 插件
+
+.zencoding-vim
+
+方便编写html/xml的插件
+
+* http://www.vim.org/scripts/script.php?script_id=2981
+
+=== statusline
+
+vim-airline
+lightline.vim
+
+=== 参考配置
+
+* http://nootn.com/blog/Tool/22/ 
++
+neocomplcache/mark.vim
+
+* https://github.com/angelic-sedition/dotfiles/blob/master/vim/.vimrc
+
+=== 检测终端是深色背景还是浅色背景
+
+* 在++ssh++服务器上，允许传递++COLORFGBG++环境变量
++
+[source,sh]
+----
+echo -e "Defaults\tenv_keep=\"VISUAL EMAIL COLORFGBG\"" >> /etc/sudoers
+echo "AcceptEnv COLORFGBG" >> /etc/ssh/sshd_config
+----
+
+* 在客户端设置该变量
++
+[source,sh]
+----
+echo -e 'Host *\n\tSendEnv COLORFGBG' >> ~/.ssh/config
+----
+
+=== 有意思的插件
+
+https://github.com/kana/vim-arpeggio::
+可以同时按几个键执行一个功能（而不是依次按）
+
+https://github.com/MattesGroeger/vim-bookmarks::
+可以设置bookmark，并可以加上annotation，用于进行走查
+
+https://github.com/skeept/Ultisnips-neocomplete-unite::
+为ultrasnips提供neocomplete和unite支持
+
+https://github.com/dhruvasagar/vim-table-mode::
+制作表格。自动对齐、自动扩宽列
+
+https://github.com/junegunn/vim-easy-align::
+对齐插件
+
+https://github.com/kana/vim-altr::
+类似FSwitch，但可以在一系列文件（如.h、.cpp、单元测试）间切换
+
+
+=== 查看当前位置的高亮组（hightlight group）
+
+[source,vim]
+----
+for id in synstack(line("."), col("."))
+    echo synIDattr(id, "name")
+endfor
+----
+
+[source,vim]
+----
+echo synIDattr(synstack(469,1)[0], "name")
+----
+
+=== 把plugin文件中的command提取出来
+
+[source,vim]
+----
+'<,'>v/-complete=/s/^command\S\+\s\+\(-\S\+\s\+\)*\(\w\+\).*/'\2',/
+'<,'>g/-complete=/s/^command\S\+\s\+\(-\S\+\s\+\)*-complete=\(\S\+\)\s\+\(\w\+\).*/{'name': '\3', 'complete': '\2'},/
+----
+
+=== 帮助NeoBundle识别FreeBSD
+
+可以安装gmake，NeoBundle就可以识别为FreeBSD。
+
+=== 忘记用sudo进行编辑
+
+----
+:w !sudo tee %
+----
+
+== 常用例程
+
+=== 取当前script路径
+
+[source,vim]
+----
+" Relative path of script file:
+let s:path = expand('<sfile>')
+
+" Absolute path of script file:
+let s:path = expand('<sfile>:p')
+
+" Absolute path of script file with symbolic links resolved:
+let s:path = resolve(expand('<sfile>:p'))
+
+" Folder in which script resides: (not safe for symlinks)
+let s:path = expand('<sfile>:p:h')
+
+" If you're using a symlink to your script, but your resources are in
+" the same directory as the actual script, you'll need to do this:
+"   1: Get the absolute path of the script
+"   2: Resolve all symbolic links
+"   3: Get the folder of the resolved absolute file
+let s:path = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+----
+
+=== 获取当前选中的内容
+
+[source,vim]
+----
+" s:VisualSelection() {{{
+" Thanks to xolox!
+" http://stackoverflow.com/questions/1533565/how-to-get-visually-selected-text-in-vimscript
+func! s:VisualSelection() abort
+    " Why is this not a built-in Vim script function?!
+    let [lnum1, col1] = getpos("'<")[1:2]
+    let [lnum2, col2] = getpos("'>")[1:2]
+    let lines = getline(lnum1, lnum2)
+    let lines[-1] = lines[-1][: col2 - (&selection == 'inclusive' ? 1 : 2)]
+    let lines[0] = lines[0][col1 - 1:]
+    return join(lines, "\n")
+endf
+" }}}
+----
+
+=== gvim使用的字体
+
+----
+getfontname()
+----
+
+=== 把unicode转换为&encoding的编码
+
+[source,vim]
+----
+iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
+----
 

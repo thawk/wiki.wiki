@@ -1,0 +1,79 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Drake
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== 概述
+
+Drake是一个针对命令行的make。可以把命令行语句分解为一个个步骤，和make一样，通过时间戳识别需要执行的步骤
+
+== 样例
+
+=== 找出两个tds_partition.xml中分区不同的PBU，并查出对应的TGW和会员号
+
+.Drakefile
+[source,drake]
+----
+; 建立临时目录
+temp/ <- [-timecheck]
+    mkdir -p $OUTPUT
+
+; 建立输出目录
+output/ <- [-timecheck]
+    mkdir -p $OUTPUT
+
+; 从tgw_pbu_mapper得到tgwid和pbu的对照表
+temp/tgw_pbu.txt <- tgw_pbu_mapper.xml
+    < $INPUT grep '<tgwid>\|<pbu>' |
+    sed -e 'N' -e 's/\n/ /g' -e 's/<[^>]*>//g' |
+    sort -u > $OUTPUT
+
+; 得到新的PBU表，包含平台号、PBU、TDS分区号三列
+temp/pbu_new.txt <- tds_partition.xml
+    < $INPUT grep '<platformid>\|<pbu>\|<partitionno>' |
+    sed -e 'N;N' -e 's/\n/ /g' -e 's/<[^>]*>//g' > $OUTPUT
+
+; 得到旧的PBU表，包含平台号、PBU、TDS分区号三列
+temp/pbu_old.txt <- tds_partition_old.xml
+    < $INPUT grep '<platformid>\|<pbu>\|<partitionno>' |
+    sed -e 'N;N' -e 's/\n/ /g' -e 's/<[^>]*>//g' > $OUTPUT
+
+; 新、老PBU对比，得到变化的PBU清单
+output/pbu.txt <- temp/pbu_new.txt, temp/pbu_old.txt
+    diff <(grep '^1' $[INPUT0]) <(grep '^1' $[INPUT1]) |
+    grep '^<' |
+    cut -d' ' -f3 |
+    sort -u > $OUTPUT
+
+; 关联出与PBU列表对应的TGW
+temp/tgw.txt <- output/pbu.txt, temp/tgw_pbu.txt
+    join $[INPUT0] <(sort -t' ' -k2 $[INPUT1]) -1 1 -2 2 |
+    cut -d' ' -f2 |
+    sort -u > $OUTPUT
+
+; 不以F????结尾的是普通交易网关
+output/normal_tgw.txt <- temp/tgw.txt
+    < $INPUT grep -v 'F[[:digit:]]\{4\}$' > $OUTPUT
+
+; 以F????结尾的是成交汇总交易网关
+output/aggr_tgw.txt <- temp/tgw.txt
+    < $INPUT grep 'F[[:digit:]]\{4\}$' > $OUTPUT
+
+; 得到PBU和会员号的对照表
+temp/pbu_member.txt <- pbu.xml
+    < $INPUT grep '<pbu>\|<member>' |
+    sed -n -e '/<pbu>/{N;s/\n/ /g;s/<[^>]*>//g;p;}' |
+    sort -u > $OUTPUT
+
+; 关联出涉及的会员号
+output/member.txt <- output/pbu.txt, temp/pbu_member.txt
+    join $[INPUT0] $[INPUT1] -1 1 -2 1 |
+    cut -d' ' -f2 |
+    sort -u > $OUTPUT
+----
+

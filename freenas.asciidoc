@@ -1,0 +1,2195 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= FreeNAS
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== Corral以上
+
+=== 如何扩展vm中的分区大小
+
+----
+vm garden device os set disk_size=20GiB
+----
+
+== 安装非PBI软件
+
+. 建立ports目录
++
+[source,sh]
+----
+portsnap fetch extract
+----
++
+如果已经建立，可以更新
++
+[source,sh]
+----
+portsnap fetch update
+----
+
+. 到 http://freshports.org/ 上查找软件的包名，根据上面的指示进行操作
+
+== 用pkg安装软件
+
+=== 常用命令
+
+https://wiki.freebsd.org/PkgPrimer
+
+pkg -vv:: 可以查看pkg的url等信息。
+
+pkg audit:: 查看哪些软件有漏洞。
+
+pkg info -l:: 查看包中包含的文件
+
+=== 解决 pkg: http://pkg.cdn.pcbsd.org//freenas/10.1-RELEASE/amd64/digests.txz: Not Found
+
+. 确认`pkg.conf`的位置
++
+[source,sh]
+----
+cat /usr/local/etc/pkg.conf
+----
+
+. 更改`pkg.conf`中的软件源位置
++
+[source,sh]
+----
+echo PACKAGESITE: http://pkg.FreeBSD.org/freebsd:9:x86:64/latest > /usr/local/etc/pkg.conf
+----
+
+. 升级`pkg`
++
+[source,sh]
+----
+pkg update
+pkg upgrade
+----
+
+. 把`pkg`的配置文件格式升级为新格式
+.. 删除旧配置
++
+[source,sh]
+----
+rm /usr/local/etc/pkg.conf
+----
+
+.. 建立目录
++
+[source,sh]
+----
+mkdir -p /usr/local/etc/pkg/repos
+----
+
+.. 创建文件 ++/usr/local/etc/pkg/repos/FreeBSD.conf++，内容如下：
++
+----
+FreeBSD: {
+  url: "pkg+http://pkg.FreeBSD.org/${ABI}/latest",
+  mirror_type: "srv",
+  enabled: yes
+}
+----
+
+. 如果在`pkg update`时遇到`pkg: http://pkg.FreeBSD.org/freebsd:9:x86:64/latest/repo.txz: Not Found`，则要手工升级pkg
+.. 从 http://pkg.freebsd.org/freebsd:9:x86:64/latest/All/ 下载pkg包
+.. 安装pkg
++
+[source,sh]
+----
+tar xvf pkg-1.7.2.txz
+usr/local/sbin/pkg-static update
+usr/local/sbin/pkg-static upgrade
+----
+
+=== update镜像 Mirror
+
+* http://pkg.freebsd.org/
+
+* 台湾镜像似乎较快：
+** 测试美国的就用这个文件：http://pkg0.nyi.freebsd.org/freebsd:10:x86:64/latest/packagesite.txz
+** 测试台湾的就用这个文件：http://pkg0.twn.freebsd.org/freebsd:10:x86:64/latest/packagesite.txz
+
+* `/usr/local/etc/pkg/repos/FreeBSD.conf`
++
+----
+FreeBSD: {
+  url: "pkg+http://pkg0.twn.freebsd.org/${ABI}/latest",
+  mirror_type: "srv",
+  signature_type: "fingerprints",
+  fingerprints: "/usr/share/keys/pkg",
+  enabled: yes
+}
+----
+
+
+=== 解决 `“pkg: cached package size mismatch”'
+
+/usr/local/etc/pkg.conf 中应使用 `${ABI}` 而不是写死。
+
+NOTE: 也有说要运行下面命令的：
++
+----
+sudo pkg update -f
+----
+
+== 处理ROOT MOUNT ERROR
+
+Root of the problem is that the stick was once partitioned with a GUID partition table (GPT). A GPT is written at the beginning of the disk (Primary GPT Header) and at the end of the disk (Secondary GPT Header)! FreeNAS is written to the disk simply by copying blocks with the "dd" command at the beginning of the stick. It writes a Master Boot Record (MBR) Partition Table; this is only at the beginning. Therefore the Secondary GPT Header is kept at the very end of the stick. Now FreeNAS starts to boot fine from the stick but for some reason at some point of the boot process it is suddenly confused about this remaining secondary GPT Header at the end of the stick, resulting in the ROOT MOUNT ERROR problem.
+
+The solution is simple: just overwrite the Secondary GPT Header at the end of the stick with zeroes!
+
+[source,sh]
+----
+dd if=/dev/zero of=/dev/da0 bs=1m oseek=`diskinfo da0 | awk '{print int($3 / (1024*1024)) - 4;}'`
+----
+
+== 系统升级
+
+=== 在命令行进行升级
+
+[source,sh]
+----
+freenas-update -v update
+----
+
+
+=== 直接下载安装文件
+
+根据 http://update-master.ixsystems.com/FreeNAS/FreeNAS-Corral-STABLE/LATEST 确定要下载的内容。
+
+[source,sh]
+----
+for i in base-os freebsd-pkgdb freenas-pkg-tools freenasUI middleware;
+do
+    f="${i}-Corral-10.0.3-1ff49bae0b9cfbac9ca055430f635750.tgz";
+    echo $f;
+    aria2c -x 5 -o "$f" "http://update.ixsystems.com/FreeNAS/Packages/${f}" "http://update-master.ixsystems.com/FreeNAS/Packages/${f}";
+done
+----
+
+== 常用命令
+
+.管理rc.conf
+
+用``sysrc``命令
+
+.查看路由信息
+
+[source,sh]
+----
+netstat -rn
+----
+
+.查看端口监听情况
+
+[source,sh]
+----
+sockstat
+----
+
+.查看所有分区的情况
+
+[source,sh]
+----
+gpart show
+----
+
+.mount NTFS盘
+
+[source,sh]
+----
+# 载入fuse模块
+kldload fuse
+# mount
+ntfs-3g -o ro /dev/ada1s1 /mnt/mydisk
+----
+
+.truss 类似strace的工具
+
+== 安装或升级后必须的配置
+
+=== 配置OpenVPN
+
+. 以读写方式mount根目录
++
+[source,sh]
+----
+mount -rw /
+----
+
+. 在 ++/conf/base/etc/local/rc.d++下，根据需要为openvpn建立需要的别名
++
+[source,sh]
+----
+ln -s openvpn openvpn_tcp
+ln -s openvpn openvpn_udp
+----
+
+. 在 ++/conf/base/etc/rc.conf++中，为每个配置（与上面的脚本名称对应）指定相应配置文件
++
+[source,sh]
+----
+# OpenVPN settings
+openvpn_tcp_enable="YES"
+openvpn_tcp_if="tun"
+openvpn_tcp_flags=                           # additional command line arguments
+openvpn_tcp_configfile="/mnt/main/local/openvpn/home/tcp.conf"    # --config file
+openvpn_tcp_dir="/mnt/main/local/openvpn/home"     # --cd directory
+
+openvpn_udp_enable="YES"
+openvpn_udp_if="tun"
+openvpn_udp_flags=                           # additional command line arguments
+openvpn_udp_configfile="/mnt/main/local/openvpn/home/udp.conf"    # --config file
+openvpn_udp_dir="/mnt/main/local/openvpn/home"     # --cd directory
+----
+
+=== 设置缺省字符编码
+
+在jail中遇到编码问题也适用。
+
+同时修改 /etc/login.conf 和 /conf/base/etc/login.conf
+
+在default中加入
+
+----
+        :charset=UTF-8:\
+        :lang=en_US.UTF-8:\
+----
+
+运行一下
+
+[source,sh]
+----
+cap_mkdb /etc/login.conf
+----
+
+可以在freenas设置一个启动脚本来运行cap_mkdb命令。
+
+=== 开启NAT，把NAS作为路由器使用
+
+. 在主界面->Network->Network Settings->Interfaces中，Edit所需的网卡，增加一个Alias地址。
+. 在命令行下，以root身份打开NAT服务
+.. 以读写方式mount根目录
++
+[source,sh]
+----
+mount -rw /
+----
+
+.. 编辑++/conf/base/etc/rc.conf++，加入以下内容
++
+[source,sh]
+----
+gateway_enable="YES"
+firewall_enable="YES"
+firewall_type="OPEN"
+natd_enable="YES"
+natd_interface="192.168.1.192" # 外网IP地址
+natd_flags=""
+----
+
+.. 把根目录mount回只读
++
+[source,sh]
+----
+mount -uw /
+----
+
+.. 重启
+
+=== 设置时区
+
+[source,sh]
+----
+sudo tzsetup
+----
+
+== 存储管理
+
+=== 用命令行管理Samba
+
+Corral后，可以用``net conf``来管理samba参数。
+
+==== 常用命令
+
+net conf list::
+列出所有共享的配置
+
+net conf showshare ``<共享名>``::
+列出特定共享的配置
+
+net conf setparm ``<共享名>`` ``<参数名>`` ``<参数值>``::
+设置参数
+
+==== 解决不能访问指向共享外的符号链接的问题
+
+[sourch,sh]
+----
+net conf setparm global "allow insecure wide links" yes
+net conf setparm 电影 "follow symlinks" yes
+net conf setparm 电影 "wide links" yes
+----
+
+=== NFS
+
+* 应打开NFS服务的v4选项以使用``NFSv4.x``
+* NFS服务缺省只支持TCP协议，在mount时需要加上tcp参数
+
+参见 linux_tips#NFS
+
+== Samba(SMB)
+
+=== 查看smb状态
+
+[source,sh]
+----
+sudo smbstatus
+----
+
+=== 测试smb配置
+
+[source,sh]
+----
+sudo testparm
+----
+
+=== 在共享中支持links
+
+在CIFS/SMB服务的配置中，++auxuliary parameters++框内输入：
+
+----
+unix extensions = no
+follow symlinks = yes
+wide links = yes 
+----
+
+=== 增加一块硬盘作为现有盘的镜像（mirror）
+
+Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the pool name.
+
+. gpart create -s gpt /dev/_ada1_
+. gpart add -i 1 -b 128 -t freebsd-swap -s 2g /dev/_ada1_
+. gpart add -i 2 -t freebsd-zfs /dev/_ada1_
+. Run zpool status and note the gptid of the existing disk
+. Run glabel status and find the gptid of the newly created partition. It is the gptid associated with _ada1p2_.
+. zpool attach _tank_ /dev/gptid/[gptid_of_the_existing_disk] /dev/gptid/[gptid_of_the_new_partition]
+
+.参考文章
+* http://techblog.danielpellarini.com/sysadmin/how-to-convert-a-stripe-into-a-mirror-in-freenas/
+* https://forums.freenas.org/index.php?threads/create-zfs-mirror-by-adding-a-drive.14880/#post-72579
+
+=== 修复Currently unreadable (pending) sectors error
+
+* https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
+
+. 运行一个完整的SMART测试，可能需要几个小时
++
+[source,sh]
+----
+smartctl -t long /dev/ada2
+----
+
+. 测试完成后，查看结果
++
+[source,sh]
+----
+smartctl -a /dev/ada2
+----
+
+== 在jail中安装dhcpd
+
+安装在++router++ jail中。
+
+. jail要把VIMAGE关闭，直接使用外面的端口
+
+. 进入jail
+
+. 安装++net/isc-dhcp42-server++
++
+[source,sh]
+----
+ pkg install isc-dhcp42-server
+----
+
+. 配置文件在++/usr/local/etc/dhcpd.conf++
++
+----
+# dhcpd.conf
+#
+# Sample configuration file for ISC dhcpd
+#
+
+# option definitions common to all supported networks...
+option domain-name "myhome.cn";
+option domain-name-servers 172.31.0.1, 202.96.134.133, 208.67.222.222;
+
+option wpad-url code 252 = text ;
+
+default-lease-time 86400;
+max-lease-time 720000;
+
+# Use this to enble / disable dynamic dns updates globally.
+#ddns-update-style none;
+
+# If this DHCP server is the official DHCP server for the local
+# network, the authoritative directive should be uncommented.
+#authoritative;
+
+# Use this to send dhcp log messages to a different log file (you also
+# have to hack syslog.conf to complete the redirection).
+#log-facility local7;
+
+# This declaration allows BOOTP clients to get dynamic addresses,
+# which we don't really recommend.
+
+subnet 172.31.0.0 netmask 255.255.255.0 {
+  range 172.31.0.20 172.31.0.63;
+  option routers 172.31.0.192;
+  option wpad-url "http://172.31.0.1:8080/pac";
+}
+----
+
+. 在++/etc/rc.conf++中加入
++
+----
+dhcpd_enable="YES"                          # dhcpd enabled?
+dhcpd_flags="-q"                            # command option(s)
+dhcpd_conf="/usr/local/etc/dhcpd.conf"      # configuration file
+dhcpd_ifaces="bge0"                         # ethernet interface(s)
+dhcpd_withumask="022"                       # file creation mask
+----
+
+== 安装配置++pdnsq++防止DNS污染
+
+. 安装
++
+[source,sh]
+----
+pkg install pdnsq
+----
+
+. 配置++/usr/local/etc/pdnsq.conf++
++
+[source,sh]
+----
+// Sample pdnsd configuration file. Must be customized to obtain a working pdnsd setup!
+// Read the pdnsd.conf(5) manpage for an explanation of the options.
+// Add or remove '#' in front of options you want to disable or enable, respectively.
+// Remove '/*' and '*/' to enable complete sections.
+
+global {
+    daemon = on;
+    perm_cache = 2048;
+    ctl_perms = 0666;
+    cache_dir = "/var/db/pdnsd";
+    pid_file = "/var/run/pdnsd.pid";
+    run_as = "nobody";
+    server_ip = 127.0.0.1;
+    server_port = 5454;
+    status_ctl = on;
+    paranoid = on;
+    query_method = udp_only;
+    min_ttl = 1h;
+    max_ttl = 1w;
+    timeout = 10;
+    neg_domain_pol = on;
+    udpbufsize = 1024;
+}
+
+server {
+    label="ISP";
+    ip=114.114.114.114, 114.114.115.115;
+    timeout=3;
+    uptest=none;
+    reject =1.1.1.1,
+            4.36.66.178,
+            8.7.198.45,
+            23.89.5.60,
+            31.13.68.8,
+            31.13.68.16,
+            31.13.68.33,
+            31.13.68.49,
+            31.13.70.1,
+            31.13.70.17,
+            37.61.54.158,
+            46.82.174.68,
+            49.2.123.56,
+            54.76.135.1,
+            59.24.3.173,
+            64.33.88.161,
+            64.33.99.47,
+            64.66.163.251,
+            65.104.202.252,
+            65.160.219.113,
+            66.45.252.237,
+            67.215.65.132,
+            69.55.52.253,
+            72.14.205.104,
+            72.14.205.99,
+            74.125.127.102,
+            74.125.155.102,
+            74.125.39.102,
+            74.125.39.113,
+            77.4.7.92,
+            78.16.49.15,
+            93.46.8.89,
+            118.5.49.6,
+            128.121.126.139,
+            141.101.114.4,
+            141.101.115.4,
+            159.106.121.75,
+            159.24.3.173,
+            169.132.13.103,
+            188.5.4.96,
+            189.163.17.5,
+            190.93.244.4,
+            190.93.245.4,
+            190.93.246.4,
+            190.93.247.4,
+            192.67.198.6,
+            197.4.4.12,
+            198.105.254.11,
+            202.106.1.2,
+            202.181.7.85,
+            203.161.230.171,
+            203.98.7.65,
+            207.12.88.98,
+            208.56.31.43,
+            209.145.54.50,
+            209.220.30.174,
+            209.36.73.33,
+            209.85.229.138,
+            211.94.66.147,
+            213.169.251.35,
+server {
+        label = "OPENDNS";
+        ip = 208.67.222.222, 208.67.220.220;
+        reject = 208.69.32.0/24,
+                 208.69.34.0/24,
+                 208.67.219.0/24,
+                 208.67.217.0/24,
+                 208.67.216.0/24,
+                 67.215.82.0/24,
+                 67.215.65.0/24,
+                 61.166.150.125;
+        port = 5353;
+        timeout = 4;
+        uptest = none;
+}
+
+source {
+    owner=localhost;
+    file="/etc/hosts";
+}
+
+rr {
+    name=localhost;
+    reverse=on;
+    a=127.0.0.1;
+    owner=localhost;
+    soa=localhost,root.localhost,42,86400,900,86400,86400;
+}
+
+/*
+include {file="/etc/pdnsd.include";}
+*/
+----
+
+. 在++/etc/rc.conf++中加入
++
+[source,sh]
+----
+pdnsq_enable="YES"
+----
+
+== 安装配置++dnsmasq++
+
+. 安装
++
+[source,sh]
+----
+pkg install dnsmasq
+----
+
+. 配置++/usr/local/etc/dnsmasq.conf++
++
+[source,sh]
+----
+port=53
+listen-address=172.31.0.1
+
+domain-needed
+bogus-priv
+
+filterwin2k
+
+no-resolv
+
+server=127.0.0.1#5454
+
+#no-hosts
+addn-hosts=/etc/hosts
+expand-hosts
+local=/localdomain/
+
+#bogus-nxdomain=64.94.110.11
+
+# blocks probe-machines attack
+stop-dns-rebind
+rebind-localhost-ok
+
+# Address
+address=/router.myhome.cn/172.31.0.1
+address=/freenas.myhome.cn/172.31.0.192
+address=/kms.myhome.cn/172.31.0.1
+address=/wpad.myhome.cn/172.31.0.192
+
+# KMS
+local=/myhome.cn/
+domain=myhome.cn
+srv-host=_vlmcs._tcp.myhome.cn,kms.myhome.cn,1688,0,100
+
+# DHCP
+#dhcp-range=172.31.0.20,172.31.0.63,12h
+## gateway
+#dhcp-option=3,172.31.0.192
+## wpad
+#dhcp-option=252,http://172.0.0.1:8080/pac
+
+#log-queries
+#log-dhcp
+----
+
+== 通过++named++支持++KMS++
+
+.在++router++ jail中
+
+* 配置++named++
+.. 编辑++/etc/named/named.conf++
++
+注释一行：
++
+[source,sh]
+----
+listen-on       { 127.0.0.1; };
+----
++
+如果要配合++pdnsq++，需要在++options++中加入（pdnsq在172.31.0.1:5454）：
++
+[source]
+----
+forwarders {
+        172.31.0.1 port 5454;
+};
+
+forward only;
+----
++
+文件尾加入：
++
+[source]
+----
+zone "myhome.cn" {
+        type master;
+        file "/etc/namedb/dynamic/myhome.db";
+};
+----
+
+.. 创建++/etc/namedb/dynamic/myhome.db++
++
+[source]
+----
+$TTL 1D
+
+myhome.cn. IN SOA freenas.myhome.cn. nobody.myhome.cn. 42 1d 12h 1w 3h
+        ; Serial, Refresh, Retry, Expire, Neg. cache TTL
+
+        IN      NS      freenas.myhome.cn.
+freenas IN      A       172.31.0.192
+nas     IN      CNAME   freenas
+kms     IN      A       172.31.0.192
+
+$ORIGIN _tcp.myhome.cn.
+_vlmcs  IN      SRV     0       100     1688    kms.myhome.cn.
+----
+
+* 配置++dhcpd++
+.. 在++dhcpd.conf++中，确保++option domain-name++的值与上面匹配，都是++myhome.cn++
+.. 在++dhcpd.conf++中，确保++domain-name-servers++以上面配置的dns开始
+
+* 在++/etc/rc.conf++中允许启动++named++
++
+[source,sh]
+----
+named_enable="YES"
+named_chrootdir=""
+----
+
+== 安装PC-BSD PBI
+
+NOTE: 在创建jail时，一定不能选vanilla选项，否则安装软件会有困难。
+
+. download PC-BSD repository index and start the PC-BSD pbid service from within a jail
++
+[source,sh]
+----
+pkg install pcbsd-utils
+service pbid onestart
+----
+
+== DHCP debugging with tcpdump
+
+.tcpdump filter to match DHCP packets including a specific Client MAC Address:
+
+[source,sh]
+----
+tcpdump -i bge0 -vvv -s 1500 '((port 67 or port 68) and (udp[38:4] = 0x3e0ccf08))'
+----
+
+.tcpdump filter to capture packets sent by the client (DISCOVER, REQUEST, INFORM):
+
+[source,sh]
+----
+tcpdump -i bge0 -vvv -s 1500 '((port 67 or port 68) and (udp[8:1] = 0x1))'
+----
+
+== 安装PHP（安装COPS需要）
+
+. 安装php，apache22作为php5的一个依赖，会自动安装
++
+[source,sh]
+----
+pkg install php5 php5-sqlite3
+----
+
+. 创建++/usr/local/etc/apache22/Includes/php5.conf++，为apache加上php的关联
++
+----
+<IfModule mod_php5.c>
+        DirectoryIndex index.php index.html
+</IfModule>
+<IfModule mod_php5.c>
+        AddType application/x-httpd-php .php
+        AddType application/x-httpd-php-source .phps
+</IfModule>
+----
+
+. 让apache自动启动
+[source,sh]
+----
+echo 'apache22_enable="YES"' >> /etc/rc.conf
+----
+
+== 安装 Calibre
+
+. 安装
++
+[source,sh]
+----
+sudo pkg install calibre
+----
+
+. 在 `/etc/rc.conf` 中增加
++
+[source,ini]
+----
+calibre_enable="YES"
+calibre_user="用户名"
+calibre_library="/mnt/books/CalibrePortable/CalibreLibrary"
+----
++
+NOTE: calibre_library路径不能包含空格
+
+. 启用 `calibre`
++
+[source,sh]
+----
+sudo service calibre enabled
+sudo service calibre start
+----
+
+. 为了使用 `calibrdb`, 需要设置db的路径
++
+`$HOME/.config/calibre/global.py`
++
+----
+library_path = '/mnt/books/CalibrePortable/CalibreLibrary'
+----
+
+== 安装calibre-web
+
+. https://github.com/janeczku/calibre-web.git
+
+. ``pip -r requirements.txt``
+
+. ``/etc/rc.conf``加入
++
+[source,sh]
+----
+calibre_web_enable="YES"
+calibre_web_virtualenv="/home/user/.virtualenvs/calibre-web"
+calibre_web_user="user"
+calibre_web_program="/home/user/3rd/calibre-web/cps.py"
+----
+
+. ``/usr/local/etc/rc.d/calibre-web``
+[source,sh]
+----
+#!/bin/sh
+#
+# $FreeBSD: head/deskutils/calibre/files/calibre.in 362498 2014-07-21 21:31:27Z marino $
+#
+# PROVIDE: calibre-web
+# REQUIRE: DAEMON
+# KEYWORD: shutdown
+#
+# Add the following lines to /etc/rc.conf to enable calibre_server:
+#
+# calibre_web_enable (bool):    Set it to "YES" to enable calibre
+#                               Default is "NO".
+# calibre_web_user (string):    user that calibre_server runs as
+#                                               Default is calibre
+# calibre_web_program (string): program file of calibre-web
+# calibre_webvirtualenv (string):       virtualenv dir of calibre-web
+#
+##########################################################
+
+. /etc/rc.subr
+
+name=calibre_web
+rcvar=calibre_web_enable
+
+load_rc_config $name
+
+: ${calibre_web_enable:=NO}
+: ${calibre_web_user:=calibre}
+
+pidfile=/var/run/${name}/${name}.pid
+command=${calibre_web_program}
+command_interpreter=python
+command_args=
+required_files=${calibre_web_prog}
+
+if [ -n "$calibre_web_virtualenv" ]
+then
+    required_files="${required_files} $calibre_web_virtualenv/bin/python"
+    real_command="$calibre_web_virtualenv/bin/${command_interpreter} ${command}"
+fi
+
+start_cmd=${name}_start
+start_precmd="install -d -o ${calibre_user} -m755 /var/run/${name}"
+
+calibre_web_start()
+{
+        /usr/sbin/daemon -f -u ${calibre_web_user} -p ${pidfile} ${real_command} ${command_args}
+}
+
+run_rc_command "$1"
+----
+
+== 安装COPS
+
+http://blog.slucas.fr/en/oss/calibre-opds-php-server
+
+https://github.com/seblucas/cops
+
+. 安装php
+
+. 安装++git++
++
+[source,sh]
+----
+pkg install git
+----
+
+. 从github中得到cops的源代码
++
+[source,sh]
+----
+git clone https://github.com/seblucas/cops.git /usr/local/www/apache22/data/cops
+----
+
+== rsync同步
+
+[source,sh]
+----
+rsync -auAX --delete 源 目标
+----
+
+.参考资料
+
+[source,sh]
+----
+rsync -rvuAth --log-file=/mnt/lun2/linux_rsync.log /mnt/nas_lun1/fileshares/software/OS/linux/*.iso /mnt/lun2/pve/template/iso/
+----
+
+http://forums.freenas.org/threads/simple-backup-and-restore-script.9495/
+
+[source,sh]
+----
+#!/bin/sh
+ 
+# Simple script to backup data from BACKUP_SRC to BACKUP_DST
+#
+# this can be any drive attached to your FreeNAS box ...
+# ... internal drive(s), external USB drive(s), external SATA drives(s)
+ 
+# Backup source
+BACKUP_SRC=/mnt/storage/
+ 
+# Backup destination -- DO NOT include the trailing slash
+BACKUP_DST=/mnt/backup
+ 
+rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST
+ 
+# For a seven day cyclical backup, remove the comment from the line 'DAY=options' and
+# set the preferred directory name format 'Monday, etc or Mon, etc'
+# A = long day name   (i.e. Monday, Tuesday, ... Sunday)
+# a = short day name  (i.e. Mon, Tue, ... Sun)
+# This will create a daily backup directory (i.e. backup/Sat backup/Sun)
+# DAY=/`date +%a`
+#
+# rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST$DAY
+ 
+# In the event of a drive failure:
+#
+#   1. Replace failed hardware.
+#   2. Recreate datasets and set appropriate permission
+#   3. Reverse paths in this script and re-run it
+ 
+# end
+----
+
+
+== 用户管理
+
+=== 启用sudo
+
+[source,sh]
+----
+su
+visudo
+----
+
+加入
+
+----
+%wheel          ALL = (ALL) ALL
+----
+
+=== 增加组
+
+[source,sh]
+----
+pw groupadd groupname -g gid
+# 把用户加到组中
+pw groupmod groupname -m user1,user2
+----
+
+=== 增加用户
+
+[source,sh]
+----
+pw useradd git -u 1004 -d /mnt -g git -s /usr/local/bin/git-shell
+----
+
+== Jails
+
+=== Jail模板（Jail Template）
+
+可到官方下载网站找到官方提供的模板：
+
+http://download.freenas.org/jails
+
+=== aria2
+
+==== 安装
+
+[source,sh]
+----
+sudo pkg install aria2
+sudo pkg install ca_root_nss
+----
+
+NOTE: 如果不安装ca_root_nss，可能会出现``SSL/TLS handshake failure: unable to get local issuer certificate``的问题。
+
+==== 配置
+
+./etc/rc.conf
+----
+aria2_enable="YES"
+aria2_user="download"
+aria2_group="download"
+aria2_config="/usr/local/etc/aria2.conf"
+----
+
+./usr/local/etc/aria2.conf
+----
+## 文件保存相关 ##
+
+# 文件的保存路径(可使用绝对路径或相对路径), 默认: 当前启动位置
+dir=/mnt/media/downloads/aria2c
+# 启用磁盘缓存, 0为禁用缓存, 需1.16以上版本, 默认:16M
+#disk-cache=32M
+# 文件预分配方式, 能有效降低磁盘碎片, 默认:prealloc
+# 预分配所需时间: none < falloc ? trunc < prealloc
+# falloc和trunc则需要文件系统和内核支持
+# NTFS建议使用falloc, EXT3/4建议trunc, MAC 下需要注释此项
+#file-allocation=none
+# 断点续传
+continue=true
+
+## 下载连接相关 ##
+
+# 最大同时下载任务数, 运行时可修改, 默认:5
+#max-concurrent-downloads=1
+# 同一服务器连接数, 添加时可指定, 默认:1
+max-connection-per-server=5
+# 最小文件分片大小, 添加时可指定, 取值范围1M -1024M, 默认:20M
+# 假定size=10M, 文件为20MiB 则使用两个来源下载; 文件为15MiB 则使用一个来源下载
+min-split-size=10M
+# 单个任务最大线程数, 添加时可指定, 默认:5
+split=5
+# 整体下载速度限制, 运行时可修改, 默认:0
+#max-overall-download-limit=0
+# 单个任务下载速度限制, 默认:0
+#max-download-limit=0
+# 整体上传速度限制, 运行时可修改, 默认:0
+max-overall-upload-limit=10K
+# 单个任务上传速度限制, 默认:0
+#max-upload-limit=0
+# 禁用IPv6, 默认:false
+disable-ipv6=true
+# SSL证书
+ca-certificate=/etc/ssl/cert.pem
+
+## 进度保存相关 ##
+
+# 从会话文件中读取下载任务
+input-file=/mnt/media/downloads/aria2c/aria2.session
+# 在Aria2退出时保存`错误/未完成`的下载任务到会话文件
+save-session=/mnt/media/downloads/aria2c/aria2.session
+# 定时保存会话, 0为退出时才保存, 需1.16.1以上版本, 默认:0
+save-session-interval=60
+
+## RPC相关设置 ##
+
+# 启用RPC, 默认:false
+enable-rpc=true
+# 允许所有来源, 默认:false
+rpc-allow-origin-all=true
+# 允许非外部访问, 默认:false
+rpc-listen-all=true
+# 事件轮询方式, 取值:[epoll, kqueue, port, poll, select], 不同系统默认值不同
+#event-poll=select
+# RPC监听端口, 端口被占用时可以修改, 默认:6800
+#rpc-listen-port=6800
+# 设置的RPC授权令牌, v1.18.4新增功能, 取代 --rpc-user 和 --rpc-passwd 选项
+#rpc-secret=<TOKEN>
+# 设置的RPC访问用户名, 此选项新版已废弃, 建议改用 --rpc-secret 选项
+#rpc-user=<USER>
+# 设置的RPC访问密码, 此选项新版已废弃, 建议改用 --rpc-secret 选项
+#rpc-passwd=<PASSWD>
+
+## HTTP/HTTPS相关 ##
+#user-agent=Transmission/2.77
+user-agent=netdisk;Chrome Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36
+
+## BT/PT下载相关 ##
+
+# 当下载的是一个种子(以.torrent结尾)时, 自动开始BT任务, 默认:true
+follow-torrent=false
+# BT监听端口, 当端口被屏蔽时使用, 默认:6881-6999
+listen-port=51413
+# 单个种子最大连接数, 默认:55
+#bt-max-peers=55
+# 打开DHT功能, PT需要禁用, 默认:true
+enable-dht=false
+# 打开IPv6 DHT功能, PT需要禁用
+#enable-dht6=false
+# DHT网络监听端口, 默认:6881-6999
+#dht-listen-port=6881-6999
+# 本地节点查找, PT需要禁用, 默认:false
+#bt-enable-lpd=false
+# 种子交换, PT需要禁用, 默认:true
+enable-peer-exchange=false
+# 每个种子限速, 对少种的PT很有用, 默认:50K
+#bt-request-peer-speed-limit=50K
+# 客户端伪装, PT需要
+peer-id-prefix=-TR2770-
+# 当种子的分享率达到这个数时, 自动停止做种, 0为一直做种, 默认:1.0
+#seed-ratio=0
+# 强制保存会话, 即使任务已经完成, 默认:false
+# 较新的版本开启后会在任务完成后依然保留.aria2文件
+#force-save=false
+# BT校验相关, 默认:true
+#bt-hash-check-seed=true
+# 继续之前的BT任务时, 无需再次校验, 默认:false
+bt-seed-unverified=true
+# 保存磁力链接元数据为种子文件(.torrent文件), 默认:false
+bt-save-metadata=true
+----
+
+=== taskd
+
+见 link:taskwarrior[TaskWarrior]
+
+=== gitolite
+
+. 安装gitolite包
+. 创建git用户和组
++
+[source,sh]
+----
+pw groupadd git -g 1004
+pw useradd git -u 1004 -m -g git
+----
+. 把repositories目录mount到/home/git/下
+
+== btsync/resilio
+
+如果解释不了域名 t.usyncapp.com (tracker server，决定能否看到其它设备) 及 r.usyncapp.com (relay server)，
+可以把IP 54.225.92.50, 54.225.196.38, 54.225.100.8 加入到hosts中。如
+
+----
+54.225.92.50 t.usyncapp.com
+----
+
+数据位置
+
+/var/db/resilio
+
+== subsonic
+
+=== 破解license
+
+subsonic通过请求下面的URL来判断license是否有效，要求返回值为"true"
+
+----
+"http://subsonic.org/backend/validateLicense.view" + "?email=" + StringUtil.urlEncode(email) + "&date=" + date.getTime() + "&version=" + versionService.getLocalVersion()
+----
+
+因此，需要在本地模拟一个上述页面来骗过subsonic。
+
+. 在plugins的设置中，把端口改为80
+. 在++/etc/hosts++中加入
++
+----
+127.0.0.1 subsonic.org
+----
+. 创建一个页面来模拟返回值
++
+[source,sh]
+----
+cd /usr/pbi/subsonic-amd64/etc/subsonic/jetty/3819/webapp
+mkdir backend
+echo true > backend/validateLicense.view
+----
+
+== GFW相关
+=== goagent
+
+. 在jail中，把goagent解压到++/root/goagent++下
+
+. 在++/root/goagent/local/proxy.user.ini++中指定要调整的goagent设置：
++
+[source,ini]
+----
+[listen]
+ip = 0.0.0.0
+port = 8087
+visible = 1
+debuginfo = 0
+
+[gae]
+appid = appid
+password =
+path = /2
+
+[pac]
+enable = 1
+ip = 172.31.0.1
+port = 8086
+----
++
+NOTE: ++appid++要设为想使用的appid，++ip++应设为jail的对外IP
+
+. 创建++/etc/rc.d/goagent++，内容如下：
++
+[source,sh]
+----
+#!/bin/sh
+#
+# $FreeBSD$
+#
+
+# PROVIDE: goagent
+# REQUIRE: NETWORKING syslogd
+
+. /etc/rc.subr
+
+name="goagent"
+rcvar="goagent_enable"
+pidfile="/root/goagent/local/goagent.pid"
+command="/root/goagent/local/proxy.sh"
+goagent_chdir=/root/goagent/local
+
+start_cmd="${command} start"
+stop_cmd="${command} stop"
+restart_cmd="${command} restart"
+status_cmd="goagent_status"
+
+goagent_status()
+{
+    pid=$(check_pidfile ${pidfile} python2.7)
+    if [ -n "$pid" ]; then
+        echo "${name} is running as pid $pid."
+    else
+        echo "${name} is not running."
+        return 1
+    fi
+}
+
+load_rc_config $name
+run_rc_command "$1"
+----
+
+. 在++/etc/rc.conf++中加入：
++
+[source,sh]
+----
+goagent_enable="YES"
+----
+
+. 可以使用++172.31.0.1:8087++作为代理地址，或者使用++http://172.31.0.1:8086/proxy.pac++来自动配置
+
+=== shadowsocks client
+
+在 router jail中安装。
+
+. 安装
++
+----
+pkg install shadowsocks-libev
+----
+
+. 缺省只带了server的rc.d文件，可以拷贝并改为client版本
++
+----
+cp /usr/local/etc/rc.d/shadowsocks_libev /usr/local/etc/rc.d/shadowsocks_client
+sed -i -e 's/_libev/_client/g' /usr/local/etc/rc.d/shadowsocks_client
+sed -i -e 's/ss-server/ss-local/' /usr/local/etc/rc.d/shadowsocks_client
+echo 'shadowsocks_client_enable="YES"' >> /etc/rc.conf
+----
+
+. 启动脚本在++/usr/local/etc/rc.d/shadowsocks_libev++
+
+. 最终执行的命令：
++
+----
+/usr/local/bin/ss-local -f /var/run/shadowsocks-libev.pid -c /usr/local/etc/shadowsocks-libev/config.json
+----
+
+=== cow
+
+https://github.com/cyfdecyf/cow
+
+.介绍
+
+* COW 是一个简化穿墙的 HTTP 代理服务器。它能自动检测被墙网站，仅对这些网站使用二级代理。
+
+* 功能
++
+COW 的设计目标是自动化，理想情况下用户无需关心哪些网站无法访问，可直连网站也不会因为使用二级代理而降低访问速度。
++
+** 作为 HTTP 代理，可提供给移动设备使用；若部署在国内服务器上，可作为 APN 代理
+** 支持 HTTP, SOCKS5, shadowsocks 和 cow 自身作为二级代理
+*** 可使用多个二级代理，支持简单的负载均衡
+** 自动检测网站是否被墙，仅对被墙网站使用二级代理
+** 自动生成包含直连网站的 PAC，访问这些网站时可绕过 COW
+*** 内置常见可直连网站，如国内社交、视频、银行、电商等网站（可手工添加）
+
+.安装
+
+在 router jail中安装。
+
+. 升级系统
++
+[source,sh]
+----
+pkg update
+pkg upgrade
+----
+
+. 安装++Go++语言及++git++
++
+[source,sh]
+----
+pkg install go git
+----
++
+如果安装时遇到perl版本冲突问题，可以参见FAQ部分的解决办法。
+
+. 安装依赖的库
++
+[source,sh]
+----
+pkt install go-crypto
+----
+
+. 设置++GOPATH++环境变量
++
+[source,sh]
+----
+mkdir ~/go
+setenv GOPATH /usr/local/share/go:~/go
+----
+
+. 安装++cow++
++
+[source,sh]
+----
+go get github.com/cyfdecyf/cow
+----
++
+如果需要的话，可以设置代理
++
+** git
++
+[source,sh]
+----
+$ git config [--global] http.proxy=http://proxy.example.com:port
+----
+
+** mercurial
++
+Edit \~/.hgrc and add the following:
++
+[source,ini]
+----
+[http_proxy]
+host=proxy.example.com:port
+----
+
+** svn
++
+Edit \~/.subversion/servers and add the following:
++
+[source,ini]
+----
+[Global] 
+http-proxy-host=proxy.example.com
+http-proxy-port=xxxx 
+----
+
+. 配置文件++~/.cow/rc++
++
+----
+#开头的行是注释，会被忽略
+# 本地 HTTP 代理地址
+# 配置 HTTP 和 HTTPS 代理时请填入该地址
+# 或者在自动代理配置中填入 http://127.0.0.1:8080/pac
+listen = http://127.0.0.1:8080
+
+# SOCKS5 二级代理
+# proxy = socks5://127.0.0.1:1080
+# HTTP 二级代理
+# proxy = http://127.0.0.1:8080
+# proxy = http://user:password@127.0.0.1:8080
+# shadowsocks 二级代理
+# proxy = ss://aes-128-cfb:password@1.2.3.4:8388
+# cow 二级代理
+# proxy = cow://aes-128-cfb:password@1.2.3.4:8388
+
+# IGVPN 国内1号服务器 服务器位于杭州 BGP 机房，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入，仅推荐安卓用户使用，带宽有限，不适合看国外视频。
+proxy = ss://aes-128-cfb:密码@acx1.ixvpn.com:端口
+# IGVPN 国内2号服务器 服务器位于青岛 BGP 多线机房，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入，仅推荐安卓用户使用，带宽有限，不适合看国外视频。
+proxy = ss://aes-128-cfb:密码@acx2.ixvpn.com:端口
+# IGVPN 国内3号服务器 服务器位于北京 BGP 多线机房，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入，仅推荐安卓用户使用，带宽有限，不适合看国外视频。
+proxy = ss://aes-128-cfb:密码@acx3.ixvpn.com:端口
+# IGVPN 香港1号服务器 服务器位于香港的NTT数据中心，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@hkx1.ixvpn.com:端口
+# IGVPN 香港2号服务器 服务器位于香港的数据中心，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@hkx2.ixvpn.com:端口
+# IGVPN 台湾1号服务器 服务器位于台湾中华电信数据中心，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@twx1.ixvpn.com:端口
+# IGVPN 韩国1号服务器 服务器位于韩国LG数据中心，电信和联通的联通性都还可以，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@krx1.ixvpn.com:端口
+# IGVPN 美国1号服务器 服务器位于美国硅谷 HE.NET 数据中心，电信和联通都相对比较友好，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@ssps1.ixvpn.com:端口
+# IGVPN 美国2号服务器 服务器位于美国洛杉矶 WebNX 数据中心，联通访问更佳，目前开放shadowsocks代理方式的接入
+# proxy = ss://aes-128-cfb:密码@ssps2.ixvpn.com:端口
+# IGVPN 日本1号服务器 服务器位于日本东京的数据中心，电信和联通的联通性都还可以，联通应该更佳，目前开放shadowsocks代理方式的接入
+proxy = ss://aes-128-cfb:密码@tyox1.ixvpn.com:端口
+----
+
+. ++/usr/local/etc/rc.d/cow++
++
+[source,sh]
+----
+#!/bin/sh
+
+# PROVIDE: cow
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+# Add the following lines to /etc/rc.conf to enable cow:
+# cow_enable (bool):  Set to "NO" by default.
+#      Set to "YES" to enable cow
+# cow_config (path): Shadowsocks config file.
+
+. /etc/rc.subr
+
+export GOPATH=/usr/local/share/go:/root/go
+
+name="cow"
+rcvar=cow_enable
+
+load_rc_config $name
+
+: ${cow_enable:="NO"}
+: ${cow_config=""}
+
+command="/root/go/bin/cow"
+required_files="${cow_config}"
+
+command_args="-rc=$cow_config &"
+
+run_rc_command "$1"
+----
+
+. 在++/etc/rc.conf++中加入
++
+[source,sh]
+----
+cow_enable="YES"
+cow_config="/root/.cow/rc"
+----
+
+. 启动服务
++
+[source,sh]
+----
+service cow start
+----
+
+=== stunnel
+
+* 启动脚本++/usr/local/etc/rc.d/stunnel++
+
+* 生成服务器证书
++
+[source,sh]
+----
+cd /usr/local/etc/stunnel
+openssl req -new -x509 -nodes -out stunnel.pem -keyout stunnel.pem  -subj "/CN=172.31.0.1"
+----
+
+* 配置文件在++/usr/local/etc/stunnel/stunnel.conf++
++
+[source,ini]
+----
+[cow]
+;client = yes
+accept = 0.0.0.0:8081
+connect = 172.31.0.1:8080
+cert = /usr/local/etc/stunnel/stunnel.pem
+key = /usr/local/etc/stunnel/stunnel.pem
+----
+
+== Transmission
+
+=== 使用++FlexGet++自动订阅RSS下载torrent
+
+. 在++transmission++的Jail中，安装++pip++
++
+[source,sh]
+----
+pkg install py27-pip py27-sqlite3 py27-transmissionrpc
+----
+
+. 使用++pip++安装++FlexGet++
++
+[source,sh]
+----
+pip install flexget
+----
+
+. 验证++FlexGet++是否安装成功。使用普通用户
++
+[source,sh]
+----
+su -m transmission -c "flexget -V"
+----
+
+. 为flexget建立配置目录++/media/config/flexget++
++
+NOTE: 该目录必须是执行++flexget++的用户（如++transmission++）可写，sqlite数据库将会放到配置文件所在目录下
+
+. 创建配置文件++/media/config/flexget/config.yaml++
++
+[source,yaml]
+----
+tasks:
+  et8.org:
+    rss: http://URL_TO_RSS
+    accept_all: yes
+    transmission:
+      host: localhost
+      port: 9091
+    retry_failed:
+      retry_time: 30 minutes # Base time in between retries
+      retry_time_multiplier: 2 # Amount retry time will be multiplied by after each successive failure
+      max_retries: 5 # Number of times the entry will be retried
+----
++
+NOTE: rss插件会自动过滤旧项目，因此不需要使用only_new插件进行过滤
+
+. 检查配置文件是否合法，运行是否正常
++
+[source,sh]
+----
+su -m transmission -c "flexget -c /media/config/flexget/config.yaml check"
+su -m transmission -c "flexget -c /media/config/flexget/config.yaml execute"
+----
+
+. 创建定时任务
++
+[source,sh]
+----
+crontab -u transmission -e
+----
++
+----
+LC_ALL=en_US.UTF-8
+@hourly /usr/local/bin/flexget -c /media/config/flexget/config.yaml --cron execute
+----
++
+----
+LC_ALL=en_US.UTF-8
+*/15 * * * *  /usr/local/bin/flexget -c /media/config/flexget/config.yaml --cron execute
+----
+
+=== 自动订阅RSS的另一种方法
+
+http://www.hi-pda.com/forum/viewthread.php?tid=1372636
+
+[source,sh]
+----
+#!/bin/sh
+watchdir=$1
+rsslink=$2
+CURLPARAM='--compressed --connect-timeout 60 -m 180 -L -s'
+settingsfile=$(dirname $0)/settings.json
+trsslistfile=$(dirname $0)/trsslist.txt
+
+downtorfile()
+{
+	local cnt=0
+	
+	while [ $cnt -lt 3 ]
+	do
+		curl $CURLPARAM -o "$1".tmp "$2"
+		[ $? -eq 0 ] && {
+			mv "$1".tmp "$1"
+			break
+		}
+		cnt=$(($cnt+1))
+		sleep 10s
+	done
+}
+
+getrsslist()
+{
+	local link=$1
+	linklist=$(curl $CURLPARAM "$link" | sed -n -e '/^[[:blank:]]*<item>$/,/^[[:blank:]]*<\/item>$/ s/^[[:blank:]]*<enclosure url="\([^"]*\)".*/\1/ p' | sed -e 's/\&amp\;/\&/g')
+	while read torrent
+	do
+		[ -z "$torrent" ] && continue
+		outputfile=$watchdir/$(echo $torrent | md5sum | cut -d ' ' -f 1).torrent
+		downtorfile "$outputfile" "$torrent" &
+	done << EOF
+$linklist
+EOF
+}
+
+gethelp()
+{
+	echo 'Usage: '${0##*/}' [watch_dir] [rss_link]'
+}
+
+if [ -z "$watchdir" ]
+then
+	[ -f "$settingsfile" ] && watchdir=`cat $settingsfile | sed -n 's/^[[:blank:]]*"watch-dir"[[:blank:]]*:[[:blank:]]*"\(.*\)".*/\1/p'`
+	if [ -z "$watchdir" ]
+	then
+		gethelp
+		exit
+	fi
+fi
+
+if [ -n "$rsslink" ]
+then
+	getrsslist "$rsslink"
+elif [ -f "$trsslistfile" ]
+then
+	while read rsslink
+	do
+		[ -z "$rsslink" ] && continue
+		getrsslist "$rsslink"
+	done < "$trsslistfile"
+else
+	gethelp
+	exit
+fi
+----
+
+=== 修改umask，让group可以有修改权限
+
+. 修改transmission的settings.json
++
+----
+/usr/pbi/transmission-amd64/etc/transmission/home/settings.json
+----
+. 把umask从18改为2
+. 重新载入transmission配置
++
+[source,sh]
+----
+rc.d/transmission reload
+----
+
+
+== pyLoad
+
+http://pyload.org
+
+https://github.com/mrhanky17/pyload-freebsd
+
+最新版本： http://get.pyload.org/get/src/
+
+=== 安装pyLoad
+
+. 安装依赖项：
+
+.. 必要时升级一下现有的包：
++
+[source,sh]
+----
+pkg upgrade
+----
+
+.. 由于py27-distribute与py27-curl依赖的py27-setuptools冲突，因此要先移除
++
+[source,sh]
+----
+pkg remove py27-distribute
+----
+
+.. 安装依赖项：
++
+[source,sh]
+----
+pkg install py27-sqlite3 py27-curl py27-imaging python py27-pycrypto py27-django py27-openssl unrar unzip spidermonkey17 gocr tesseract tesseract-data
+----
+
+.. 设置locale
++
+在/root/.cshrc中加上
++
+[source,sh]
+----
+setenv LANG en_US.UTF-8
+setenv LC_ALL en_US.UTF-8
+----
+
+. 安装pyLoad
+
+.. 下载并解压到pyLoad目录下
++
+[source,sh]
+----
+wget http://get.pyload.org/get/src/ -O - | unzip -d . -q -
+----
+
+.. 进行初始配置（以后可以使用++python pyLoadCore.py -s++再次进行配置）
++
+[source,sh]
+----
+cd pyload
+python pyLoadCore.py
+----
+
+.. 创建++/etc/rc.d/pyload++
++
+[source,sh]
+----
+#!/bin/sh
+
+# $FreeBSD$
+#
+# PROVIDE: pyload
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+#
+# Add the following lines to /etc/rc.conf.local or /etc/rc.conf
+# to enable this service:
+# pyload_enable="YES"
+# # Optional
+# pyload_config="/root/pyload"
+# pyload_flags="--daemon"
+# pyload_pid="/var/run/pyload.pid
+
+. "/etc/rc.subr"
+
+name=pyload
+rcvar=${name}_enable
+load_rc_config $name
+
+: ${pyload_enable:="NO"}
+: ${pyload_flags:="--daemon"}
+: ${pyload_config:="/root/pyload"}
+: ${pyload_pid:="/var/run/${name}.pid"}
+
+required_files=${pyload_config}/pyload.conf
+pidfile=${pyload_pid}
+
+command_interpreter=python
+command=/root/pyload/pyLoadCore.py
+command_args="--pidfile=${pidfile} --configdir=${pyload_config}"
+command_full="${command_interpreter} ${command} ${command_args}"
+
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+
+start_cmd="${command_full} ${pyload_flags}"
+stop_cmd="${command_full} --quit"
+
+run_rc_command "$1"
+----
+
+. 完成，可以通过8000端口来使用pyLoad
+
+=== Plugins
+
+* 需要禁用LinkdecrypterCom，否则weiphone.com的下载链接会进行错误的提取
+
+=== bookmarklet
+
+http://peacecopathe.free.fr/peacecoLiens/index.php5?hxxacw
+
+[source,js]
+----
+javascript:function filtreAuto(){var e=[];e["aucun"]="aucun";e["uptobox"]="http://uptobox.com/";e["rapidshare"]="http://rapidshare.com/";e["depositfiles"]="http://depositfiles.com/";e["filefactory"]="http://www.filefactory.com/";e["uploaded"]="http://ul.to/";e["filetobox"]="http://filetobox.com/download.php?uid";return e}function bookmarklet(){var e=document.createElement("div");url=filterUrl();e.innerHTML='<h1>URL</h1><input type="checkbox" name="checkboxUrl" id="'+url+'" value="checkbox0"><label for="checkbox0"><a href="'+url+'">'+url+"</a></label><br />";var t=document.createElement("div");var n=document.createElement("h2");n.setAttribute("id","Filter links by keywords:");t.appendChild(n);var r=document.createElement("input");r.setAttribute("id","searchInput");r.setAttribute("name","searchInput");r.setAttribute("type","text");r.setAttribute("placeholder","Filter customize...");t.appendChild(r);t.innerHTML=t.innerHTML+" or Auto filter: ";var i=document.createElement("select");i.setAttribute("id","searchAuto");i.onchange=function(){win.document.getElementById("searchInput").value=""};filtre=filtreAuto();for(var s in filtre){var o=document.createElement("option");o.value=filtre[s];o.text=s;i.appendChild(o)}t.appendChild(i);var u=document.createElement("button");u.onclick=function(){findLinks()};u.innerHTML="search";t.appendChild(u);var a=document.createElement("button");a.setAttribute("id","cocher");a.onclick=function(){linksCheck()};a.innerHTML="Check all";t.appendChild(a);var f=document.createElement("button");f.setAttribute("id","pyLoad");f.onclick=function(){toPyload()};f.innerHTML="Sending to pyLoad";t.appendChild(f);var l=document.createElement("div");l.setAttribute("id","divList");win.document.body.appendChild(e);win.document.body.appendChild(t);win.document.body.appendChild(l);findLinks()}function linksCheck(){var e=win.document.getElementById("cocher");e.innerHTML=="Check all"?e.innerHTML="All default check":e.innerHTML="Check all";var t=win.document.getElementById("conteneur").firstChild;while(t!=null){if(t.getAttribute("type")=="checkbox"){test=e.innerHTML=="Check all"?false:true;win.document.getElementsByName("checkboxUrl")[0].checked=test;win.document.getElementById(t.getAttribute("id")).checked=test}t=t.nextSibling}return false}function filterUrl(){url=winx.document.URL;if(url.lastIndexOf("youtube")!=-1){g=new RegExp("v=.{11}");idVideo=g.exec(url);urlYoutube="http://www.youtube.com/watch?"+idVideo;url=urlYoutube}return url}function findLinks(){win.document.getElementById("cocher").innerHTML="Check all";var e=win.document.getElementById("searchAuto").value;var t=win.document.getElementById("searchInput").value;title="<h2>All links "+t+":</h2>";if(!t){if(e=="aucun"){t="";title="<h2>No filter:</h2>"}else{t=e;title="<h2>Filter links:"+t+"</h2>"}}else{win.document.getElementById("searchAuto").value="aucun"}texte=title+'<div id="conteneur">';for(var n=0;n<list_Links.length;n++){list_Links[n].lastIndexOf(t)!=-1?texte+='<input type="checkbox" name="checkbox'+n+'" id="'+list_Links[n]+'" value="checkbox'+n+'"><label for="checkbox'+n+'"><a href="'+list_Links[n]+'">'+list_Links[n]+"</a></label><br />":""}var r=win.document.getElementById("divList");r.innerHTML=texte+"</div>"}function createListLinks(){list_Links=[];for(var e=winx.document.links.length-1,t;t=winx.document.links[e];e--){if(!t.href.match(/^(javascript:|data:)/)){lien=t.href;list_Links.push(lien)}}return list_Links}function toPyload(){list_Pyload=[];var e=win.document.getElementsByName("checkboxUrl")[0];e.checked?list_Pyload.push(e.id):"";var t=win.document.getElementById("conteneur").firstChild;while(t!=null){if(t.getAttribute("type")=="checkbox"){t.checked?list_Pyload.push(encodeURIComponent(t.getAttribute("id"))):""}t=t.nextSibling}if(list_Pyload==""){return false}jLinks=JSON.stringify(list_Pyload);urlx='http://172.31.0.66:8000/api/addPackage?name="download"&links='+jLinks;winz=window.open(urlx,"","resizable=no, location=no, width=100, height=100, menubar=no, status=no, scrollbars=no, menubar=no");setTimeout("winz.close()",50);win.close()}winx=window;win=window.open("","_blank","width=800,height=600,scrollbars,resizable,menubar");list_Links=createListLinks();bookmarklet()
+----
+
+=== 修正YoutubeCom下载的文件名为下划线的 问题
+
+把
+
+----
+        name = name.encode('ascii', 'replace')
+----
+
+改为
+
+----
+        name = name.encode('ascii', errors='xmlcharrefreplace')
+----
+
+== serviio
+
+. 创建一个pluginjail ++serviio++，不要选中++vanilla++
+. 进入jail
+. 安装++ffmpeg++和++openjdk++
++
+[source,sh]
+----
+pkg install ffmpeg openjdk
+----
+. 刷新ports
++
+[source,sh]
+----
+portsnap fetch extract
+----
+. 安装serviio
++
+[source,sh]
+----
+cd /usr/ports/net/serviio/ && make install clean
+----
+.. 安装ffmpeg时，可以选择
++
+----
+WITH_RTMP=YES WITH_X11GRAB=YES WITH_FAAC=YES WITH_LAME=YES WITH_AMR_NB=YES WITH_AMR_WB=YE
+----
+
+== Xvfb（X virtual framebuffer server）
+
+所属包：
+
+xorg-vfbserver-1.18.0,1
+
+=== 常见问题
+
+[source]
+----
+# Xvfb :99
+MIT-SHM extension disabled due to lack of kernel support
+XKB: Failed to compile keymap
+Keyboard initialization failed. This could be a missing or incorrect setup of xkeyboard-config.
+----
+
+pkg install xkbcomp
+
+== 安装++fqdns++
+
+* https://github.com/fqrouter/fqdns
+* 安装于++router++ jail
+
+. 下载安装包到++/root++
++
+[source,sh]
+----
+wget http://github.com/fqrouter/fqdns/archive/master.zip --no-check-certificate
+----
+
+. 解压缩
++
+[source,sh]
+----
+unzip master.zip
+----
+
+. 安装依赖包
++
+[source,sh]
+----
+pkg install python py27-dpkt py27-gevent
+----
+
+. 创建启动文件++/usr/local/etc/rc.d/fqdns++
++
+[source,sh]
+----
+#!/bin/sh
+
+# PROVIDE: fqdns
+# REQUIRE: LOGIN cleanvar
+# KEYWORD:
+
+# Add the following lines to /etc/rc.conf to enable fqdns:
+# fqdns_enable (bool):  Set to "NO" by default.
+#      Set to "YES" to enable fqdns.
+
+
+. /etc/rc.subr
+
+name="fqdns"
+rcvar=fqdns_enable
+
+load_rc_config $name
+
+: ${fqdns_enable:="NO"}
+
+export PATH=$PATH:/usr/local/bin
+command="/root/fqdns-master/fqdns.py"
+command_interpreter=python
+
+command_args="serve ${fqdns_args} >/dev/null 2>/dev/null &"
+
+
+run_rc_command "$1"
+----
+
+. 让++fqdns++自动启动
++
+[source,sh]
+----
+echo 'fqdns_enable="YES"' >> /etc/rc.conf
+echo 'fqdns_args="--strategy pick-right --fallback-timeout 1 --original-upstream 202.96.134.133 --enable-china-domain --enable-hosted-domain --hosted-at fqrouter.com"' >> /etc/rc.conf
+----
+
+== 安装dropbox到debian jail
+
+. 在++/etc/apt/sources.list++中添加：
++
+----
+deb http://linux.dropbox.com/debian wheezy main
+----
+
+. 加载dropbox的key
++
+[source,sh]
+----
+apt-key adv --keyserver pgp.mit.edu --recv-keys 5044912E
+----
+
+. 更新系统
++
+[source,sh]
+----
+apt-get update
+----
+
+. 安装dropbox
++
+[source,sh]
+----
+apt-get install dropbox
+----
+
+. 配置drobox
++
+[source,sh]
+----
+groupadd dropbox
+useradd -r -d /etc/dropbox -g dropbox -s /bin/false dropbox
+mkdir /usr/local/dropbox /etc/dropbox
+chown dropbox.dropbox /etc/dropbox
+chmod 700 /etc/dropbox
+wget -O /tmp/dropbox.tar.gz http://www.dropbox.com/download/?plat=lnx.x86
+tar xvzf /tmp/dropbox.tar.gz -C /usr/local/dropbox --strip 1
+rm /tmp/dropbox.tar.gz
+----
+== Q&A
+
+=== Couldn't retrieve https://192.168.13.9/plugins/transmission/1/_s/treemenu: timed out
+
+把gateway设为172.31.0.192
+
+=== sendmail[...]: NOQUEUE: SYSERR (operator): can not chdir(/var/spool/clientmqueue/): Permission denied
+
+[source,sh]
+----
+chown smmsp /var/spool/clientmqueue
+chgrp smmsp /var/spool/clientmqueue
+chgrp smmsp /usr/libexec/sendmail/sendmail
+chmod +s /usr/libexec/sendmail/sendmail
+----
+
+=== 管理jail —— warden
+
+http://wiki.pcbsd.org/index.php/Warden%C2%AE/9.2#Managing_Jails_from_the_Command_Line
+
+http://www.ixsystems.com/whats-new/improvements-to-jail-management-via-the-warden/
+
+[source,sh]
+----
+# warden export myjail -dir=/exports
+# warden import /exports/myjail.wdn
+----
+
+=== 在jail中执行++pkg search++找不到需要的包
+
+. 把++/usr/local/etc/pkg.conf++中的++PACKAGESITE: http://pkg.cdn.pcbsd.org//freenas/9.1-RELEASE/amd64++行注释掉
+. 创建文件 ++/usr/local/etc/pkg/repos/FreeBSD.conf++，内容如下：
++
+----
+FreeBSD: {
+  url: "pkg+http://pkg.FreeBSD.org/${ABI}/latest",
+  mirror_type: "srv",
+  enabled: yes
+}
+----
++
+如果++pkg++命令不认识++pkg+http://++，可以只使用++http://++，在++pkg update++、++pkg upgrade++后，再改回++pkg+http://++
+
+=== pkg: pkg+http://pkg.FreeBSD.org/freebsd:9:x86:64/latest/digests.txz: Invalid URL scheme
+
+* 旧版FreeNAS的jail模板有问题，可以把现有的模板改名，下次就会重新下载新模板（9.2.x升级到9.3.x时也会自动更新模板）
++
+[source,sh]
+----
+cd /mnt/main/jails
+mv .warden-template-standard .warden-template-standard.old
+mv .warden-template-pluginjail .warden-template-pluginjail.old
+----
+
+* 对于已经存在的jail，需要安装更新的pkg程序。
+
+. 刷新ports
++
+[source,sh]
+----
+portsnap fetch extract
+----
+. 安装++ports-mgmt/pkg++
++
+[source,sh]
+----
+cd /usr/ports/ports-mgmt/pkg/ && make install clean
+----
+
+=== pkg出现++size mismatch, cannot continue++
+
+移除++/var/db/pkg/repo-yourrepo.sqlite++即可。
+
+=== 处理软件包版本冲突
+
+如：
+
+----
+Conflict found on path /usr/local/man/man1/pod2latex.1.gz between perl5-5.16.3_11(lang/perl5.16) and perl5.14-5.14.4_7(lang/perl5.14)
+----
+
+[source,sh]
+----
+pkg set -o lang/perl5.14:lang/perl5.16
+----
+
+=== Failed to load trusted CA certificates from no
+
+[source,sh]
+----
+sudo pkg install ca_root_nss
+----
+
+== 虚拟机
+
+=== 用iohyve安装rancheros
+
+由于FreeNAS 11的GUI创建的虚拟机只支持UEFI启动，而RancherOS的ISO不支持UEFI启动，因此只能在命令行下通过iohyve安装。
+
+* https://forums.freenas.org/index.php?resources/how-to-rancheros-on-freenas-11-0.50/
+* https://forums.freenas.org/index.php?threads/howto-freenas-11-rancheros-docker-and-portainer.54595/
+
+[source,sh]
+----
+# 在指定pool下创建iohyve pool并建立相应的mount
+sudo iohyve setup pool=main kmod=1 net=bge0
+
+# 把iso拷贝到iohyve内部存储上
+sudo iohyve cpiso /mnt/main/media/softwares/linux_iso/rancheros-1.0.4.iso
+# 或者直接下载
+#sudo iohyve fetch https://releases.rancher.com/os/latest/rancheros.iso
+
+# 创建虚拟机
+sudo iohyve create docker_host 1G
+sudo iohyve set docker_host loader=grub-bhyve ram=1G cpu=1 os=debian boot=1
+----
+
+[source,sh]
+----
+# 安装操作系统
+sudo iohyve install docker_host rancheros-1.0.4.iso
+----
+
+在另一个窗口运行命令，打开虚拟机的控制台，配置GRUB
+
+[source,sh]
+----
+sudo iohyve console docker_host
+----
+
+在控制台上按回车，在GRUB提示符下输入：
+
+[source]
+----
+grub> set root=(cd0,msdos1)
+grub> linux /boot/vm<TAB> ro rancher.password=rancher
+grub> initrd /boot/initrd<TAB>
+grub> boot
+----
+
+=== virtualbox
+
+==== 自动启、停虚拟机
+
+* https://forums.freenas.org/index.php?threads/autostart-virtualbox-vm.22116/
+
+. 在virtualbox的jail中++/etc/rc.conf++中增加：
++
+[source,sh]
+----
+# this is required for networking (replaces loading remaining modules manually)
+vboxnet_enable="YES"
+
+# start VirtualBox
+vboxheadless_enable="YES"
+vboxheadless_user="vbox"
+
+# VMs to start (whitespace-separated list):
+vboxheadless_machines="NanobootXPEnology"
+
+# default stop command
+vboxheadless_stop="poweroff"
+
+# 下面这些都可以不写，使用上面的缺省值
+# definition for VM with acronym "NanobootXPEnology":
+vboxheadless_NanobootXPEnology_name="NanobootXPEnology"
+vboxheadless_NanobootXPEnology_user="vbox"
+vboxheadless_NanobootXPEnology_stop="poweroff"
+----
++
+NOTE: 可参考++/usr/local/etc/rc.d/vboxheadless++中的说明
+
+
+== 定时任务
+
+=== 定时重启电信路由器
+
+[source,sh]
+----
+#!/bin/sh
+
+curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Referer: http://192.168.1.1/html/index2.asp" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0"
+
+# curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Host: 192.168.1.1" -H "User-Agent: Mozilla/5.0 (Windows NT 6.1; rv:31.0) Gecko/20100101 Firefox/31.0" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.7,en;q=0.5,zh-hk;q=0.3,zh-tw;q=0.2" -H "Accept-Encoding: gzip, deflate" -H "Referer: http://192.168.1.1/html/index2.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0" -H "Connection: keep-alive" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null
+
+curl -H "Referer: http://192.168.1.1/html/management/reset.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0; sessionID=0058200519512919" -H "Connection: keep-alive" -b /tmp/router_cookies.txt -o /dev/null "http://192.168.1.1/html/management/reboot.cgi"
+----
+
+=== 启用每周updatedb以便使用locate命令
+
+. 编辑``/etc/periodic.conf``
++
+[source,ini]
+----
+weekly_locate_enable="YES"
+-----
+
+. 手工触发一次updatedb
++
+[source,sh]
+----
+sudo /etc/periodic/weekly/310.locate
+----
+
+== 安装pip
+
+[source,sh]
+----
+pkg install py27-setuptools
+wget https://bootstrap.pypa.io/get-pip.py
+python get-pip.py
+----
+
+== 增加一个git库
+
+在NAS上
+
+[source,sh]
+----
+cd /mnt/main/data/git/program
+git init --bare repo_name
+chown -R git:git repo_name
+chmod -R g+w repo_name
+----
+
+在客户端
+
+[source,sh]
+----
+git clone ssh://git@172.31.0.72/~git/path/to/repo_name
+----
+
+== 参考资料
+
+link:https://gist.github.com/jacobblock/4d9270c25548c65300dd[Ultimate FreeNAS Setup]

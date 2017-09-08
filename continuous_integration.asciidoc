@@ -1,0 +1,77 @@
+// vim: filetype=asciidoc fileencoding=utf-8
+= 持续集成
+:Author: Tommy Tam
+
+== Hudson
+
+.主页
+
+hudson-ci.org <http://hudson-ci.org/>
+
+.配置问题
+
+http://boost.2283326.n4.nabble.com/Using-bjam-testing-rules-and-boost-test-with-CI-systems-td2693514.html[Using bjam testing rules, and boost.test with CI systems]
+
+=== Matrix Project
+
+* http://stackoverflow.com/questions/7515730/jenkins-and-multi-configuration-matrix-jobs
+* http://stackoverflow.com/questions/20086664/how-do-we-do-releases-involving-multiple-platforms-using-jenkins
+
+.收集多平台的结果
+* Project "platform-releases" is still a "Matrix Build".
+* Slaves are each labeled with their relevant platform and we use the slave label as the parameters of the matrix.
+* The "Archive Artifacts" is used to archive the useful files. ("Clone Workspace SCM" seems to be a dead end when working with matrix builds.)
+* Project "unified-releases" is a normal build which copies in the artifacts from platform-releases. Since we copy the artifacts without specifying a specific platform, we get the artifacts for all platforms, which appear in directories named /os/windows, /os/macosx, etc.
+* The Ant build knows about the location of the artifacts (they are outside the working copy) and pulls all the files into a single directory structure before uploading.
+* "Parameterized Trigger" plugin is set up for platform-releases to trigger unified-releases so that the svn version it's working with matches the actual files produced. Unfortunately, we have to check out the entire repository despite only using a tiny portion of it, because there is a bug (suspected to be in the subversion plugin) which prevents subdirectories being checked out with the correct revision otherwise.
+
+使用  link:https://wiki.jenkins-ci.org/display/JENKINS/Conditional+BuildStep+Plugin[conditional-buildstep] 插件可以根据不同条件执行不同的build命令。
+
+== 集成gcov
+
+Jamroot中加入
+
+--------------------
+project
+    : requirements
+      <toolset>gcc,<variant>profile:<cxxflags>--coverage
+      <toolset>gcc,<variant>profile:<linkflags>--coverage
+--------------------
+
+build时，b2 profile，执行后将生成一些输出文件
+
+使用一个python脚本：gcovr可以转换为文本或xml格式：
+
+https://software.sandia.gov/trac/fast/wiki/gcovr
+
+--------------------
+gcovr -r .
+--------------------
+
+== 相关术语
+
+=== DevOps
+
+持续交付引出的一个最近比较火的新名词是”devops”，顾名思义就是“开发团队”
+和“运营团队”之间的那点事儿。
+
+.维基百科
+
+http://zh.wikipedia.org/zh/DevOps
+
+.一篇介绍，作者为 http://www.continuousdelivery.info 的博主
+
+http://www.infoq.com/cn/articles/devops-not-legend
+
+== 参考资源
+
+.《持续交付》中文版译者博客
+
+http://www.continuousdelivery.info/
+
+博主是翻译<<Continuous Delivery》的译者。网站中有不少持续交付的ppt，内容很不错。
+
+博主以前在thoughtworks工作，目前在百度项目管理部高级架构师。
+
+
+// vim: set fenc=utf-8 syntax=asciidoc

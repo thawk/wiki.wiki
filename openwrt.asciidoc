@@ -1,0 +1,774 @@
+= OpenWrt
+
+== 电信猫密码
+
+----
+telecomadmin
+nE7jA%5m
+----
+
+== 支持非53端口的DNS服务器列表
+
+* http://meo.ws/dnsrec.php
+
+
+== 使用命令行使用
+
+=== 基本设置
+
+[source,sh]
+----
+# 显示openvpn配置
+uci show openvpn
+# 读取一项配置
+uci get 配置名
+# 设置
+uci add firewall rule
+uci set firewall.@rule[-1].name=Allow-OpenVPN-Inbound
+uci set firewall.@rule[-1].target=ACCEPT
+uci set firewall.@rule[-1].src=*
+uci set firewall.@rule[-1].proto=udp
+uci set firewall.@rule[-1].dest_port=1194
+----
+
+=== PPPOE
+
+----
+config interface 'wan'
+        option ifname 'eth0.2'
+        option _orig_ifname 'eth0.2'
+        option _orig_bridge 'false'
+        option proto 'pppoe'
+        option username 'username'
+        option password 'password'
+        option ipv6 '1'
+----
+
+=== static ip
+
+----
+config interface 'wan'
+        option ifname 'eth0.2'
+        option proto 'static'
+        option ipaddr '192.168.1.253'
+        option netmask '255.255.255.0'
+        option gateway '192.168.1.1'
+        option dns '192.168.1.1'
+----
+
+=== 为wan口增加一个新的静态地址，以便连接到光猫
+
+/etc/config/network
+
+----
+config interface 'wanl'
+        option ifname 'eth0.2'
+        option proto 'static'
+        option ipaddr '192.168.1.253'
+        option netmask '255.255.255.0'
+----
+
+=== backup & restore
+
+.需要额外备份的文件
+
+在 `/etc/sysupgrade.conf` 中加入要额外备份的文件
+----
+/usr/lib/ddns/services
+/etc/init.d/ss-redir
+/etc/init.d/ss-local
+/etc/dnsmasq.d/
+----
+
+.backup
+
+[source,sh]
+----
+sysupgrade --create-backup /tmp/backup-`cat /proc/sys/kernel/hostname`-`date +%F`.tar.gz
+ls /tmp/backup*
+----
+
+.restore
+
+[source,sh]
+----
+tar xzvf -C / /path/to/your/backup-xxx.tar.gz 
+----
+
+==== 完整备份（包括已安装的软件）
+
+Overview - User Interface - Files to be kept when flashing a new
+firmware 中增加 /overlay
+
+NOTE: 适用于系统内核不变、刷新固件系统升级的备份/恢复
+
+== 升级已安装的软件包
+
+[source,sh]
+----
+# 更新软件源
+opkg update
+# 列出可以升级的软件包
+opkg list-upgradable
+# 更新需要更新的软件包
+opkg upgrade xxx
+# 确认已经没有需要更新的软件包
+opkg list-upgradable
+----
+
+== tl-wr1043nd wifi支持
+
+需要安装kmod-ath9k
+
+== 启用WiFi channel 12/13
+
+http://luci.subsignal.org/~jow/reghack/README.txt
+
+[source,sh]
+----
+cd /tmp/
+wget http://luci.subsignal.org/~jow/reghack/reghack.mips.elf
+chmod +x reghack.mips.elf
+./reghack.mips.elf /lib/modules/*/ath.ko
+./reghack.mips.elf /lib/modules/*/cfg80211.ko
+reboot
+----
+
+把区域设为DE，德国
+
+== 进入failsafe模式
+
+http://oldwiki.openwrt.org/OpenWrtDocs(2f)Troubleshooting.html
+
+开机后，过2－3秒按住reset10-15秒。
+
+电脑要插在lan口上，配上192.168.1.*的静态地址。openwrt的failsafe地址将是192.168.1.1。
+
+== 使用wpa2需要安装hostapd包
+
+== openvpn 
+
+* https://wiki.openwrt.org/doc/howto/vpn.openvpn
+* http://wiki.openwrt.org/doc/howto/vpn.server.openvpn.tun
+
+=== 配置
+
+. 把OpenVPN配置放到```/etc/openvpn/home下```
+
+. 加入相关配置
++
+[source,sh]
+----
+uci set openvpn.udp=openvpn
+uci set openvpn.udp.enable='1'
+uci set openvpn.udp.config='/etc/openvpn/home/udp.conf'
+uci set openvpn.udp.enabled='1'
+uci set openvpn.tcp=openvpn
+uci set openvpn.tcp.enable='1'
+uci set openvpn.tcp.config='/etc/openvpn/home/tcp.conf'
+uci set openvpn.tcp.enabled='1'
+uci commit openvpn
+/etc/init.d/openvpn enable
+/etc/init.d/openvpn start
+----
+
+=== 定义VPN的网络
+
+* 如果只有一个VPN接口
++
+[source,sh]
+----
+uci set network.vpn0=interface
+uci set network.vpn0.ifname='tun0'
+uci set network.vpn0.proto=none
+uci set network.vpn0.auto=1
+uci commit network
+/etc/init.d/network reload
+----
+
+* 如果有多个VPN（用bridge有问题）
++
+[source,sh]
+----
+uci set network.vpn0=interface
+uci set network.vpn0.ifname='tun0'
+uci set network.vpn0.proto=none
+uci set network.vpn0.auto=1
+uci set network.vpn1=interface
+uci set network.vpn1.ifname='tun1'
+uci set network.vpn1.proto=none
+uci set network.vpn1.auto=1
+uci commit network
+/etc/init.d/network reload
+----
+
+
+=== 打开防火墙，允许从VPN访问局域网
+
+[source,sh]
+----
+uci add firewall zone
+uci set firewall.@zone[-1].name=vpn
+uci set firewall.@zone[-1].input=ACCEPT
+uci set firewall.@zone[-1].forward=ACCEPT
+uci set firewall.@zone[-1].output=ACCEPT
+uci set firewall.@zone[-1].network='vpn0 vpn1'
+uci set firewall.@zone[-1].masq='1' ## NB: this option was added to enable forwarding out of the VPN zone
+uci add firewall forwarding
+uci set firewall.@forwarding[-1].src='vpn'
+uci set firewall.@forwarding[-1].dest='lan'
+uci add firewall forwarding
+uci set firewall.@forwarding[-1].src='lan'
+uci set firewall.@forwarding[-1].dest='vpn'
+uci commit firewall
+/etc/init.d/firewall reload
+----
+
+== ddns/dyndns
+
+* https://wiki.openwrt.org/doc/uci/ddnso[Dynamic DNS Client configuration]
+* https://wiki.openwrt.org/doc/howto/ddns.client[DDNS client documentation]
+
+安装
+
+ddns-scripts
+
+=== 各厂商的URL
+
+----
+# 3322.org
+http://[USERNAME]:[PASSWORD]@members.3322.org/dyndns/update?system=dyndns&hostname=[DOMAIN]&myip=[IP]&wildcard=OFF
+http://[USERNAME]:[PASSWORD]@members.3322.org/dyndns/update?system=dyndns&hostname=[DOMAIN]&myip=[IP]&wildcard=ON
+
+# dyndns.org
+http://[USERNAME]:[PASSWORD]@members.dyndns.org/nic/update?hostname=[DOMAIN]&myip=[IP]
+
+# 花生壳
+http://[USERNAME]:[PASSWORD]@ddns.oray.com/ph/update?hostname=[DOMAIN]'
+
+# afraid.org
+http://freedns.afraid.org/dynamic/update.php?[KEY]
+----
+
+=== 增加新的网站
+
+修改/usr/lib/ddns/services 在其中添加如下一行代码（注意是一行，不要分行）：
+
+--------------------
+"3322.org"           "http://[USERNAME]:[PASSWORD]@members.3322.org/dyndns/update?system=dyndns&hostname=[DOMAIN]&myip=[IP]&wildcard=OFF"
+--------------------
+
+== ipv6
+
+.参考资料
+
+* http://www.sixxs.net/wiki/Aiccu/Installing_on_OpenWRT
+
+=== 要安装的包
+
+--------------------
+opkg install kmod-ipv6 radvd ip kmod-ip6tables ip6tables 6in4
+--------------------
+
+=== 申请 Hurricane Electric Free IPv6 Tunnel Broker
+
+http://www.tunnelbroker.net
+
+=== 配置
+
+. 加入wan6 interface
++
+/etc/config/network
++
+--------------------
+config interface wan6
+        option proto 6in4
+        option peeraddr '66.220.18.42'
+        option ip6addr '2001:470:c:f2c::2/64'
+        option tunnelid '103907'
+        option username '9dec74f937c7237862f99fcc72c9033c'
+        option password 'e5d0071c88771be6386e98cd1db81b87'
+--------------------
++
+peeraddr是Server IPv4 address.
++
+ip6addr是Client IPv6 address.
++
+username是账户Main Page上的User ID.
++
+password是密码的MD5值.
+
+. 为lan加上ipv6地址
++
+/etc/config/network
++
+--------------------
+config 'interface' 'lan'
+        option 'ifname' 'eth0.1'
+        option 'type' 'bridge'
+        option 'proto' 'static'
+        option 'netmask' '255.255.255.0'
+        option 'ipaddr' '172.31.0.1'
+        option 'ip6addr' '2001:470:d:f2c::1/64'
+--------------------
++
+ip6addr是从henet的信息中，找到Routed /64（2001:470:d:f2c::/64），在此范围内取一个值。
+
+. 把wan6加入到wan区
++
+/etc/config/firewall
++
+--------------------
+config 'zone'
+        option 'name' 'wan'
+        option 'network' 'wan wan6'
+        option 'input' 'REJECT'
+        option 'output' 'ACCEPT'
+        option 'forward' 'REJECT'
+        option 'masq' '1'
+        option 'mtu_fix' '1'
+--------------------
+
+. 防火墙上允许6in4报文
++
+/etc/config/firewall
++
+--------------------
+config rule
+        option src wan
+        option proto 41
+        option target ACCEPT
+--------------------
+
+. 启用ipv6转发
++
+/etc/sysctl.conf
++
+--------------------
+net.ipv6.conf.all.forwarding=1
+--------------------
+
+. 启用radvd服务
++
+把/etc/config/radvd中，config interface和config prefix两段的option ignore从1改为0.
++
+在LuCI web界面上，Administration → Services → Initscripts. 把radvd调为Enable.
+
+== 单线多拨
+
+. 到 http://www.openwrt.org.cn/bbs/forum.php?mod=viewthread&tid=2769
+下载nwan安装包，解压密码是nwan。
+
+. 把安装包中，对应luci版本（当前是0.9）的ipk文件想办法上传到路由器上。
+
+. 在路由器上安装上述软件包
+
+[source,sh]
+--------------------
+# 更新软件源
+opkg update 
+# 安装nwan，会自动安装其依赖包
+opkg install <上面上传的ipk文件>
+--------------------
+
+. 生成虚拟wan口
+--
+在OpenWrt的Administration界面下，Network - Wan Num Settings下：
+.. 启用 enable switch wan settings
+.. line num 选2（单线双拨）
+.. 启用 enable virtual wan settings
+.. macvlan num 选2（两个wan口）
+.. Save & Apply
+--
+
+. 重启后，就能看到两个wan口，可根据需要在Network - N-WAN下设定一些路由
+规则，让流量可以走第二个wan口。
+
+== 自动翻墙
+
+* https://cokebar.info/archives/978[有关 shadowsocks 文章合集目录]
+* https://cokebar.info/archives/1410[OpenWRT 自动翻墙路由器 DNS 解析的改善]
+* https://cokebar.info/archives/664[Shadowsocks + ChnRoute 实现 OpenWRT 路由器自动翻墙]
+* https://cokebar.info/archives/948[Shadowsocks + Redsocks 实现 OpenWRT 路由器自动翻墙]
+* https://cokebar.info/archives/962[Shadowsocks + GfwList 实现 OpenWRT 路由器自动翻墙]
+* https://cokebar.info/archives/850[Shadowsocks for OpenWRT 拾遗]
+* https://cokebar.info/archives/1410[OpenWRT 自动翻墙路由器 DNS 解析的改善]
+* https://cokebar.info/archives/1053[TCP 方式查询解决 DNS 污染问题]
+* https://cokebar.info/archives/734[加速OpenWRT路由器的DNS解析 – pdnsd代替dnsmasq]
+* https://cokebar.info/archives/930[OpenWRT 自动更新软件包脚本]
+
+=== 方案
+
+==== 加上openwrt-dist软件源
+
+. 加上key
++
+[source,sh]
+----
+wget http://openwrt-dist.sourceforge.net/packages/openwrt-dist.pub
+opkg-key add openwrt-dist.pub
+----
+
+. 加上shadowsocks软件源
+** http://openwrt-dist.sourceforge.net/
++
+打开Luci，定位到“系统”-“软件包”-“配置”选项卡，在末尾添加软件源，或在``/etc/opkg.conf``中加入
++
+----
+src/gz openwrt_dist http://openwrt-dist.sourceforge.net/packages/OpenWrt/base/ar71xx
+src/gz openwrt_dist_luci http://openwrt-dist.sourceforge.net/packages/OpenWrt/luci
+----
++
+最后点击提交，然后回到“动作”选项卡，点击刷新列表，静待刷新完成（根据网络条件不同，可能会比较久，不要刷新页面）。
+
+
+==== Shadowsocks + ChnRoute
+
+. 安装shadowsocks
++
+[source,sh]
+----
+opkg install luci-app-shadowsocks-spec shadowsocks-libev-spec
+----
+
+. 下载ignore.list
++
+[source,sh]
+----
+wget -O- 'http://ftp.apnic.net/apnic/stats/apnic/delegated-apnic-latest' | awk -F\| '/CN\|ipv4/ { printf("%s/%d\n", $4, 32-log($5)/log(2)) }' > /etc/ignore.list
+----
+
+. 配置shadowsocks
+** Global Setting
++
+根据服务器信息进行配置，Ignore List设为上面下载的/etc/ignore.list
+
+** 其余选项
++
+可以保持原样
+
+. /etc/init.d/shadowsocks
++
+[source,sh]
+----
+#!/bin/sh /etc/rc.common
+
+START=95
+
+SERVICE_USE_PID=1
+SERVICE_WRITE_PID=1
+SERVICE_DAEMONIZE=1
+
+CONFIG=/etc/shadowsocks.json
+DNS=8.8.8.8:53
+TUNNEL_PORT=5353
+LOCAL_PORT=1080
+REDIR_PORT=7777
+
+start() {
+	#service_start /usr/bin/ss-local -c /etc/ss-local.json -b 0.0.0.0
+	#service_start /usr/bin/ss-redir -c /etc/ss-redir.json -b 0.0.0.0
+	service_start /usr/bin/ss-local -c $CONFIG -b 0.0.0.0 -l $LOCAL_PORT
+  service_start /usr/bin/ss-redir -c $CONFIG -b 0.0.0.0 -l $REDIR_PORT
+  service_start /usr/bin/ss-tunnel -c $CONFIG -b 0.0.0.0 -l $TUNNEL_PORT -L $DNS -u
+}
+
+stop() {
+	service_stop /usr/bin/ss-local
+	service_stop /usr/bin/ss-redir
+	service_stop /usr/bin/ss-tunnel
+}
+----
+
+==== Shadowsocks + GfwList
+
+. 加上shadowsocks软件源
+. 安装相关软件（shadowsocks版本与ChnRoute的不同）
++
+[source,sh]
+----
+opkg install iptables-mod-nat-extra ipset libopenssl
+opkg install shadowsocks-libev
+opkg remove dnsmasq && opkg install dnsmasq-full
+----
+
+. 配置shadowsocks
+
+.. 编辑```/etc/shadowsocks.json```
++
+----
+{
+      "server": "X.X.X.X",
+      "server_port": "443",
+      "password": "password",
+      "local_port": "1080",
+      "method": "rc4-md5"
+}
+----
+
+.. 修改 ```/etc/init.d/shadowsocks```，把Client Mode注释掉再把Proxy Mode的注释去掉
++
+[source,sh]
+----
+#!/bin/sh /etc/rc.common
+
+START=95
+
+SERVICE_USE_PID=1
+SERVICE_WRITE_PID=1
+SERVICE_DAEMONIZE=1
+
+CONFIG=/etc/shadowsocks.json
+
+start() {
+        #service_start /usr/bin/ss-local -c $CONFIG -b 0.0.0.0
+        service_start /usr/bin/ss-redir -c $CONFIG -b 0.0.0.0
+        service_start /usr/bin/ss-tunnel -c $CONFIG -b 0.0.0.0 -l 5353 -L 8.8.8.8:53 -u
+}
+
+stop() {
+        #service_stop /usr/bin/ss-local
+        service_stop /usr/bin/ss-redir
+        service_stop /usr/bin/ss-tunnel
+}
+----
+
+.. 启动shadowsocks，并设置开机运行
++
+[source,sh]
+----
+/etc/init.d/shadowsocks enable
+/etc/init.d/shadowsocks start
+----
+
+. 配置dnsmasq和ipset
+
+.. 配置防火墙规则
++
+将如下规则加入自定义防火墙规则中（最后的```1080```是shadowsocks的本地端口，酌情修改）
+
+... 让连入路由的设备走代理
++
+[source,sh]
+----
+# 建立名为gfwlist的ipset
+ipset -N gfwlist iphash
+# 让连入路由器的设备访问gfwlist中的地址时自动走代理
+iptables -t nat -A PREROUTING -p tcp -m set --match-set gfwlist dst -j REDIRECT --to-port 1080
+----
+
+... （可选）让路由器自身走代理。如果使用了这一条，需要手动将路由器联网的interface的DNS服务器手动设置为```127.0.0.1```。
++
+[source,sh]
+----
+# 让路由器自身访问gfwlist中的地址时自动走代理
+iptables -t nat -A OUTPUT -p tcp -m set --match-set gfwlist dst -j REDIRECT --to-port 1080
+----
+
+.. 让dnsmasq读取我们的配置文件
++
+修改```/etc/dnsmasq.conf```，在最后加入
++
+----
+conf-dir=/etc/dnsmasq.d
+----
+
+.. 新建并进入目录```/etc/dnsmasq.d```，下载 http://pan.baidu.com/s/1qWDVbfY[dnsmasq_list.conf]。此文件每周会更新。
++
+也可以到 https://github.com/cokebar/gfwlist2dnsmasq 下载转换程序自动转换。
++
+在 https://gist.github.com/lanceliao/85cd3fcf1303dba2498c 也有类似的转换程序。
++
+NOTE: 如果需要自行修改这个文件，格式如下
++
+[source,ini]
+----
+#使用不受污染干扰的DNS解析该域名 可以将此IP改为自己使用的DNS服务器
+server=/google.com/127.0.0.1#5353
+#将解析出来的IP保存到名为gfwlist的ipset表中
+ipset=/google.com/gfwlist
+----
+
+. 自动检测shadowsocks异常
++
+[source,sh]
+----
+#!/bin/sh
+ 
+LOGTIME=$(date "+%Y-%m-%d %H:%M:%S")
+wget -4 --spider --quiet --tries=1 --timeout=3 www.google.co.jp
+if [ "$?" == "0" ]; then
+	echo '['$LOGTIME'] No Problem.'
+	exit 0
+else
+	wget -4 --spider --quiet --tries=1 --timeout=3 www.baidu.com
+	if [ "$?" == "0" ]; then
+		echo '['$LOGTIME'] Problem decteted, restarting shadowsocks.'
+		/etc/init.d/shadowsocks restart
+	else
+		echo '['$LOGTIME'] Network Problem. Do nothing.'
+	fi
+fi
+----
+
+. 加入自己的规则
++
+./etc/dnsmasq.d/custom.conf
+----
+server=/forums.freenas.org/127.0.0.1#5353
+ipset=/forums.freenas.org/gfwlist
+----
+
+=== DNSCrypt
+
+[source,sh]
+----
+opkg install dnscrypt-proxy
+----
+
+[source,sh]
+----
+uci add dnscrypt-proxy dnscrypt-proxy
+# 监听地址
+uci set dnscrypt-proxy.@dnscrypt-proxy[-1].address=127.0.0.1
+# 监听端口
+uci set dnscrypt-proxy.@dnscrypt-proxy[-1].port=5353
+# # 从 http://meo.ws/dnsrec.php 下载的服务器列表，支持端口：54, 443, 1053, 1194, 5353, 8080 and 27015
+# # 缺省是 /usr/share/dnscrypt-proxy/dnscrypt-resolvers.csv 
+# uci set dnscrypt-proxy.@dnscrypt-proxy[-1].resolvers_list=/usr/share/dnscrypt-proxy/fusl-resolvers.csv
+# # 从resolvers_list中选择一个，取第一列名称
+# uci set dnscrypt-proxy.@dnscrypt-proxy[-1].resolver=fvz-rec-hk-ztw-01
+uci commit dnscrypt-proxy
+/etc/init.d/dnscrypt-proxy enable
+/etc/init.d/dnscrypt-proxy start
+----
+
+可以把ChinaDNS的外国DNS设为dnscrypt-proxy的监听端口，如127.0.0.1#5353
+
+* 启动失败的话，可以尝试加上sleep 20s
+
+=== ChinaDNS——防止DNS污染，但可能影响解释速度
+
+. opkg软件源
++
+----
+src/gz openwrt_dist http://openwrt-dist.sourceforge.net/releases/ar71xx/packages
+src/gz openwrt_dist_luci http://openwrt-dist.sourceforge.net/releases/luci/packages
+----
+
+. 安装
++
+[source,sh]
+----
+opkg install luci-app-chinadns ChinaDNS
+----
+
+. 配置
+Upstream Servers可以设置为一个国内DNS和一个国外DNS，用逗号分隔，如：
+
+.. 监听端口5300
+
+.. 建立国内IP地址文件
++
+[source,sh]
+----
+wget -O- 'http://ftp.apnic.net/apnic/stats/apnic/delegated-apnic-latest' | awk -F\| '/CN\|ipv4/ { printf("%s/%d\n", $4, 32-log($5)/log(2)) }' > /etc/chinadns_chnroute.txt
+----
+
+.. 上游DNS
+
+*** 直接使用外国DNS
++
+----
+202.96.134.133,8.8.4.4
+----
++
+缺省是
++
+----
+114.114.114.114,8.8.4.4
+----
+
+*** 使用shadowsocks对DNS进行了转发，端口为```5300```
++
+----
+114.114.114.114,127.0.0.1:5300
+----
+
+. 设置DNS转发
++
+在Luci中切换至“网络”-“DHCP/DNS”设置，在“DNS转发”中填入+++127.0.0.1#5300+++，5300是ChinaDNS中配置的端口
+
+. 自动更新chnroute
++
+[source,sh]
+----
+#!/bin/sh
+ 
+set -e -o pipefail
+ 
+wget -O- 'http://ftp.apnic.net/apnic/stats/apnic/delegated-apnic-latest' | \
+    awk -F\| '/CN\|ipv4/ { printf("%s/%d\n", $4, 32-log($5)/log(2)) }' > \
+    /tmp/ignore.list
+ 
+mv /tmp/ignore.list /etc/
+ 
+if pidof ss-redir>/dev/null; then
+    /etc/init.d/shadowsocks rules
+fi
+----
+
+=== 使用两个列表指定用国内和国外DNS解释的域名
+
+* https://cokebar.info/archives/1410[OpenWRT 自动翻墙路由器 DNS 解析的改善]
+
+.思路
+
+. 利用GfwList，保证被墙网站走国外DNS解析
+. 利用ChinaList，保证List中的国内域名走国内DNS解析
+. 不在上述List中的站点再交由ChinaDNS判断
+. 可以用 www.youtube.com 进行测试
++
+[source,sh]
+----
+dig @172.31.0.253 www.youtube.com -p5300 
+nslookup www.youtube.com 172.31.0.253:5300
+----
+
+下载两个列表的位置:
+
+* ChinaList
++
+https://github.com/felixonmars/dnsmasq-china-list
++
+https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/accelerated-domains.china.conf
+* GfwList
++
+http://pan.baidu.com/s/1eQB7ACi
+
+.步骤
+
+. 下载 accelerated-domains.china.conf 和 foreign_list.conf 两个文件后复制两个文件到  /etc/dnsmasq.d 目录。
+. 将 accelerated-domains.china.conf （ChinaList）文件中所有的的114.114.114.114修改为自己ISP的DNS或者其他效果更好的国内DNS的IP地址（也可以保留114DNS）
+. 将 foreign_list.conf （GFWList）文件中所有的 127.0.0.1#5353 修改为自己所用国外DNS
+. luci中的配置填写ChinaDNS的地址
+. 还可以增加更多的列表指定上面列表没有的域名进行优化
+
+== 定时下载并转换gfwlist
+
+可能要在PC或NAS上进行：
+
+----
+git clone https://github.com/cokebar/gfwlist2dnsmasq.git $HOME/service/
+----
+
+.crontab -e
+
+----
+@daily umask 002; $HOME/service/gfwlist2dnsmasq/gfwlist2dnsmasq.sh -d 127.0.0.1 -p 5353 -o /mnt/config/openwrt/dnsmasq_list.conf -s gfwlist
+----
+
+== upnp
+
+miniupnpd
+

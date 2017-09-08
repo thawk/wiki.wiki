@@ -1,0 +1,96 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= zsh
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== zsh
+
+http://zsh.sourceforge.net/
+
+== 脚本
+
+=== nullglob，在找不到匹配时不报错
+
+* 只在一个命令上指定
++
+[source,sh]
+----
+list_of_files=(*(N))
+----
+
+* 全局指定
++
+[source,sh]
+----
+setopt null_glob
+----
+
+== 命令行补全脚本（completion script）
+
+link:https://github.com/zsh-users/zsh-completions/blob/master/zsh-completions-howto.org[ZSH Completions Howto]
+
+== 安装
+
+=== 安装zsh
+
+=== 安装Oh My Zsh
+
+.用wget
+[source,sh]
+----
+sh -c "$(wget https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh -O -)"
+----
+
+.用curl
+[source,sh]
+----
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
+----
+
+=== 配置
+
+`~/.zshrc`中加入
+
+----
+  export SHELL=/usr/bin/zsh
+----
+
+== Oh My Zsh
+
+[source,sh]
+git clone https://github.com/robbyrussell/oh-my-zsh.git ~/.oh-my-zsh
+
+
+== 有用的插件
+
+=== zsh-completions
+
+包含很多命令行补全功能。
+
+配合``Oh My Zsh``使用：
+
+. `git clone https://github.com/zsh-users/zsh-completions ~/.oh-my-zsh/custom/plugins/zsh-completions`
+. `~/.zshrc`
++
+----
+plugins=(… zsh-completions)
+autoload -U compinit && compinit
+----
+
+=== zsh-autosuggestions
+
+可以提示命令行历史中出现过的命令，用<Right>和<End>接受。
+
+配合``Oh My Zsh``使用：
+
+. `git clone git://github.com/zsh-users/zsh-autosuggestions $ZSH_CUSTOM/plugins/zsh-autosuggestions`
+. `~/.zshrc`
++
+----
+plugins=(… zsh-autosuggestions)
+----

@@ -1,0 +1,215 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= TaskWarrior
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== 简介
+
+一个命令行下的GTD任务管理软件。
+
+== 安装
+
+=== MSYS2
+
+在MSYS2的 link:PKGBUILD库[https://github.com/Alexpux/MSYS2-packages] 中有`task`包，在MSYS2命令行下（不能使用MINGW命令行）编译即可。
+
+=== WSL
+
+需要安装
+
+[source,sh]
+----
+sudo apt-get install cmake g++ libgnutls-dev uuid-dev
+----
+
+[source,sh]
+----
+cmake -DCMAKE_BUILD_TYPE=release .
+make
+sudo make install
+----
+
+=== bash也补全t/ta等缩写
+
+[source,sh]
+----
+complete -o nospace -F _task t
+complete -o nospace -F _task task
+----
+
+== taskd
+
+=== taskd在FreeNAS下的安装
+
+. 安装
++
+[source,sh]
+----
+pkg install taskd
+----
+
+// . 创建++/etc/rc.d/taskd++，内容如下：
+// +
+// [source,sh]
+// ----
+// #!/bin/sh
+//
+// # PROVIDE: taskd
+// # REQUIRE: NETWORKING
+// # KEYWORD: shutdown
+//
+// # Add the following lines to /etc/rc.conf to enable taskd:
+// # taskd_enable (bool):  Set to "NO" by default.
+// #      Set to "YES" to enable taskd
+// # taskd_datadir (path): taskd data directory.
+//
+// . /etc/rc.subr
+//
+// name="taskd"
+// rcvar=taskd_enable
+//
+// load_rc_config $name
+//
+// : ${taskd_enable:="NO"}
+// : ${taskd_datadir=""}
+//
+// command="/usr/local/bin/taskd"
+// required_dirs="${taskd_datadir}"
+// pidfile="/tmp/taskd.pid"
+//
+// command_args="server --daemon --data $taskd_datadir"
+//
+// run_rc_command "$1"
+// ----
+
+. 在++/etc/rc.conf++中加入：
++
+[source,sh]
+----
+taskd_enable="YES"
+taskd_datadir="/var/taskd"
+----
+
+. 生成相关证书
++
+[source,sh]
+----
+cp /usr/local/share/taskd/vars .
+# 修改vars内容
+vi vars
+# 生成CA证书
+/usr/local/share/taskd/generate.ca
+# 生成服务器证书
+/usr/local/share/taskd/generate.server
+# 生成CRL
+/usr/local/share/taskd/generate.crl
+# 生成客户端证书
+/usr/local/share/taskd/generate.client client
+----
+
+. 初始化
++
+[source,sh]
+----
+export TASKDDATA=/var/taskd
+mkdir -p $TASKDDATA
+taskd init
+
+cp client.cert.pem $TASKDDATA
+cp client.key.pem  $TASKDDATA
+cp server.cert.pem $TASKDDATA
+cp server.key.pem  $TASKDDATA
+cp server.crl.pem  $TASKDDATA
+cp ca.cert.pem     $TASKDDATA
+
+taskd config --force client.cert $TASKDDATA/client.cert.pem
+taskd config --force client.key $TASKDDATA/client.key.pem
+taskd config --force server.cert $TASKDDATA/server.cert.pem
+taskd config --force server.key $TASKDDATA/server.key.pem
+taskd config --force server.crl $TASKDDATA/server.crl.pem
+taskd config --force ca.cert $TASKDDATA/ca.cert.pem
+
+taskd config --force log /tmp/taskd.log
+taskd config --force pid.file /tmp/taskd.pid
+taskd config --force server 0.0.0.0:53589
+
+# 创建组织
+taskd add org My
+----
+
+=== 创建用户
+
+[source,sh]
+----
+taskd add user My client
+----
+
+记住生成的`user key`，
+
+在客户端配置中，`taskd.credentials`的值为"`组织`/`用户名`/`user key`"。
+
+如：
+
+----
+taskd.credentials=My/client/61f1665e-2bd4-12e6-87a0-28024a3900be
+----
+
+== tips
+
+=== 把“maybe”的优先级降低
+
+[source,ini]
+----
+urgency.user.tag.maybe.coefficient=-100.0
+----
+
+=== 列出曾经用过的所有项目名称
+
+[source,sh]
+----
+task rc.list.all.projects=1 projects
+task rc.list.all.projects=1 _projects
+task _unique project
+----o
+== 同步
+
+=== FreeCinc.com
+
+link:freecinc.com[] 提供了免费的taskd服务。
+
+=== Inthe.AM
+
+link:Inthe.AM[http://inthe.am] 提供了免费的taskd服务，使用Google账号登录，可以进行在线编辑。并提供 Trello Board 集成和 Google日历 集成功能。
+
+== 相关工具
+
+=== Taskwiki
+
+https://github.com/tbabej/taskwiki
+
+Proper project management in vim. Standing on the shoulders of vimwiki and Taskwarrior.
+
+=== taskopen
+
+https://github.com/ValiValpas/taskopen
+
+Script for taking notes and open urls with taskwarrior.
+
+可以打开任务的文件和URL链接。
+
+
+== FAQ
+
+[qanda]
+没有显示所有task，显示 `20 tasks, truncated to 17 lines`::
+    report next缺省包含 `limit:page`，去掉即可：
+    +
+    [source,sh]
+    ----
+    task config report.next.filter status:pending
+    ----

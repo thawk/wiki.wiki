@@ -1,0 +1,48 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= IDA Pro
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== 自定义结构
+
+=== 定义
+
+在Structures视图中，<INS>添加新结构。
+
+光标在结构名上时，按d定义新字段。反复按d可以在多种类型间进行切换。
+
+在字段定义上按d可以修改字段类型
+
+=== 为函数参数、局部变量指定类型
+
+在Stack视图中，<Alt-Q>指定结构。
+
+=== 指定一段代码中，寄存器的结构类型
+
+选择一段代码，按<T>，为寄存器指定结构。
+
+== 汇编窗口常用键
+
+<SPACE>:: 切换TextView和GraphView
+
+== 列表窗口（函数列表等）常用键
+
+<ALT-T>:: 开始新查找
+<CTRL-T>:: 查找下一个
+
+== FAQ
+
+----
+PDB: could not process file XXXXX with DIA: 不支持此接口
+----
+
+下载msdia90.dll，放到c:\windows下，或PATH中。
+
+破解工具下载：
+
+http://down.52pojie.cn/Tools/

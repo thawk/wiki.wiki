@@ -1,15 +1,97 @@
-== 个人知识库
+= 个人知识库
 
 本库为个人从网上收集以及在使用中遇到的一些经验技巧的收集。
 
-* link:wiki/vim[VIM技巧收集]
-* link:wiki/tmux[tmux技巧收集]
-* link:wiki/svn[svn技巧收集]
-* link:wiki/javascript[Javascript技巧收集]
-* link:wiki/C%23技巧收集[C#技巧收集]
-* link:wiki/kindle[kindle技巧收集]
+== 设备相关
 
+* link:wiki/freenas[FreeNas相关内容]
+* link:wiki/openwrt[OpenWRT]
+* link:wiki/kindle[Kindle]
+* link:wiki/arduino[Arduino]
+* link:wiki/raspberry_pi[Raspberry Pi]
+
+== 编程相关
+
+.编程语言
+
+* link:wiki/c++[C++]
+* link:wiki/ruby[Ruby]
+* link:wiki/python[Python]
+** link:wiki/flask[Flask轻量级WEB框架]
+* link:wiki/javascript[Javascript技巧收集]
+* link:wiki/autohotkey[AutoHotkey]
+* link:wiki/C%23技巧收集[C#技巧收集]
+
+.编程技巧
+
+* link:wiki/concurrent[并发编程]
 * link:wiki/MVC技巧收集[MVC技巧收集]
 
-* link:wiki/symbols[常用符号]
+.Shell
 
+* link:wiki/bash[Bash]
+* link:wiki/zsh[Zsh]
+* link:wiki/drake[Drake]
+
+.调试工具
+
+* link:wiki/ida_pro[IDA Pro]
+* link:wiki/windbg[Windows Debugger工具]
+* link:wiki/windows_debug[Windows调试知识]
+* link:wiki/windows_structures[Windows部分内部结构]
+
+.持续集成
+
+* link:wiki/continuous_integration[持续集成]
+
+== 操作系统相关
+
+* link:wiki/linux_tips[Linux相关知识]
+* link:wiki/msys2[MSYS2]
+* link:wiki/windows[Windows相关知识]
+
+== 工具
+
+.编辑器
+
+* link:wiki/vim[]
+* link:wiki/emacs[]
+
+.版本控制
+
+* link:wiki/svn[svn技巧收集]
+* link:wiki/git[Git]
+
+.文档生成
+
+* link:wiki/asciidoc[AsciiDoc]
+* link:wiki/graphviz[GraphViz]
+
+.网络相关
+
+* link:wiki/network[WireShark、TcpDump等网络工具]
+* link:wiki/ssh[SSH]
+
+.多媒体
+
+* link:wiki/audio[音频相关]
+
+.其它
+
+* link:wiki/taskwarrior[TaskWarrior]
+* link:wiki/tmux[tmux技巧收集]
+
+
+== VPS
+
+* link:wiki/vps[VPS]
+
+== 其它信息
+
+* link:wiki/symbols[常用特殊符号速查]
+* link:wiki/xml[]
+* link:wiki/secure[安全、国密、SSL]
+
+== 在线资料
+
+* link:https://github.com/sindresorhus/awesome[一份包罗万象的列表，包含各种平台、各种语言的资料]

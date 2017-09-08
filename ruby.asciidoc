@@ -1,0 +1,40 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Ruby相关知识
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== RubyGems
+
+=== 更换source，解决在国内无法安装gems的问题
+
+[source,sh]
+----
+# 更换源
+gem sources --add https://ruby.taobao.org --remove https://rubygems.org/ --remove http://rubygems.org/
+# 查看当前源
+gem sources -l
+----
+
+.维持Gemfile中为https://rubygems.org
+[source,sh]
+----
+bundle config mirror.https://rubygems.org https://ruby.taobao.org
+----
+
+== 常见问题
+
+=== bad interpreter
+
+----
+/usr/local/bin/bundler: bad interpreter: /usr/local/bin/ruby22: no such file or directory
+----
+
+[source,sh]
+----
+sudo gem pristine --all --env-shebang
+----

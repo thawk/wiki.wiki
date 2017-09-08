@@ -1,0 +1,217 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= msys2
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:data-uri:
+
+toc::[]
+
+== 从cygwin迁移到msys2
+
+=== MSYS2和MINGW的区别
+
+MSYS2是cygwin的fork，依赖于msys-2.0.dll提供的POSIX支持。
+
+MINGW则是一套native的Windows编译环境，尽量使用Windows原生的支持。
+
+=== 比cygwin好的地方
+
+* 使用pacman进行包管理，使用方便
+* 使用PKGBUILD编译新包，易于掌握
+* 软件更新比较及时
+
+=== 迁移步骤
+
+. 从link:http://sourceforge.net/projects/msys2/[官网]下载最新的安装包，安装到c:\msys64。
+. 将之前cygwin的home目录直接替换到msys64/home
+. `mkpasswd > /etc/passwd; mkgroup > /etc/group`，和cygwin里一样
+. 注释掉/etc/fstab中的那一行，保留/cygdrive目录，以和cygwin一致（可选）
+. 修改/etc/pacman.d/mirrorlist.*，改成国内地址，如 http://mirror.bit.edu.cn/msys2/
+. 使用pacman安装需要的软件
+. 创建指向C:\msys64\usr\bin\mintty.exe /usr/bin/zsh --login的快捷方式，并绑定快捷键
+. 设置`export MSYS="winsymlinks:lnk"`关键变量，不然打软连直接变成了复制
+. 在需要忽略本地文件权限的git repo目录运行`git config core.filemode false`
+
+=== 遗留问题
+
+* 只有使用noacl挂载文件系统，不能修改chmod
++
+可以让git忽略本机权限：
++
+[source,sh]
+----
+git config core.filemode false
+----
+
+== 常用软件
+
+  pacman -S vim tmux
+  pacman -S git
+  git config --global core.eol lf
+  git config --global core.autocrlf false
+
+  pacman -S mingw-w64-x86_64-lua python2
+  pacman -S mingw-w64-x86_64-ag
+  pacman -S global ctags
+
+  # 三个环境的编译工具
+  msys2-devel, mingw-w64-i686-toolchain, and mingw-w64-x86_64-toolchain
+  # 还是应该单独安装make。上面toolchain带的make命令都有前缀
+
+== 技巧
+
+=== 使用Windows符号链接
+
+  rem To activate windows native symlinks uncomment next line
+  set MSYS=winsymlinks:nativestrict 
+
+=== 资源管理器右键增加`Open MSYS2 here`菜单
+
+----
+Windows Registry Editor Version 5.00
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\open_msys2]
+@="Open MSYS2 here"
+
+[HKEY_CLASSES_ROOT\Directory\Background\shell\open_msys2\command]
+@="c:\\msys64\\usr\\bin\\mintty.exe /bin/sh -lc 'cd \"$(cygpath \"%V\")\"; exec zsh'"
+
+[HKEY_CLASSES_ROOT\Folder\shell\open_msys2]
+@="Open MSYS2 here"
+
+[HKEY_CLASSES_ROOT\Folder\shell\open_msys2\command]
+@="c:\\msys64\\usr\\bin\\mintty.exe /bin/sh -lc 'cd \"$(cygpath \"%V\")\"; exec zsh'"
+----
+
+=== 在任务栏创建一个快捷方式
+
+你可以直接在\usr\bin中找到mintty.exe它是一个功能更好的windows下的终端，把它拖到任务栏固定好，注意默认的字体太小，在option-text中调整一下，建议使用consolas 16号字体。然后右键点击任务栏快捷方式再右键Terminal，左键属性，把目标改成：
+
+----
+（……\usr\bin\mintty.exe 这块不要动直接加后面的参数）-i /msys2.ico /usr/bin/env MSYSTEM=MINGW64 /usr/bin/bash -l -i
+----
+
+=== 解决msys的中文问题
+
+* 解决中文显示问题
++
+[source,sh]
+----
+mkdir /etc/profile.d
+echo "alias ls='ls --show-control-chars -F --color=tty'" > /etc/profile.d/chinese.sh
+----
+
+* 解决中文输入问题
++
+[source,sh]
+----
+echo "set meta-flag on" >> /etc/inputrc
+----
+=== 处理Windows原生命令的编码问题
+
+ping、netstat、nslookup等Windows命令是以GBK输出，会有乱码。
+
+[source,sh]
+----
+alias ping="/bin/winpty ping"
+alias netstat="/bin/winpty netstat"
+alias nslookup="/bin/winpty nslookup"
+----
+
+
+=== 让zsh能自动补全/c、/d等Windows分区
+
+.zshrc中加入：
+
+[source,sh]
+----
+# complete hard drives in msys2
+drives=$(mount | sed -rn 's#^[A-Z]: on /([a-z]).*#\1#p' | tr '\n' ' ')
+zstyle ':completion:*' fake-files /: "/:$drives"
+unset drives
+----
+
+=== 处理"Loaded to different address"错误
+
+. 关闭所有程序
+. 运行MSYS目录下的`autorebase.bat`
+
+== 软件源地址
+
+=== 官方源的镜像
+
+* 北京理工大学
++
+http://mirror.bit.edu.cn/msys2/
++
+----
+Server = http://mirror.bit.edu.cn/msys2/REPOS/MINGW/i686
+----
+
+* 中科大的镜像
++
+--
+.. 编辑 `/etc/pacman.d/mirrorlist.mingw32` ，在文件开头添加：
+
+  Server = http://mirrors.ustc.edu.cn/msys2/REPOS/MINGW/i686
+
+.. 编辑 `/etc/pacman.d/mirrorlist.mingw64` ，在文件开头添加：
+
+  Server = http://mirrors.ustc.edu.cn/msys2/REPOS/MINGW/x86_64
+
+.. 编辑 `/etc/pacman.d/mirrorlist.msys` ，在文件开头添加：
+
+  Server = http://mirrors.ustc.edu.cn/msys2/REPOS/MSYS2/$arch
+
+.. 执行 `pacman -Sy` 刷新软件包数据
+--
+
+=== 第三方源
+
+* bviplus、atool、w3m、cygutils（里边有cygstart）等
++
+陌辞寒（Gore_Liu）
++
+https://github.com/goreliu/my-MSYS2-Packages
++
+.. 下载软件包
++
+[source,sh]
+----
+git clone git@github.com:goreliu/my-MSYS2-Packages.git
+----
++
+.. 进入需要的目录，运行`makepkg`和`pacman -U xxx.tar.xz`安装自己打的包。
+
+== PKGBUILD网站
+
+=== MSYS2
+
+[source,sh]
+----
+git clone "https://github.com/Alexpux/MSYS2-packages"
+----
+
+[source,sh]
+----
+cd MSYS2-packages/flex
+makepkg -sLf
+pacman -U flex-*.pkg.tar.xz
+----
+
+=== MINGW
+
+[source,sh]
+----
+git clone "https://github.com/Alexpux/MINGW-packages"
+----
+
+[source,sh]
+----
+cd MINGW-packages/mingw-w64-python3
+makepkg-mingw -sLf
+pacman -U mingw-w64-*-python3-*-any.pkg.tar.xz
+----
+

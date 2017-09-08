@@ -1,0 +1,65 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= xml
+
+== utility
+
+* perl-xml-xpath
+
+* xsh
++
+XML editing shell
+
+* xsltproc (in libxslt)
+
+* xmllint (in libxml2)
+
+** 转换html、sgml等到xml
++
+[source,sh]
+----
+mllint --html khampton_perl_xml_17.html  | xpath "//a[@href]"
+
+xmllint --sgml ye-olde.sgml  | xpath "//chapter[@id='chapt4']"
+----
+
+** Using xmllint as a pretty-printer
++
+[source,sh]
+----
+cat some.xml | xmllint --format
+----
+
+** Using xmllint to validate a document against an external DTD
++
+[source,sh]
+----
+cat some.xml | xmllint --postvalid --dtdvalid my.dtd
+----
+
+** 简单测试XML格式是否正确
++
+[source,sh]
+----
+xmllint --noout *.xml
+----
+
+== xpath
+
+[source,sh]
+----
+xml_grep "tgw[@id=\"tgw_1\"]" cs_config.xml
+----
+
+[source,sh]
+----
+xmllint --xpath "//project/parent/version/text()" pom.xml
+----
+
+== 去掉xml中的注释
+
+[source,sh]
+----
+tidy -quiet -asxml -xml -indent -wrap 1024 --hide-comments 1 文件名
+----
+
+

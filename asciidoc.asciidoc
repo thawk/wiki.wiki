@@ -1,0 +1,405 @@
+﻿= asciidoc摘要
+:numbered:
+:toc: macro
+:toc-title: 目录
+
+toc::[]
+
+== Text Formatting
+
+=== Quoted Text
+
++++_Emphasized text_+++::
+        Word phrases +++'enclosed in single quote characters'+++ (acute
+        accents) or +++_underline characters_+++ are _emphasized_.
+
++++*Strong text*+++::
+        Word phrases +++*enclosed in asterisk characters*+++ are rendered
+        in a *strong* font (usually bold).
+
+++++Monospaced text++++::
+        Word phrases +++`enclosed in backtick characters`+++ (grave
+        accents) or pass:[+plus characters+] are rendered in a +monospaced+ font.
+
++++``Quoted text''+++::
+        Phrases +++``enclosed with two grave accents to the left and two
+        acute accents to the right''+++ are rendered in ``quotation'' marks.
+        Asciidoctor use ++`++ inside ++'++ or ++"++, like ++"`sample text`"++: "`sample text`"
+
++++#highlight text#+++::
+        Placing +++#hashes around text#+++ render text as #highlighed#.
+
+==== Constrained and Unconstrained Quotes
+
+There are actually two types of quotes:
+
+===== Constrained quotes
+
+前后加空白字符
+
+===== Unconstrained quotes
+
+前后不需要有空白字符，但要`-`, `*`, `+`, `#`等字符要用两遍：
+
++++**F**ile Open...+++::
+    **F**ile Open...
+
+=== 忽略格式，直接输出
+
+\+\++Triple-plus passthrough\+\++::
+    原样输出
+
+\$$Double-dollar passthrough$$::
+    只替换特殊字符(Special characters).
+    This passthrough can be prefixed with inline attributes.
+
+=== 上标和下标
+
+\^上标\^::
+    这是^上标^
+
+\~下标\~::
+    这是~下标~
+
+=== 换行符
+
+行末一个加号再加一个以上的空格会在HTML输出中增加<br />。在DocBook输出中无效。
+
+=== 字符替换
+
+\(C) copyright::
+    (C) copyright
+
+\(TM) trademark::
+    (TM) trademark
+
+\(R) registered trademark::
+    (R) registered trademark
+
+\-- em dash::
+    -- em dash
+
+\... ellipsis::
+    ... ellipsis
+
+\-> right arrow::
+    -> right arrow
+
+\<- left arrow::
+    <- left arrow
+
+\=> right double arrow::
+    => right double arrow
+
+\<= left double arrow::
+    <= left double arrow
+
+== 标题
+
+=== 两行标题
+
+由一行标题，跟着一行重复的字符形成。
+    
+    Level 0 (top level):     ======================
+    Level 1:                 ----------------------
+    Level 2:                 ~~~~~~~~~~~~~~~~~~~~~~
+    Level 3:                 ^^^^^^^^^^^^^^^^^^^^^^
+    Level 4 (bottom level):  ++++++++++++++++++++++
+
+两行标题对中文支持不好，推荐用单行标题
+
+=== 单行标题
+
+行首和行末都是相同数目的等号。等号的数量决定标题级别。后面的等号可以忽略
+
+    = Document Title (level 0) =
+    == Section title (level 1) ==
+    === Section title (level 2) ===
+    ==== Section title (level 3) ====
+    ===== Section title (level 4) =====
+
+== 块标题
+
+行首是小数点，后面跟标题
+
+........................
+.Notes
+- Note 1.
+- Note 2.
+........................
+
+is rendered as:
+
+.Notes
+- Note 1.
+- Note 2.
+
+== BlockId
+
+在双重方括号中包含块的名字，用于以后进行引用。
+
+  [[chapter-titles]]
+  Chapter titles can be ...
+
+后面可以用 `\<<chapter-titles,chapter titles>>` 来引用上面的块
+
+== 段落
+段落结束于空行、文件尾或DelimitedBlock
+
+=== 缺省段落
+由多个非空行文本组成。首行必须顶格
+
+__verse__风格可以保留行四周的边框
+
+---------------------------------------------------------------------
+缺省段落，
+第二行。
+
+[verse]
+带**verse**风格的缺省段落，
+第二行。
+---------------------------------------------------------------------
+
+Renders:
+
+缺省段落，
+第二行。
+
+[verse]
+带**verse**风格的缺省段落，
+第二行。
+
+=== Literal段落
+由多个非空行文本组成。首行缩进1或多个空格。
+段落中的格式字符将保持原样。
+
+---------------------------------------------------------------------
+    **Literal**缺省段落，
+    第二行。
+---------------------------------------------------------------------
+
+Renders:
+
+    **Literal**缺省段落，
+    第二行。
+
+=== Admonition段落
+段首为 NOTE:, TIP:, IMPORTANT:, WARNING: or CAUTION: 
+
+或段前加上一行[NOTE] [TIP] [IMPORTANT] [WARNING] [CAUTION]
+
+
+  NOTE: This is an example note.
+
+or the alternative syntax:
+
+  [NOTE]
+    This is an example note.
+
+Renders:
+
+NOTE: This is an example note.
+
+== Delimited Blocks
+
+=== Predefined Delimited Blocks
+
+  CommentBlock:     //////////////////////////
+  PassthroughBlock: ++++++++++++++++++++++++++
+  ListingBlock:     --------------------------
+  LiteralBlock:     ..........................
+  SidebarBlock:     **************************
+  QuoteBlock:       __________________________
+  ExampleBlock:     ==========================
+  Filter blocks:    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.Default DelimitedBlock substitutions
+`-------------.------------.---------.---------.---------.---------
+              Passthrough  Listing   Literal   Sidebar   Quote
+-------------------------------------------------------------------
+Callouts        No          Yes       Yes       No        No
+Attributes      Yes         No        No        Yes       Yes
+Inline Macros   Yes         No        No        Yes       Yes
+Quotes          No          No        No        Yes       Yes
+Replacements    No          No        No        Yes       Yes
+Special chars   No          Yes       Yes       Yes       Yes
+Special words   No          No        No        Yes       Yes
+-------------------------------------------------------------------
+
+[NOTE]
+====
+可以通过加上[subs="quotes"]之类，让一个block支持更多的格式。
+====
+
+== source块
+
+\[source,lang,src_numbered,src_tab]
+
+有三个位置属性，分别是语言（cpp/python/sh等）、是否显示行号、源文件的
+制表符位置。
+
+== asciidoctor.js toc
+
+* 需要使用``:toc: macro``属性，并且在适当位置用toc::[]指出toc的放置位置
+* 模板 
++
+[source,asciidoc]
+----
+= asciidoc摘要
+:numbered:
+:toc: macro
+:toc-title: 目录
+
+toc::[]
+----
+* 可能需要使用BOM才可以在asciidoctor.js live preview中显示中文
+
+== 表格
+
+=== 自动宽度
+
+----
+[%autowidth]
+----
+
+----
+[options="autowidth"]
+----
+
+=== 跨越多行、多列
+
+.rowspan
+----
++2|cell
+----
+
+.colspan
+----
+2+|cell
+----
+
+=== 指定列的格式
+
+----
+[cols="e,a,m"]
+----
+
+e:: emphasized
+a:: Asciidoc markup
+m:: monospace
+h:: header style, all column values are styled as header
+s:: strong
+l:: literal, text is shown in monospace font and line breaks are kept
+d:: default
+v:: verse, keeps line breaks
+
+== asciidoctor相关技巧
+
+=== docinfo
+
+可以注入CSS内容。
+
+[cols="4*", options="header"]
+|===
+|Mode
+|Location
+|Behaviour
+|Docinfo file name
+
+2+|Private
+|Head
+|Adds content to <head>/<info> for <docname>.adoc files.
+|<docname>-docinfo<outfilesuffix>
+
+|Footer
+|Adds content to end of document for <docname>.adoc files.
+|<docname>-docinfo-footer<outfilesuffix>
+
+2+|Shared
+|Head
+|Adds content to <head>/<info> for any document in same directory.
+|docinfo<outfilesuffix>
+
+|Footer
+|Adds content to end of document for any document in same directory.
+|docinfo-footer<outfilesuffix>
+|===
+
+.docinfo属性
+* private-head
+* private-footer
+* private (alias for private-head,private-footer)
+* shared-head
+* shared-footer
+* shared (alias for shared-head,shared-footer)
+
+.docinfodir属性
+指定docinfo的路径
+
+=== 支持diagram
+
+. 安装``asciidoctor-diagram``
++
+
+. 调用时加上``-r asciidoctor-diagram``参数
++
+[source,sh]
+----
+asciidoctor -r asciidoctor-diagram graphviz.asciidoc
+----
+
+== reveal.js backend
+
+.安装
+[source,sh]
+----
+sudo gem install asciidoctor slim thread_safe
+----
+
+[source,sh]
+----
+sudo gem install bundler
+----
+
+.对于每个演示
+. Create project directory
++
+[source,sh]
+----
+mkdir my-awesome-presentation
+cd my-awesome-presentation
+----
+
+. Create a file named Gemfile with the following content:
++
+----
+source 'https://rubygems.org'
+
+gem 'asciidoctor-revealjs' # latest released version
+#gem 'asciidoctor-revealjs', github: 'asciidoctor/asciidoctor-reveal.js' # github master branch
+----
++
+NOTE: For some reason, when you use the system Ruby on Fedora, you also have to add the json gem to the Gemfile.
+
+. Install the gems into the project
++
+[source,sh]
+----
+bundle config --local github.https true
+bundle --path=.bundle/gems --binstubs=.bundle/.bin
+----
+
+. Optional: Copy or clone reveal.js presentation framework. Allows you to modify themes or view slides offline.
++
+[source,sh]
+----
+git clone -b 3.3.0 --depth 1 https://github.com/hakimel/reveal.js.git
+----
+
+. 创建演示文件
++
+[source,sh]
+----
+bundle exec asciidoctor-revealjs CONTENT_FILE.adoc
+----
+

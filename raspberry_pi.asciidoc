@@ -1,0 +1,503 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Raspberry Pi树莓派
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 安装
+
+=== 安装Raspbian
+
+- 下载raspbian镜像文件
+- 用Ether/Win32DiskImager之类的工具把镜像写到SD卡上
+- 插入并启动树莓派
+- 缺省用户是``pi``，密码是``raspberry``
+
+=== 配置WiFi
+
+link:https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md[SETTING WIFI UP VIA THE COMMAND LINE]
+
+- 在USB口插入无线网卡
+- 扫描可用的热点 ``sudo iwlist wlan0 scan``
+- 配置WiFi热点
++
+[source,sh]
+----
+wpa_passphrase "SSID" "testingPassword" | sudo tee -a /etc/wpa_supplicant/wpa_supplicant.conf
+----
++
+如果是隐藏SSID的网络，需要加上``scan_ssid=1``
+- wpa-supplicant会发现配置变更并自动响应。如果没有，可以执行：
++
+[source,sh]
+----
+sudo wpa_cli reconfigure
+----
+- 使用``ip addr``查看连接情况
+
+=== 基本配置
+
+link:https://www.raspberrypi.org/documentation/configuration/raspi-config.md[RASPI-CONFIG]
+
+可以使用``sudo raspi-config``进行时区、键盘Layout、locale等基本配置，并且可以开启SSH等服务。
+
+== GPIO
+
+=== 管脚定义
+
+* https://pinout.xyz/
+* https://www.raspberrypi.org/documentation/usage/gpio/README.md
+
+NOTE: 都以把GPIO放在左上角为准。即左下角的针是P1。
+
+管脚分两排，共26针脚，其中17个是GPIO口，5个接地，2个5V电源，2个3.3V电源。
+
+GPIO的输出都是3.3V。
+
+==== 物理编号
+
+[source,python]
+----
+GPIO.setmode(GPIO.BOARD)
+----
+
+.GPIO物理编号
+
+[cols="13*^"]
+|===
+| 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24 | 26
+| 1 | 3 | 5 | 7 | 9  | 11 | 13 | 15 | 17 | 19 | 21 | 23 | 25
+|===
+
+==== BCM管脚编号
+
+[source,python]
+----
+GPIO.setmode(GPIO.BCM)
+----
+
+.GPIO BCM编号
+
+[cols="13*^"]
+|===
+| 5V  | 5V | GRD | 14 | 15  | 18 | GRD | 23 | 24  | GRD | 25 | 8  | 7
+| 3V3 | 2  | 3   | 4  | GRD | 17 | 27  | 22 | 3V3 | 10  | 9  | 11 | GRD
+|===
+
+==== wiringPi库的管脚编号
+
+* https://projects.drogon.net/raspberry-pi/wiringpi/pins/
+
+link:http://wiringpi.com[wiringPi] 封装了底层细节，使用从0开始连续编号的GPIO编号。
+
+.wiringPi库的P1（主GPIO跳线）编号
+
+[cols="3*^,^h,3*^", options="header"]
+|===
+| wiringPi Pin | BCM GPIO | Name  |  Header  | Name  | BCM GPIO | wiringPi Pin
+| —            | —        | 3.3v  |  1 ｜ 2  | 5v    | —        | —
+| 8            | 2        | SDA   |  3 ｜ 4  | 5v    | —        | —
+| 9            | 3        | SCL   |  5 ｜ 6  | 0v    | —        | —
+| 7            | 4        | GPIO7 |  7 ｜ 8  | TxD   | 14       | 15
+| —            | —        | 0v    |  9 ｜ 10 | RxD   | 15       | 16
+| 0            | 17       | GPIO0 | 11 ｜ 12 | GPIO1 | 18       | 1
+| 2            | 27       | GPIO2 | 13 ｜ 14 | 0v    | —        | —
+| 3            | 22       | GPIO3 | 15 ｜ 16 | GPIO4 | 23       | 4
+| —            | —        | 3.3v  | 17 ｜ 18 | GPIO5 | 24       | 5
+| 12           | 10       | MOSI  | 19 ｜ 20 | 0v    | —        | —
+| 13           | 9        | MISO  | 21 ｜ 22 | GPIO6 | 25       | 6
+| 14           | 11       | SCLK  | 23 ｜ 24 | CE0   | 8        | 10
+| —            | —        | 0v    | 25 ｜ 26 | CE1   | 7        | 11
+|===
+
+.wiringPi库的P5（主GPIO跳线下的辅助GPIO口）编号
+
+[cols="3*^,^h,3*^", options="header"]
+|===
+| wiringPi Pin | BCM GPIO | Name   | Header | Name   | BCM GPIO | wiringPi Pin
+| —            | —        | 5v     | 1 ｜ 2 | 3.3v   | —        | —
+| 17           | 28       | GPIO8  | 3 ｜ 4 | GPIO9  | 29       | 18
+| 19           | 30       | GPIO10 | 5 ｜ 6 | GPIO11 | 31       | 20
+| —            | —        | 0v     | 7 ｜ 8 | 0v     | —        | —
+|===
+
+=== 连接LED
+
+使用330Ω电阻串连。
+
+== I2C
+
+I2C总线缺省未启用，需要启用。
+
+=== 启用
+
+. 运行``raspi-config``命令
++
+[source,sh]
+----
+sudo raspi-config
+----
+
+. 选择“Interfacing Options”
+. 选择“I2C”
+
+=== 检查状态
+
+* 检查``I2C``是否启用
++
+[source,sh]
+----
+lsmod | grep i2c
+----
+
+* 可以安装``i2c-tools``来检查I2C连接到哪个地址（通常为0x20）
++
+[source,sh]
+----
+i2cdetect -y 1
+----
+
+=== 总线速率
+
+.查看
+
+[source,sh]
+----
+sudo cat /sys/module/i2c_bcm2708/parameters/baudrate  
+----
+
+默认的I2C速度为100KHz，对于多数I2C设备而言100KHz并不算快，但是对于个别的I2C设备而言100KZH还是太快了，那么也可以修改I2C的速率使得通信更稳定。
+
+.修改
+
+/etc/modprobe.d/custom.conf
+
+----
+options i2c_bcm2708 baudrate=32000  
+----
+
+=== 导出寄存器内容
+
+* http://blog.csdn.net/xukai871105/article/details/15029843
+
+通过i2cdump指令可导出I2C设备中的所有寄存器内容，例如输入i2cdump -y 1 0x20。
+
+=== 编程
+
+* SMBUS协议的说明： https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/Documentation/i2c/smbus-protocol
+* ``C/{cpp}``可以通过``wiringPi``库访问
+* ``Python``可以通过``python-smbus``访问（属于Archlinux的i2c-tools包）
+
+
+== I2C扩展芯片
+
+=== MCP23017 GPIO扩展芯片
+
+* http://www.microchip.com/wwwproducts/en/MCP23017
+
+
+== 1602 LCD
+
+=== 52pi的1602模块
+
+* 1602LCD
+* 上方
+** RGB三色LED灯
+** 电位器: 用于调节屏幕的灰度
+* 下方
+** MCP3017: I2C拓展16位IO口的芯片
+** 5颗可编程独立按键
+
+.GPIO管脚定义
+
+|===
+| GPIO编号 | 方向      | 功能
+| 100      | 输出      | register select
+| 101      | 输出      | 读写，1-读，0-写。应保持为0，以免反向输出5V电压
+| 102      | 输出      | enable
+| 103      | 输入/输出 | LCD数据位4
+| 104      | 输入/输出 | LCD数据位5
+| 105      | 输入/输出 | LCD数据位6
+| 106      | 输入/输出 | LCD数据位7
+| 107      | 输出      | LCD背光
+| 108      | 输入      | 选择按钮
+| 109      | 输入      | 向下按钮
+| 110      | 输入      | 向左按钮
+| 111      | 输入      | 向右按钮
+| 112      | 输入      | 向上按钮
+| 113      | 输出      | LED红色
+| 114      | 输出      | LED绿色
+| 115      | 输出      | LED蓝色
+|===
+
+
+.RGB1602管脚定义
+
+[cols="3*", options="header"]
+|===
+| pin number | chart | function
+| 1          | Vss   | GND
+| 2          | Vdd   | Voltage supply
+| 3          | Vo    | LCD contrast
+| 4          | RS    | register select
+| 5          | R/W   | read or write select
+| 6          | E     | enable
+| 7          | DB0   | data pin 0
+| 8          | DB1   | data pin 1
+| 9          | DB2   | data pin 2
+| 10         | DB3   | data pin 3
+| 11         | DB4   | data pin 4
+| 12         | DB5   | data pin 5
+| 13         | DB6   | data pin 6
+| 14         | DB7   | data pin 7
+| 15         | LEDA  | LED backlight voltage supply
+| 16         | LEDK  | LED backlight GND
+|===
+
+.18脚彩色背光的LCD，16-18脚可用PWM控制三种色彩
+
+[cols="3*", options="header"]
+|===
+| pin number | chart | function
+| 16         | LEDR  | red LED backlight control
+| 17         | LEDG  | green LED backlight control
+| 18         | LEDB  | blue LED backlight control
+|===
+
+=== Hitachi HD44780兼容LCD的相关知识
+
+link:https://en.wikipedia.org/wiki/Hitachi_HD44780_LCD_controller[Hitachi HD44780 LCD controller]
+
+==== 模式设置
+
+可以设置4-bit或者8-bit模式。但设置时需要使用精心选择过的命令。
+
+在4-bit模式下，一个byte要分两次发送，先发送高4-bit，再发送低4-bit。
+
+.原因
+
+* 在4-bit模式下，D3-D0没有连接，对控制器来说，这些线将表现为低电平（0b0000）
+* LCD可能有三种初始状态：
+.. 8-bit模式
+.. 4-bit模式，在等待第一组4位数据
+.. 4-bit模式，在等待第二组4位数据
++
+状态3是由于之前向LCD发送了第一组4位数据后程序终止造成的。
+
+.初始化算法
+
+以下算法可以保证LCD处于正确的模式：
+
+. 把D7-D4设为0b0011，触发enable位
+.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
+.. 对于状态2，LCD会把0b0011读取到高4位，变成状态3
+.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令（不确定是什么指令），如果高4位是0b0011，则执行后进入状态1，否则在执行后进入状态2
+
+. 重复一次把D7-D4设为0b0011，触发enable位
++
+--
+.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
+.. 对于状态2，LCD会把0b0011读取到高4位，变成状态3
+.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令，此时高4位是上一步设置的0b0011，执行后进入状态1
+
+此时，LCD的状态只可能是状态1或3
+--
+
+. 重复一次把D7-D4设为0b0011，触发enable位
++
+--
+.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
+.. 此时，LCD不可能是状态2
+.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令，此时高4位是上一步设置的0b0011，执行后进入状态1
+
+此时，LCD将处于8-bit模式（状态1），如果要用8-bit模式就已经完成初始化了。
+--
+
+. （可选）设置4-bit模式：把D7-D4设为0b0010，触发enable位
+
+==== 指令集
+
+.HD44780U based instruction set
+
+[cols="13", options="autowidth"]
+|===
+.2+h| Instruction 10+h| Code .2+h| Description .2+h| Execution time (max) (when fcp = 270 kHz)
+h| RS h| R/W h| B7 h| B6 h| B5 h| B4 h| B3 h| B2 h| B1 h| B0
+| Clear display | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Clears display and returns cursor to the home position (address 0). | 1.52 ms
+| Cursor home | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | * | Returns cursor to home position. Also returns display being shifted to the original position. DDRAM content remains unchanged. | 1.52 ms
+| Entry mode set | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | I/D | S | Sets cursor move direction (I/D); specifies to shift the display (S). These operations are performed during data read/write. | 37 μs
+| Display on/off control | 0 | 0 | 0 | 0 | 0 | 0 | 1 | D | C | B | Sets on/off of all display (D), cursor on/off (C), and blink of cursor position character (B). | 37 μs
+| Cursor/display shift | 0 | 0 | 0 | 0 | 0 | 1 | S/C | R/L | * | * | Sets cursor-move or display-shift (S/C), shift direction (R/L). DDRAM content remains unchanged. | 37 μs
+| Function set | 0 | 0 | 0 | 0 | 1 | DL | N | F | * | * | Sets interface data length (DL), number of display line (N), and character font (F). | 37 μs
+| Set CGRAM address | 0 | 0 | 0 | 1 6+| CGRAM address | Sets the CGRAM address. CGRAM data are sent and received after this setting. | 37 μs
+| Set DDRAM address | 0 | 0 | 1 7+| DDRAM address | Sets the DDRAM address. DDRAM data are sent and received after this setting. | 37 μs
+| Read busy flag & address counter | 0 | 1 | BF 7+| CGRAM/DDRAM address | Reads busy flag (BF) indicating internal operation being performed and reads CGRAM or DDRAM address counter contents (depending on previous instruction). | 0 μs
+| Write CGRAM or DDRAM | 1 | 0 8+| Write Data | Write data to CGRAM or DDRAM. | 37 μs
+| Read from CG/DDRAM | 1 | 1 8+| Read Data | Read data from CGRAM or DDRAM. | 37 μs
+|===
+
+.Bit names
+
+[cols="3", options="header,autowidth"]
+|===
+|Bit 2+| Settings
+| I/D  | 0 = Decrement cursor position | 1 = Increment cursor position
+| S    | 0 = No display shift          | 1 = Display shift
+| D    | 0 = Display off               | 1 = Display on
+| C    | 0 = Cursor off                | 1 = Cursor on
+| B    | 0 = Cursor blink off          | 1 = Cursor blink on
+| S/C  | 0 = Move cursor               | 1 = Shift display
+| R/L  | 0 = Shift left                | 1 = Shift right
+| DL   | 0 = 4-bit interface           | 1 = 8-bit interface
+| N    | 0 = 1/8 or 1/11 Duty (1 line) | 1 = 1/16 Duty (2 lines)
+| F    | 0 = 5x7 dots                  | 1 = 5x10 dots
+| BF   | 0 = Can accept instruction    | 1 = Internal operation in progress
+|===
+
+
+== Python编程
+
+=== GPIO
+
+==== 依赖
+
+[source,sh]
+----
+sudo apt-get install python3-rpi.gpio
+----
+
+==== 清理
+
+在程序退出前，应清理GPIO。
+
+[source,python]
+----
+try:
+    Work()
+
+except KeyboardInterrupt:
+    # here you put any code you want to run before the program
+    # exits when you press CTRL+C
+    print "\n", counter # print value of counter
+
+except:
+    # this catches ALL other exceptions including errors.
+    # You won't get any error messages for debugging
+    # so only use it once your code is working
+    print "Other error or exception occurred!"
+
+finally:
+    GPIO.cleanup()
+----
+
+==== 非事件IO的cheatsheet
+
+[source,python]
+----
+# RPi.GPIO Basics cheat sheet - Don't try to run this. It'll fail!  
+# Alex Eames http://RasPi.TV  
+# http://RasPi.TV/?p=4320  
+  
+# RPi.GPIO Official Documentation   
+# http://sourceforge.net/p/raspberry-gpio-python/wiki/Home/  
+  
+import RPi.GPIO as GPIO              # import RPi.GPIO module    
+  
+# choose BOARD or BCM  
+GPIO.setmode(GPIO.BCM)   # 使用Broadcom SOC的针脚编号，不同版本硬件可能会发生变化
+GPIO.setmode(GPIO.BOARD) # 使用主板上的针脚编号，不同版本硬件间不变
+  
+# Set up Inputs  
+GPIO.setup(port_or_pin, GPIO.IN)  # set port/pin as an input  <1>
+GPIO.setup(port_or_pin, GPIO.IN,  pull_up_down=GPIO.PUD_DOWN) # input with pull-down  
+GPIO.setup(port_or_pin, GPIO.IN,  pull_up_down=GPIO.PUD_UP)   # input with pull-up   
+  
+# Set up Outputs  
+GPIO.setup(port_or_pin, GPIO.OUT)               # set port/pin as an output     
+GPIO.setup(port_or_pin, GPIO.OUT, initial=1)    # set initial value option (1 or 0)  
+  
+# Switch Outputs  
+GPIO.output(port_or_pin, 1)  # set an output port/pin value to 1/GPIO.HIGH/True  <2>
+GPIO.output(port_or_pin, 0)  # set an output port/pin value to 0/GPIO.LOW/False    
+  
+# Read status of inputs OR outputs  
+i = GPIO.input(port_or_pin)     # read status of pin/port and assign to variable i  
+if GPIO.input(port_or_pin):     # use input status directly in program logic  
+  
+# Clean up on exit  
+GPIO.cleanup()  
+  
+# What Raspberry Pi revision are we running?  
+GPIO.RPI_INFO  <3>
+  
+# What version of RPi.GPIO are we running?  
+GPIO.VERSION  
+----
+
+<1> 如果输入的针脚接的是普通开关，当开关关上时，针脚处于floating状态，此时输入将不确定。这时，需要加上``pull_up_down=GPIO.PUD_DOWN``，这样在不按按键时才能读取到状态为0。
++
+也可以在输入时，并连一个10k的大电阻，把空管脚电压拉低。
+
+<2> ``GPIO.output()``的第一个参数可以是list-like，此时可以同时设置多路输出。如果第二个参数是列表，则单独设置每路输出的值，否则将设置为同一个值。
+
+<3> 具体的``RPI_REVISION``取值含义见 link:http://elinux.org/RPi_HardwareHistory[RPi HardwareHistory]
+
+
+==== 阻塞等待输入变化
+
+[source,python]
+----
+# 等待从高变低
+GPIO.wait_for_edge(23, GPIO.FALLING) 
+# 等待从低变高
+GPIO.wait_for_edge(23, GPIO.RISING) 
+----
+
+==== 输入变化事件回调
+
+[source,python]
+----
+def my_callback(channel):
+    pass
+
+GPIO.add_event_detect(24, GPIO.RISING, callback=my_callback)
+GPIO.add_event_detect(24, GPIO.FALLING, callback=my_callback)
+GPIO.add_event_detect(24, GPIO.BOTH, callback=my_callback)
+----
+
+== wiringPi库
+
+需要链接两个库：
+
+* -lwiringPi 
+* -lwiringPiDev
+
+C++封装： https://github.com/ASA1976/wiringPi-cpp
+
+=== LCD库
+
+=== Software PWM库
+
+.初始化
+
+[source,c]
+----
+// pin, 初始值, 最大值（100）
+softPwmCreate(0, 50, 100);
+----
+
+.设置
+
+[source,c]
+----
+softPwmWrite(0, value);
+----
+
+== 参考资料
+
+* link:http://blog.csdn.net/xukai871105/article/details/23115627[树莓派学习笔记]
