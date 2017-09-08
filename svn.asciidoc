@@ -1,4 +1,12 @@
 = SVN技巧收集
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == revision关键字
 

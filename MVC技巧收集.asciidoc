@@ -1,4 +1,12 @@
 = MVC技巧收集
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == 转换asp.net为razor
 

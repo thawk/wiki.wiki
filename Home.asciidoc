@@ -64,8 +64,8 @@
 [[editor]]
 .编辑器
 
-* link:wiki/vim[]
-* link:wiki/emacs[]
+* link:wiki/vim[Vim]
+* link:wiki/emacs[Emacs]
 
 [[vcs]]
 .版本控制
@@ -105,7 +105,7 @@
 == 其它信息
 
 * link:wiki/symbols[常用特殊符号速查]
-* link:wiki/xml[]
+* link:wiki/xml[XML]
 * link:wiki/secure[安全、国密、SSL]
 
 [[online]]

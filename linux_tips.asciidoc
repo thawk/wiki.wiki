@@ -1,4 +1,12 @@
 = Linux Tips
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == 无缝运行Windows虚拟机中的程序
 

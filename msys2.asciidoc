@@ -1,9 +1,10 @@
 // vim: set filetype=asciidoc fileencoding=utf-8:
-= msys2
+= MSYS2
 :numbered:
 :encoding: UTF-8
 :toc: macro
 :toc-title: 目录
+:icons: font
 :data-uri:
 
 toc::[]

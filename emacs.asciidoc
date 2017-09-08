@@ -8,7 +8,6 @@
 
 toc::[]
 
-
 == ``.emacs.d``的位置
 
 * If the environment variable HOME is set, use the directory it indicates.

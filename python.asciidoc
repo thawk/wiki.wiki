@@ -1,6 +1,5 @@
 // vim: set filetype=asciidoc fileencoding=utf-8:
-= Python Tips
-Tommy Tam
+= Python
 :numbered:
 :encoding: UTF-8
 :toc: macro

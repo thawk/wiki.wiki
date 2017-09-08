@@ -1,4 +1,12 @@
 = Kindow PaperWhite 2
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == Windows 10下安装RNDIS驱动，以usbnet访问Kindle
 

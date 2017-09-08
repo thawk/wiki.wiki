@@ -1,5 +1,13 @@
 // vim: set filetype=asciidoc fileencoding=utf-8:
 = 特殊符号
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == 输入方法
 

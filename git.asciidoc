@@ -1,5 +1,12 @@
 = Git经验技巧
-:Author: Tommy Tam
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == 对中文文件名和路径不进行quote
 

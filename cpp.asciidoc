@@ -1,6 +1,13 @@
 // vim: filetype=asciidoc fileencoding=utf-8
 = C++ Tips
-:Author: Tommy Tam
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
 
 == compiler/linker
 
@@ -189,13 +196,13 @@ while (*lpszCommandLine && (*lpszCommandLine <= SPACECHAR)) {
 
 === 在Console程序中使用MFC
 
-# 生成一个MFC项目
+* 生成一个MFC项目
 
-# 在项目属性中，C/C++ － 预处理器画面中，从预处理器定义中去掉_WINDOWS，改为_CONSOLE
+* 在项目属性中，C/C++ － 预处理器画面中，从预处理器定义中去掉_WINDOWS，改为_CONSOLE
 
-# 在项目属性中，链接器 － System画面中，把子系统从Windows改为控制台
+* 在项目属性中，链接器 － System画面中，把子系统从Windows改为控制台
 
-# 添加_tmain函数
+* 添加_tmain函数
 
 [source,cpp]
 --------------------
@@ -239,7 +246,7 @@ while (*lpszCommandLine && (*lpszCommandLine <= SPACECHAR)) {
 #endif // _CONSOLE
 --------------------
 
-# 在CWinApp的派生类的InitInstance()函数中，增加对参数的处理
+* 在CWinApp的派生类的InitInstance()函数中，增加对参数的处理
 
     由于console项目会出现一个控制台，因此在显示图形界面时，要通过CreateProcess加上DETACHED_PROCESS参数重新启动一个新进程，在新进程中显示画面而把原来的进程退掉。
 
