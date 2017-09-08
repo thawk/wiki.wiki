@@ -14,7 +14,7 @@ toc::[]
 vim  :: Ctrl-V u XXXX
 word :: XXXX Alt-X （十六进制）
 word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码（十进制），再松开Alt键（不输入0好像也行）
-html :: &#21512;
+html :: ++&#21512;++
 
 == Tick/X 对钩及交叉
 
