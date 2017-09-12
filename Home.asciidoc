@@ -2,17 +2,16 @@
 
 本库为个人从网上收集以及在使用中遇到的一些经验技巧的收集。
 
-[[devices]]
-== 设备相关
+== 设备相关 [[devices]]
 
 * link:wiki/freenas[FreeNas相关内容]
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
 * link:wiki/arduino[Arduino]
 * link:wiki/raspberry_pi[Raspberry Pi]
+* link:wiki/sensors[各种传感器和电子零件]
 
-[[progamming]]
-== 编程相关
+== 编程相关 [[progamming]]
 
 [[language]]
 .编程语言
@@ -51,15 +50,13 @@
 
 * link:wiki/continuous_integration[持续集成]
 
-[[os]]
-== 操作系统相关
+== 操作系统相关 [[os]]
 
 * link:wiki/linux_tips[Linux相关知识]
 * link:wiki/msys2[MSYS2]
 * link:wiki/windows[Windows相关知识]
 
-[[tool]]
-== 工具
+== 工具 [[tool]]
 
 [[editor]]
 .编辑器
@@ -96,19 +93,16 @@
 * link:wiki/taskwarrior[TaskWarrior]
 * link:wiki/tmux[tmux技巧收集]
 
-[[vps]]
-== VPS
+== VPS [[vps]]
 
 * link:wiki/vps[VPS]
 
-[[other_info]]
-== 其它信息
+== 其它信息 [[other_info]]
 
 * link:wiki/symbols[常用特殊符号速查]
 * link:wiki/xml[XML]
 * link:wiki/secure[安全、国密、SSL]
 
-[[online]]
-== 在线资料
+== 在线资料 [[online]]
 
 * link:https://github.com/sindresorhus/awesome[一份包罗万象的列表，包含各种平台、各种语言的资料]

@@ -20,7 +20,7 @@ toc::[]
 
 === 配置WiFi
 
-link:https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md[SETTING WIFI UP VIA THE COMMAND LINE]
+* link:https://www.raspberrypi.org/documentation/configuration/wireless/wireless-cli.md[SETTING WIFI UP VIA THE COMMAND LINE]
 
 - 在USB口插入无线网卡
 - 扫描可用的热点 ``sudo iwlist wlan0 scan``
@@ -42,7 +42,7 @@ sudo wpa_cli reconfigure
 
 === 基本配置
 
-link:https://www.raspberrypi.org/documentation/configuration/raspi-config.md[RASPI-CONFIG]
+* link:https://www.raspberrypi.org/documentation/configuration/raspi-config.md[RASPI-CONFIG]
 
 可以使用``sudo raspi-config``进行时区、键盘Layout、locale等基本配置，并且可以开启SSH等服务。
 
@@ -93,7 +93,7 @@ GPIO.setmode(GPIO.BCM)
 
 * https://projects.drogon.net/raspberry-pi/wiringpi/pins/
 
-link:http://wiringpi.com[wiringPi] 封装了底层细节，使用从0开始连续编号的GPIO编号。
+* link:http://wiringpi.com[wiringPi] 
 
 .wiringPi库的P1（主GPIO跳线）编号
 
@@ -164,19 +164,19 @@ i2cdetect -y 1
 
 === 总线速率
 
-.查看
-
+* 查看
++
 [source,sh]
 ----
 sudo cat /sys/module/i2c_bcm2708/parameters/baudrate  
 ----
++
+NOTE: 默认的I2C速度为100KHz，对于多数I2C设备而言100KHz并不算快，但是对于个别的I2C设备而言100KZH还是太快了，那么也可以修改I2C的速率使得通信更稳定。
 
-默认的I2C速度为100KHz，对于多数I2C设备而言100KHz并不算快，但是对于个别的I2C设备而言100KZH还是太快了，那么也可以修改I2C的速率使得通信更稳定。
-
-.修改
-
-/etc/modprobe.d/custom.conf
-
+* 修改
++
+``/etc/modprobe.d/custom.conf``
++
 ----
 options i2c_bcm2708 baudrate=32000  
 ----
@@ -193,14 +193,6 @@ options i2c_bcm2708 baudrate=32000
 * ``C/{cpp}``可以通过``wiringPi``库访问
 * ``Python``可以通过``python-smbus``访问（属于Archlinux的i2c-tools包）
 
-
-== I2C扩展芯片
-
-=== MCP23017 GPIO扩展芯片
-
-* http://www.microchip.com/wwwproducts/en/MCP23017
-
-
 == 1602 LCD
 
 === 52pi的1602模块
@@ -215,30 +207,33 @@ options i2c_bcm2708 baudrate=32000
 
 .GPIO管脚定义
 
+[cols="4", options="header,autowidth"]
 |===
-| GPIO编号 | 方向      | 功能
-| 100      | 输出      | register select
-| 101      | 输出      | 读写，1-读，0-写。应保持为0，以免反向输出5V电压
-| 102      | 输出      | enable
-| 103      | 输入/输出 | LCD数据位4
-| 104      | 输入/输出 | LCD数据位5
-| 105      | 输入/输出 | LCD数据位6
-| 106      | 输入/输出 | LCD数据位7
-| 107      | 输出      | LCD背光
-| 108      | 输入      | 选择按钮
-| 109      | 输入      | 向下按钮
-| 110      | 输入      | 向左按钮
-| 111      | 输入      | 向右按钮
-| 112      | 输入      | 向上按钮
-| 113      | 输出      | LED红色
-| 114      | 输出      | LED绿色
-| 115      | 输出      | LED蓝色
+| MCP3017端口号 a| wiringPi编号 | 方向      | 功能
+| GPA0           | 100          | 输出      | register select
+| GPA1           | 101          | 输出      | 读写，1-读，0-写。应保持为0，以免反向输出5V电压
+| GPA2           | 102          | 输出      | enable
+| GPA3           | 103          | 输入/输出 | LCD数据位4
+| GPA4           | 104          | 输入/输出 | LCD数据位5
+| GPA5           | 105          | 输入/输出 | LCD数据位6
+| GPA6           | 106          | 输入/输出 | LCD数据位7
+| GPA7           | 107          | 输出      | LCD背光
+| GPB0           | 108          | 输入      | 选择按钮
+| GPB1           | 109          | 输入      | 向下按钮
+| GPB2           | 110          | 输入      | 向左按钮
+| GPB3           | 111          | 输入      | 向右按钮
+| GPB4           | 112          | 输入      | 向上按钮
+| GPB5           | 113          | 输出      | LED红色
+| GPB6           | 114          | 输出      | LED绿色
+| GPB7           | 115          | 输出      | LED蓝色
 |===
+
+NOTE: wiringPi按起始管脚为100计算。
 
 
 .RGB1602管脚定义
 
-[cols="3*", options="header"]
+[cols="3*", options="header,autowidth"]
 |===
 | pin number | chart | function
 | 1          | Vss   | GND
@@ -259,7 +254,9 @@ options i2c_bcm2708 baudrate=32000
 | 16         | LEDK  | LED backlight GND
 |===
 
-.18脚彩色背光的LCD，16-18脚可用PWM控制三种色彩
+18脚彩色背光的LCD，16-18脚可用PWM控制三种色彩
+
+.18脚RGB1602的16-18脚定义
 
 [cols="3*", options="header"]
 |===
@@ -269,96 +266,13 @@ options i2c_bcm2708 baudrate=32000
 | 18         | LEDB  | blue LED backlight control
 |===
 
-=== Hitachi HD44780兼容LCD的相关知识
+.RGB1602的内部线路图
 
-link:https://en.wikipedia.org/wiki/Hitachi_HD44780_LCD_controller[Hitachi HD44780 LCD controller]
+image::images/raspberry_pi/rgb1602.png[alt="RGB1602"] 
 
-==== 模式设置
+=== 编程
 
-可以设置4-bit或者8-bit模式。但设置时需要使用精心选择过的命令。
-
-在4-bit模式下，一个byte要分两次发送，先发送高4-bit，再发送低4-bit。
-
-.原因
-
-* 在4-bit模式下，D3-D0没有连接，对控制器来说，这些线将表现为低电平（0b0000）
-* LCD可能有三种初始状态：
-.. 8-bit模式
-.. 4-bit模式，在等待第一组4位数据
-.. 4-bit模式，在等待第二组4位数据
-+
-状态3是由于之前向LCD发送了第一组4位数据后程序终止造成的。
-
-.初始化算法
-
-以下算法可以保证LCD处于正确的模式：
-
-. 把D7-D4设为0b0011，触发enable位
-.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
-.. 对于状态2，LCD会把0b0011读取到高4位，变成状态3
-.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令（不确定是什么指令），如果高4位是0b0011，则执行后进入状态1，否则在执行后进入状态2
-
-. 重复一次把D7-D4设为0b0011，触发enable位
-+
---
-.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
-.. 对于状态2，LCD会把0b0011读取到高4位，变成状态3
-.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令，此时高4位是上一步设置的0b0011，执行后进入状态1
-
-此时，LCD的状态只可能是状态1或3
---
-
-. 重复一次把D7-D4设为0b0011，触发enable位
-+
---
-.. 对于状态1，LCD会看到指令0x0011_0000，继续处于8-bit模式（状态1）
-.. 此时，LCD不可能是状态2
-.. 对于状态3，LCD会把0b0011读取到低4位，然后根据高4位的内容执行一条指令，此时高4位是上一步设置的0b0011，执行后进入状态1
-
-此时，LCD将处于8-bit模式（状态1），如果要用8-bit模式就已经完成初始化了。
---
-
-. （可选）设置4-bit模式：把D7-D4设为0b0010，触发enable位
-
-==== 指令集
-
-.HD44780U based instruction set
-
-[cols="13", options="autowidth"]
-|===
-.2+h| Instruction 10+h| Code .2+h| Description .2+h| Execution time (max) (when fcp = 270 kHz)
-h| RS h| R/W h| B7 h| B6 h| B5 h| B4 h| B3 h| B2 h| B1 h| B0
-| Clear display | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Clears display and returns cursor to the home position (address 0). | 1.52 ms
-| Cursor home | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | * | Returns cursor to home position. Also returns display being shifted to the original position. DDRAM content remains unchanged. | 1.52 ms
-| Entry mode set | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | I/D | S | Sets cursor move direction (I/D); specifies to shift the display (S). These operations are performed during data read/write. | 37 μs
-| Display on/off control | 0 | 0 | 0 | 0 | 0 | 0 | 1 | D | C | B | Sets on/off of all display (D), cursor on/off (C), and blink of cursor position character (B). | 37 μs
-| Cursor/display shift | 0 | 0 | 0 | 0 | 0 | 1 | S/C | R/L | * | * | Sets cursor-move or display-shift (S/C), shift direction (R/L). DDRAM content remains unchanged. | 37 μs
-| Function set | 0 | 0 | 0 | 0 | 1 | DL | N | F | * | * | Sets interface data length (DL), number of display line (N), and character font (F). | 37 μs
-| Set CGRAM address | 0 | 0 | 0 | 1 6+| CGRAM address | Sets the CGRAM address. CGRAM data are sent and received after this setting. | 37 μs
-| Set DDRAM address | 0 | 0 | 1 7+| DDRAM address | Sets the DDRAM address. DDRAM data are sent and received after this setting. | 37 μs
-| Read busy flag & address counter | 0 | 1 | BF 7+| CGRAM/DDRAM address | Reads busy flag (BF) indicating internal operation being performed and reads CGRAM or DDRAM address counter contents (depending on previous instruction). | 0 μs
-| Write CGRAM or DDRAM | 1 | 0 8+| Write Data | Write data to CGRAM or DDRAM. | 37 μs
-| Read from CG/DDRAM | 1 | 1 8+| Read Data | Read data from CGRAM or DDRAM. | 37 μs
-|===
-
-.Bit names
-
-[cols="3", options="header,autowidth"]
-|===
-|Bit 2+| Settings
-| I/D  | 0 = Decrement cursor position | 1 = Increment cursor position
-| S    | 0 = No display shift          | 1 = Display shift
-| D    | 0 = Display off               | 1 = Display on
-| C    | 0 = Cursor off                | 1 = Cursor on
-| B    | 0 = Cursor blink off          | 1 = Cursor blink on
-| S/C  | 0 = Move cursor               | 1 = Shift display
-| R/L  | 0 = Shift left                | 1 = Shift right
-| DL   | 0 = 4-bit interface           | 1 = 8-bit interface
-| N    | 0 = 1/8 or 1/11 Duty (1 line) | 1 = 1/16 Duty (2 lines)
-| F    | 0 = 5x7 dots                  | 1 = 5x10 dots
-| BF   | 0 = Can accept instruction    | 1 = Internal operation in progress
-|===
-
+参见 <<sensors#HitachiHD44780>> 
 
 == Python编程
 
