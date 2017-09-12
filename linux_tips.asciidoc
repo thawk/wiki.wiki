@@ -1393,11 +1393,8 @@ delegated -P8080 SERVER=http SOCKS=localhost:9050
 
 ==== gfw屏蔽的网站列表
 
-从firefox的autoproxy插件中有一份清单
-
-http://autoproxy-gfwlist.googlecode.com
-
-http://autoproxy-gfwlist.googlecode.com/svn/trunk/gfwlist.txt
+* https://github.com/gfwlist/gfwlist
+* https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt
 
 === openvpn
 
