@@ -181,8 +181,9 @@ for key in ${!a[@]}; do
 done
 ----
 
-NOTE: for key in ${!a[@]} 得到的是关联数组的keys
-NOTE: for key in ${a[@]}  得到的是关联数组的values
+NOTE: ``for key in ${!a[@]}`` 得到的是关联数组的keys
+
+NOTE: ``for key in ${a[@]}`` 得到的是关联数组的values
 
 === 间接引用数组
 
@@ -261,9 +262,9 @@ Basically what ${array[key]+isset} does is
 
 .解释
 
-* ${parameter:+word} : If parameter is null or unset, nothing is substituted, otherwise the expansion of word is substituted.
-
-* If the colon is included, the operator tests for both parameter’s existence and that its value is not null; if the colon is omitted, the operator tests only for existence.
+* ``${parameter:+word}``/``${parameter+word}`` : If parameter is null or unset, nothing is substituted, otherwise the expansion of word is substituted.
++
+If the colon is included, the operator tests for both parameter’s existence and that its value is not null; if the colon is omitted, the operator tests only for existence.
 
 === join
 
