@@ -77,6 +77,12 @@ html :: ++&#21512;++
 
 | ¦ ┆ │
 
+== 括号
+
+可以参见：
+
+https://en.wikipedia.org/wiki/Bracket
+
 == 其它（可能支持不好）
 
 ⨀ :: U+2A00     N-ARY CIRCLED DOT OPERATOR
