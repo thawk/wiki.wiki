@@ -25,7 +25,6 @@ NOTE: 对于4环电阻，前2环是读数，5环电阻，前3环是读数。倒�
 
 image::images/sensors/MCP23017.png[alt="MCP23017"] 
 
-
 == 显示输出模块
 
 === Hitachi HD44780兼容LCD的相关知识 [[HitachiHD44780]]
@@ -160,6 +159,133 @@ image::images/sensors/ir_receiver_wiring.jpg[]
 
 === MPU-6050 三轴加速度、陀螺仪模块
 
+image::images/sensors/MPU6050.jpg[]
+
+* 电压：2.5V/3.0V/3.3V
+
+==== 初始化时要配置的寄存器
+
+* 系统配置寄存器
+
+.. PWR_MGMT_1 
++
+该寄存器用来配置工作模式和时钟源。此外，还可以通过配置该寄存器复位整个器件以及禁止使用温度传感器。偶设置为0x08，处于正常工作模式，禁止使用温度传感器，选用内部8MHZ的时钟源。
+
+.. PWR_MGMT_2
++
+该寄存器用来配置加速度计模式下的唤醒频率和待机模式。
+
+.. USER_CTRL
++
+该寄存器用来使能或禁止FIFO缓冲、IIC主模式、和IIC接口。
+
+.. MOT_DETECT_CTRL
++
+该寄存器用来添加加速度计上电的延迟时间，默认是延时为4ms。
+
+.. SIGNAL_PATH_RESET
++
+该寄存器用来复位各个传感器的信号通路。
+
+* 陀螺仪加速度配置寄存器
+
+.. SMPRT_DIV
++
+该寄存器用来产生采样率（Sample Rate = Gyroscope Output Rate / （1 + SMPLRT_DIV））。偶设置为0x07，典型值。
+
+.. CONFIG
++
+该寄存器用来配置FSYNC管脚采样率和数字低通滤波器。
+
+.. GYRO_CONFIG
++
+该寄存器用来启动陀螺仪自检和设置陀螺仪测量范围（用户可根据自己的要求进行设置）。
+
+.. ACCEL_CONFIG
++
+该寄存器用来启动加速度计自检和设置加速度计测量范围（用户可根据自己的要求进行设置）。手册上说也能配置高通滤波器，但剩余的低三位没用到，不知如何设置？
+
+* I2C配置相关寄存器
+
+.. INIT_PIN_CFG寄存器I2C_BYPASS_EN位置1
+.. USER_CTRL寄存器I2C_MST_EN置0
+.. 使得主控制器的I2与MPU6050的AUXI2C直通。
+
+* 中断配置寄存器
+
+.. INT_PIN_CFG
++
+该寄存器用来配置INT管脚的中断行为。偶设置为0x30，推挽输出，高电平有效，发生中断时INT管脚被拉高，任何读操作都会清除中断。
+
+.. INT_ENABLE       
++
+该寄存器用来使能各种中断源。偶设置为0x01，使能数据准备好中断。当此中断产生时，可以读取传感器的数据寄存器来获取测量值（手册上说当完成写操作时会触发此中断，不知道是怎么回事，偶这样设置也能正常工作）。
+
+.. INT_STATUS
++
+中断状态寄存器，可以通过读取相应中断标志位来清除中断。
+
+==== MPU-6050的I2C寄存器
+
+* https://www.invensense.com/products/motion-tracking/6-axis/mpu-6050/
+
+[cols="12", options="autowidth"]
+|===
+2+h| Addr .2+h| Register Name .2+h| Serial I/F .2+h| Bit7 .2+h| Bit6 .2+h| Bit5 .2+h| Bit4 .2+h| Bit3 .2+h| Bit2 .2+h| Bit1 .2+h| Bit0
+h| (Hex) h| (Dec) 
+| 3B | 59  | ACCEL_XOUT_H     | R   8+| ACCEL_XOUT[15:8]
+| 3C | 60  | ACCEL_XOUT_L     | R   8+| ACCEL_XOUT[7:0]
+| 3D | 61  | ACCEL_YOUT_H     | R   8+| ACCEL_YOUT[15:8]
+| 3E | 62  | ACCEL_YOUT_L     | R   8+| ACCEL_YOUT[7:0]
+| 3F | 63  | ACCEL_ZOUT_H     | R   8+| ACCEL_ZOUT[15:8]
+| 40 | 64  | ACCEL_ZOUT_L     | R   8+| ACCEL_ZOUT[7:0]
+| 41 | 65  | TEMP_OUT_H       | R   8+| TEMP_OUT[15:8]
+| 42 | 66  | TEMP_OUT_L       | R   8+| TEMP_OUT[7:0]
+| 43 | 67  | GYRO_XOUT_H      | R   8+| GYRO_XOUT[15:8]
+| 44 | 68  | GYRO_XOUT_L      | R   8+| GYRO_XOUT[7:0]
+| 45 | 69  | GYRO_YOUT_H      | R   8+| GYRO_YOUT[15:8]
+| 46 | 70  | GYRO_YOUT_L      | R   8+| GYRO_YOUT[7:0]
+| 47 | 71  | GYRO_ZOUT_H      | R   8+| GYRO_ZOUT[15:8]
+| 48 | 72  | GYRO_ZOUT_L      | R   8+| GYRO_ZOUT[7:0]
+| 49 | 73  | EXT_SENS_DATA_00 | R   8+| EXT_SENS_DATA_00[7:0]
+| 4A | 74  | EXT_SENS_DATA_01 | R   8+| EXT_SENS_DATA_01[7:0]
+| 4B | 75  | EXT_SENS_DATA_02 | R   8+| EXT_SENS_DATA_02[7:0]
+| 4C | 76  | EXT_SENS_DATA_03 | R   8+| EXT_SENS_DATA_03[7:0]
+| 4D | 77  | EXT_SENS_DATA_04 | R   8+| EXT_SENS_DATA_04[7:0]
+| 4E | 78  | EXT_SENS_DATA_05 | R   8+| EXT_SENS_DATA_05[7:0]
+| 4F | 79  | EXT_SENS_DATA_06 | R   8+| EXT_SENS_DATA_06[7:0]
+| 50 | 80  | EXT_SENS_DATA_07 | R   8+| EXT_SENS_DATA_07[7:0]
+| 51 | 81  | EXT_SENS_DATA_08 | R   8+| EXT_SENS_DATA_08[7:0]
+| 52 | 82  | EXT_SENS_DATA_09 | R   8+| EXT_SENS_DATA_09[7:0]
+| 53 | 83  | EXT_SENS_DATA_10 | R   8+| EXT_SENS_DATA_10[7:0]
+| 54 | 84  | EXT_SENS_DATA_11 | R   8+| EXT_SENS_DATA_11[7:0]
+| 55 | 85  | EXT_SENS_DATA_12 | R   8+| EXT_SENS_DATA_12[7:0]
+| 56 | 86  | EXT_SENS_DATA_13 | R   8+| EXT_SENS_DATA_13[7:0]
+| 57 | 87  | EXT_SENS_DATA_14 | R   8+| EXT_SENS_DATA_14[7:0]
+| 58 | 88  | EXT_SENS_DATA_15 | R   8+| EXT_SENS_DATA_15[7:0]
+| 59 | 89  | EXT_SENS_DATA_16 | R   8+| EXT_SENS_DATA_16[7:0]
+| 5A | 90  | EXT_SENS_DATA_17 | R   8+| EXT_SENS_DATA_17[7:0]
+| 5B | 91  | EXT_SENS_DATA_18 | R   8+| EXT_SENS_DATA_18[7:0]
+| 5C | 92  | EXT_SENS_DATA_19 | R   8+| EXT_SENS_DATA_19[7:0]
+| 5D | 93  | EXT_SENS_DATA_20 | R   8+| EXT_SENS_DATA_20[7:0]
+| 5E | 94  | EXT_SENS_DATA_21 | R   8+| EXT_SENS_DATA_21[7:0]
+| 5F | 95  | EXT_SENS_DATA_22 | R   8+| EXT_SENS_DATA_22[7:0]
+| 60 | 96  | EXT_SENS_DATA_23 | R   8+| EXT_SENS_DATA_23[7:0]
+| 63 | 99  | I2C_SLV0_DO      | R/W 8+| I2C_SLV0_DO[7:0]
+| 64 | 100 | I2C_SLV1_DO      | R/W 8+| I2C_SLV1_DO[7:0]
+| 65 | 101 | I2C_SLV2_DO      | R/W 8+| I2C_SLV2_DO[7:0]
+| 66 | 102 | I2C_SLV3_DO      | R/W 8+| I2C_SLV3_DO[7:0]
+| 67 | 103 | I2C_MST_DELAY _CTRL | R/W | DELAY_ES _SHADOW | - | - | I2C_SLV4 _DLY_EN | I2C_SLV3 _DLY_EN | I2C_SLV2 _DLY_EN | I2C_SLV1 _DLY_EN | I2C_SLV0 _DLY_EN
+| 68 | 104 | SIGNAL_PATH_RES ET | R/W | - | - | - | - | - | GYRO _RESET | ACCEL _RESET | TEMP _RESET
+| 6A | 106 | USER_CTRL | R/W | - | FIFO_EN | I2C_MST _EN | I2C_IF _DIS | - | FIFO _RESET | I2C_MST _RESET | SIG_COND _RESET
+| 6B | 107 | PWR_MGMT_1 | R/W | DEVICE _RESET | SLEEP | CYCLE | - | TEMP_DIS 3+| CLKSEL[2:0]
+| 6C | 108 | PWR_MGMT_2 | R/W 2+| LP_WAKE_CTRL[1:0] | STBY_XA | STBY_YA | STBY_ZA | STBY_XG | STBY_YG | STBY_ZG
+| 72 | 114 | FIFO_COUNTH | R/W 8+| FIFO_COUNT[15:8]
+| 73 | 115 | FIFO_COUNTL | R/W 8+| FIFO_COUNT[7:0]
+| 74 | 116 | FIFO_R_W | R/W 8+| FIFO_DATA[7:0]
+| 75 | 117 | WHO_AM_I | R | - 6+| WHO_AM_I[6:1] | -
+|===
+
 === LM393 霍尔开关传感器
 
 === 红外对射传感器
@@ -194,7 +320,12 @@ image::images/sensors/TB6612FNG-Module_wiring.png[]
 
 * 说明
 ** AIN1/AIN2/BIN1/BIN2决定A01/A02/B01/B02的输出电平高低
++
+对于普通电机，每组输入都为高或低电平时，电机停转，一个高电平一个低电平时电机转动，哪个高哪个低决定了电机转动的方向。
+
 ** PWMA/PWMB决定A01/A02及B01/B02是否输出
 +
-对于步进电机，PWMA/PWMB都接高电平
+对于普通电机，PWM决定转动的速度。
++
+对于步进电机，PWMA/PWMB都应接高电平。
 
