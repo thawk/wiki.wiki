@@ -393,6 +393,27 @@ GPIO.add_event_detect(24, GPIO.BOTH, callback=my_callback)
 
 C++封装： https://github.com/ASA1976/wiringPi-cpp
 
+=== gpio命令行工具
+
+可以通过命令行读写GPIO端口。
+
+.选择端口的编号方式
+
+* 缺省：使用wiringPi编号
+* `gpio -g`：使用`BCM_GPIO`编号
+* `gpio -1`：使用硬件端口编号。只支持P1端口
+
+.常用操作
+
+* `gpio mode <pin> in/out/pwm/clock/up/down/tri`：设置GPIO端口的模式
+* `gpio write <pin> 0/1`：设置输出端口的值
+* `gpio pwm <pin> <value>`：设置PWM端口的值，范围为0-1023
+* `gpio read <pin>`：读取端口的值
+* `gpio awrite <pin> <value>`：输出模拟量
+* `gpio aread <pin>`：读取模拟量
+* `gpio readall`：打印所有正常端口的值（P1？）
+* `gpio allreadall`：打印所有端口的值
+
 === LCD库
 
 === Software PWM库
