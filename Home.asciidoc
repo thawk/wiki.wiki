@@ -7,6 +7,9 @@
 * link:wiki/freenas[FreeNas相关内容]
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
+
+== 单片机
+
 * link:wiki/arduino[Arduino]
 * link:wiki/raspberry_pi[Raspberry Pi]
 * link:wiki/sensors[各种传感器和电子零件]
@@ -93,15 +96,12 @@
 * link:wiki/taskwarrior[TaskWarrior]
 * link:wiki/tmux[tmux技巧收集]
 
-== VPS [[vps]]
-
-* link:wiki/vps[VPS]
-
 == 其它信息 [[other_info]]
 
 * link:wiki/symbols[常用特殊符号速查]
 * link:wiki/xml[XML]
 * link:wiki/secure[安全、国密、SSL]
+* link:wiki/vps[VPS相关信息]
 
 == 在线资料 [[online]]
 

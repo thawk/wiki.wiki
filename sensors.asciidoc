@@ -156,3 +156,33 @@ image::images/sensors/ir_receiver_wiring.jpg[]
 |     | 4AH |
 |===
 
+== 驱动
+
+=== TB6612FNG电机驱动模块
+
+该模块相对于传统的L298N效率上提高很多，体积上也大幅度减少，在额定范围内，芯片基本不发热，使用时要注意正负极性。
+
+* 外观
++
+image::images/sensors/TB6612FNG-Module.jpg[]
+
+* 连线
++
+image::images/sensors/TB6612FNG-Module_wiring.png[]
+
+* 指标
++
+[options="header,autowidth"]
+|===
+| 项目     | 说明
+| 控制电压 | 2.7-5V
+| 马达电压 | ≦ 15V
+| 马达电流 | ≦ 1.2A（每路）
+|===
+
+* 说明
+** AIN1/AIN2/BIN1/BIN2决定A01/A02/B01/B02的输出电平高低
+** PWMA/PWMB决定A01/A02及B01/B02是否输出
++
+对于步进电机，PWMA/PWMB都接高电平
+
