@@ -7,12 +7,14 @@
 * link:wiki/freenas[FreeNas相关内容]
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
+* link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘]
 
 == 单片机
 
 * link:wiki/arduino[Arduino]
 * link:wiki/raspberry_pi[Raspberry Pi]
 * link:wiki/sensors[各种传感器和电子零件]
+* link:wiki/robots[机器人和智能车相关]
 
 == 编程相关 [[progamming]]
 
