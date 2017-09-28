@@ -21,9 +21,43 @@ NOTE: 对于4环电阻，前2环是读数，5环电阻，前3环是读数。倒�
 
 === MCP23017 GPIO扩展芯片
 
+16个GPIO口的I2C扩展芯片。
+
 * http://www.microchip.com/wwwproducts/en/MCP23017
 
 image::images/sensors/MCP23017.png[alt="MCP23017"] 
+
+=== PCF8574A
+
+8个GPIO口的I2C扩展芯片。
+
+* https://www.nxp.com/products/interfaces/ic-bus/ic-general-purpose-i-o/remote-8-bit-i-o-expander-for-icbus-with-interrupt:PCF8574_74A
+
+image::images/sensors/PCF8574.jpg[]
+
+* 特性
++
+[options="header,autowidth"]
+|===
+| 项目    | 说明
+| I2C频率 | 100kHz
+| 电压    | 2.5V-6V
+| 电流    | ≦ 80mA
+|===
+
+* 设备地址
++
+|===
+| 0 | 1 | 1 | 1 | A2 | A1 | A0 | R/W
+|===
++
+NOTE: A2/A1/A0可以通过高、低电平进行选择
++
+NOTE: R/W位为1表示读，0表示写
+
+* INT中断
++
+低电平表示中断
 
 == 显示输出模块
 
@@ -308,7 +342,7 @@ image::images/sensors/TB6612FNG-Module.jpg[]
 +
 image::images/sensors/TB6612FNG-Module_wiring.png[]
 
-* 指标
+* 特性
 +
 [options="header,autowidth"]
 |===
