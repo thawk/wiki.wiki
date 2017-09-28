@@ -27,6 +27,49 @@ NOTE: 对于4环电阻，前2环是读数，5环电阻，前3环是读数。倒�
 
 image::images/sensors/MCP23017.png[alt="MCP23017"] 
 
+* 寄存器
++
+[cols="3",options="autowidth"]
+|===
+2+h| Address   .2+h| Access to
+h| IOCON.BANK = 1 h| IOCON.BANK = 0
+| 00h | 00h | IODIRA
+| 10h | 01h | IODIRB
+| 01h | 02h | IPOLA
+| 11h | 03h | IPOLB
+| 02h | 04h | GPINTENA
+| 12h | 05h | GPINTENB
+| 03h | 06h | DEFVALA
+| 13h | 07h | DEFVALB
+| 04h | 08h | INTCONA
+| 14h | 09h | INTCONB
+| 05h | 0Ah | IOCON
+| 15h | 0Bh | IOCON
+| 06h | 0Ch | GPPUA
+| 16h | 0Dh | GPPUB
+| 07h | 0Eh | INTFA
+| 17h | 0Fh | INTFB
+| 08h | 10h | INTCAPA
+| 18h | 11h | INTCAPB
+| 09h | 12h | GPIOA
+| 19h | 13h | GPIOB
+| 0Ah | 14h | OLATA
+| 1Ah | 15h | OLATB
+|===
++
+NOTE: IOCON.BANK=0是8bit Mode，1是16bit mode
+
+* 设备地址
++
+[options="autowidth"]
+|===
+| 0 | 1 | 0 | 0 | A2 | A1 | A0 | R/W
+|===
++
+NOTE: A2/A1/A0可以通过高、低电平进行选择
++
+NOTE: R/W位为1表示读，0表示写
+
 === PCF8574A
 
 8个GPIO口的I2C扩展芯片。
@@ -47,6 +90,7 @@ image::images/sensors/PCF8574.jpg[]
 
 * 设备地址
 +
+[options="autowidth"]
 |===
 | 0 | 1 | 1 | 1 | A2 | A1 | A0 | R/W
 |===
