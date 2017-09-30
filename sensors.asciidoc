@@ -240,6 +240,55 @@ image::images/sensors/ir_receiver_wiring.jpg[]
 image::images/sensors/MPU6050.jpg[]
 
 * 电压：2.5V/3.0V/3.3V
+* I2C总线地址：0x68
+
+https://zhuanlan.zhihu.com/p/20082486[Arduino教程：MPU6050的数据获取、分析与处理]
+
+==== 介绍
+
+* MPU6050是一种非常流行的空间运动传感器芯片，可以获取器件当前的三个加速度分量和三个旋转角速度。
+
+* MPU6050芯片内自带了一个数据处理子模块DMP，已经内置了滤波算法，在许多应用中使用DMP输出的数据已经能够很好的满足要求。
+
+* MPU6050芯片使用I2C总线协议。
+
+==== 数据格式
+
+===== 主要数据寄存器（每个都是双字节）
+
+[options="header,autowidth"]
+|===
+| 地址 | 用途
+| 0x3B | 加速度计的X轴分量ACC_X
+| 0x3D | 加速度计的Y轴分量ACC_Y
+| 0x3F | 加速度计的Z轴分量ACC_Z
+| 0x41 | 当前温度TEMP
+| 0x43 | 绕X轴旋转的角速度GYR_X
+| 0x45 | 绕Y轴旋转的角速度GYR_Y
+| 0x47 | 绕Z轴旋转的角速度GYR_Z 
+|===
+
+===== 坐标系
+
+MPU6050芯片的坐标系是这样定义的：令芯片表面朝向自己，将其表面文字转至正确角度，此时，以芯片内部中心为原点，水平向右的为X轴，竖直向上的为Y轴，指向自己的为Z轴。
+
+image::images/sensors/MPU6050-coordinate.jpg[]
+
+===== 数据含义
+
+* 加速度计的三轴分量ACC_X、ACC_Y和ACC_Z均为16位有符号整数，分别表示器件在三个轴向上的加速度，取负值时加速度沿座标轴负向，取正值时沿正向。
++
+NOTE: 加速度代表的是芯片本身的加速度，因此静止情况下，可以理解为芯片本身有一个向上的1G加速度，正好抵销了重力加速度，因此读取为向上的正值。
+
+* 三个加速度分量均以重力加速度g的倍数为单位，倍率可以通过寄存器ACCEL_CONFIG（0x1C）进行设置，有4个可选倍率：2g、4g、8g、16g。
++
+以ACC_X为例，若倍率设定为2g（默认），则意味着ACC_X取最小值-32768时，当前加速度为沿X轴正方向2倍的重力加速度；若设定为4g，取-32768时表示沿X轴正方向4倍的重力加速度，以此类推。
++
+显然，倍率越低精度越好，倍率越高表示的范围越大，这要根据具体的应用来设定。
+
+* 计算公式（倍率为4g）
++
+a~x~ = 4g * ACC_X / 32768
 
 ==== 初始化时要配置的寄存器
 
@@ -311,57 +360,88 @@ image::images/sensors/MPU6050.jpg[]
 |===
 2+h| Addr .2+h| Register Name .2+h| Serial I/F .2+h| Bit7 .2+h| Bit6 .2+h| Bit5 .2+h| Bit4 .2+h| Bit3 .2+h| Bit2 .2+h| Bit1 .2+h| Bit0
 h| (Hex) h| (Dec) 
-| 3B | 59  | ACCEL_XOUT_H     | R   8+| ACCEL_XOUT[15:8]
-| 3C | 60  | ACCEL_XOUT_L     | R   8+| ACCEL_XOUT[7:0]
-| 3D | 61  | ACCEL_YOUT_H     | R   8+| ACCEL_YOUT[15:8]
-| 3E | 62  | ACCEL_YOUT_L     | R   8+| ACCEL_YOUT[7:0]
-| 3F | 63  | ACCEL_ZOUT_H     | R   8+| ACCEL_ZOUT[15:8]
-| 40 | 64  | ACCEL_ZOUT_L     | R   8+| ACCEL_ZOUT[7:0]
-| 41 | 65  | TEMP_OUT_H       | R   8+| TEMP_OUT[15:8]
-| 42 | 66  | TEMP_OUT_L       | R   8+| TEMP_OUT[7:0]
-| 43 | 67  | GYRO_XOUT_H      | R   8+| GYRO_XOUT[15:8]
-| 44 | 68  | GYRO_XOUT_L      | R   8+| GYRO_XOUT[7:0]
-| 45 | 69  | GYRO_YOUT_H      | R   8+| GYRO_YOUT[15:8]
-| 46 | 70  | GYRO_YOUT_L      | R   8+| GYRO_YOUT[7:0]
-| 47 | 71  | GYRO_ZOUT_H      | R   8+| GYRO_ZOUT[15:8]
-| 48 | 72  | GYRO_ZOUT_L      | R   8+| GYRO_ZOUT[7:0]
-| 49 | 73  | EXT_SENS_DATA_00 | R   8+| EXT_SENS_DATA_00[7:0]
-| 4A | 74  | EXT_SENS_DATA_01 | R   8+| EXT_SENS_DATA_01[7:0]
-| 4B | 75  | EXT_SENS_DATA_02 | R   8+| EXT_SENS_DATA_02[7:0]
-| 4C | 76  | EXT_SENS_DATA_03 | R   8+| EXT_SENS_DATA_03[7:0]
-| 4D | 77  | EXT_SENS_DATA_04 | R   8+| EXT_SENS_DATA_04[7:0]
-| 4E | 78  | EXT_SENS_DATA_05 | R   8+| EXT_SENS_DATA_05[7:0]
-| 4F | 79  | EXT_SENS_DATA_06 | R   8+| EXT_SENS_DATA_06[7:0]
-| 50 | 80  | EXT_SENS_DATA_07 | R   8+| EXT_SENS_DATA_07[7:0]
-| 51 | 81  | EXT_SENS_DATA_08 | R   8+| EXT_SENS_DATA_08[7:0]
-| 52 | 82  | EXT_SENS_DATA_09 | R   8+| EXT_SENS_DATA_09[7:0]
-| 53 | 83  | EXT_SENS_DATA_10 | R   8+| EXT_SENS_DATA_10[7:0]
-| 54 | 84  | EXT_SENS_DATA_11 | R   8+| EXT_SENS_DATA_11[7:0]
-| 55 | 85  | EXT_SENS_DATA_12 | R   8+| EXT_SENS_DATA_12[7:0]
-| 56 | 86  | EXT_SENS_DATA_13 | R   8+| EXT_SENS_DATA_13[7:0]
-| 57 | 87  | EXT_SENS_DATA_14 | R   8+| EXT_SENS_DATA_14[7:0]
-| 58 | 88  | EXT_SENS_DATA_15 | R   8+| EXT_SENS_DATA_15[7:0]
-| 59 | 89  | EXT_SENS_DATA_16 | R   8+| EXT_SENS_DATA_16[7:0]
-| 5A | 90  | EXT_SENS_DATA_17 | R   8+| EXT_SENS_DATA_17[7:0]
-| 5B | 91  | EXT_SENS_DATA_18 | R   8+| EXT_SENS_DATA_18[7:0]
-| 5C | 92  | EXT_SENS_DATA_19 | R   8+| EXT_SENS_DATA_19[7:0]
-| 5D | 93  | EXT_SENS_DATA_20 | R   8+| EXT_SENS_DATA_20[7:0]
-| 5E | 94  | EXT_SENS_DATA_21 | R   8+| EXT_SENS_DATA_21[7:0]
-| 5F | 95  | EXT_SENS_DATA_22 | R   8+| EXT_SENS_DATA_22[7:0]
-| 60 | 96  | EXT_SENS_DATA_23 | R   8+| EXT_SENS_DATA_23[7:0]
-| 63 | 99  | I2C_SLV0_DO      | R/W 8+| I2C_SLV0_DO[7:0]
-| 64 | 100 | I2C_SLV1_DO      | R/W 8+| I2C_SLV1_DO[7:0]
-| 65 | 101 | I2C_SLV2_DO      | R/W 8+| I2C_SLV2_DO[7:0]
-| 66 | 102 | I2C_SLV3_DO      | R/W 8+| I2C_SLV3_DO[7:0]
-| 67 | 103 | I2C_MST_DELAY _CTRL | R/W | DELAY_ES _SHADOW | - | - | I2C_SLV4 _DLY_EN | I2C_SLV3 _DLY_EN | I2C_SLV2 _DLY_EN | I2C_SLV1 _DLY_EN | I2C_SLV0 _DLY_EN
-| 68 | 104 | SIGNAL_PATH_RES ET | R/W | - | - | - | - | - | GYRO _RESET | ACCEL _RESET | TEMP _RESET
-| 6A | 106 | USER_CTRL | R/W | - | FIFO_EN | I2C_MST _EN | I2C_IF _DIS | - | FIFO _RESET | I2C_MST _RESET | SIG_COND _RESET
-| 6B | 107 | PWR_MGMT_1 | R/W | DEVICE _RESET | SLEEP | CYCLE | - | TEMP_DIS 3+| CLKSEL[2:0]
-| 6C | 108 | PWR_MGMT_2 | R/W 2+| LP_WAKE_CTRL[1:0] | STBY_XA | STBY_YA | STBY_ZA | STBY_XG | STBY_YG | STBY_ZG
-| 72 | 114 | FIFO_COUNTH | R/W 8+| FIFO_COUNT[15:8]
-| 73 | 115 | FIFO_COUNTL | R/W 8+| FIFO_COUNT[7:0]
-| 74 | 116 | FIFO_R_W | R/W 8+| FIFO_DATA[7:0]
-| 75 | 117 | WHO_AM_I | R | - 6+| WHO_AM_I[6:1] | -
+| 0D | 13  | SELF_TEST_X         | R/W 3+| XA_TEST[4-2] 5+| XG_TEST[4-0]
+| 0E | 14  | SELF_TEST_Y         | R/W 3+| YA_TEST[4-2] 5+| YG_TEST[4-0]
+| 0F | 15  | SELF_TEST_Z         | R/W 3+| ZA_TEST[4-2] 5+| ZG_TEST[4-0]
+| 10 | 16  | SELF_TEST_A         | R/W 2+| RESERVED 2+| XA_TEST[1-0] 2+| YA_TEST[1-0] 2+| ZA_TEST[1-0]
+| 19 | 25  | SMPLRT_DIV          | R/W 8+| SMPLRT_DIV[7:0]
+| 1A | 26  | CONFIG              | R/W   | - | - 3+| EXT_SYNC_SET[2:0] 3+| DLPF_CFG[2:0]
+| 1B | 27  | GYRO_CONFIG         | R/W   | - | - | - 2+| FS_SEL[1:0] | - | - | -
+| 1C | 28  | ACCEL_CONFIG        | R/W   | XA_ST | YA_ST | ZA_ST 2+| AFS_SEL[1:0] 3+|
+| 23 | 35  | FIFO_EN             | R/W   | TEMP _FIFO_EN | XG _FIFO_EN | YG _FIFO_EN | ZG _FIFO_EN | ACCEL _FIFO_EN | SLV2 _FIFO_EN | SLV1 _FIFO_EN | SLV0 _FIFO_EN
+| 24 | 36  | I2C_MST_CTRL        | R/W   | MULT _MST_EN | WAIT _FOR_ES | SLV_3 _FIFO_EN | I2C_MST _P_NSR 4+| I2C_MST_CLK[3:0]
+| 25 | 37  | I2C_SLV0_ADDR       | R/W   | I2C_SLV0 _RW 7+| I2C_SLV0_ADDR[6:0]
+| 26 | 38  | I2C_SLV0_REG        | R/W 8+| I2C_SLV0_REG[7:0]
+| 27 | 39  | I2C_SLV0_CTRL       | R/W   | I2C_SLV0 _EN | I2C_SLV0 _BYTE_SW | I2C_SLV0 _REG_DIS | I2C_SLV0 _GRP 4+| I2C_SLV0_LEN[3:0]
+| 28 | 40  | I2C_SLV1_ADDR       | R/W   | I2C_SLV1 _RW 7+| I2C_SLV1_ADDR[6:0]
+| 29 | 41  | I2C_SLV1_REG        | R/W 8+| I2C_SLV1_REG[7:0]
+| 2A | 42  | I2C_SLV1_CTRL       | R/W   | I2C_SLV1 _EN | I2C_SLV1 _BYTE_SW | I2C_SLV1 _REG_DIS | I2C_SLV1 _GRP 4+| I2C_SLV1_LEN[3:0]
+| 2B | 43  | I2C_SLV2_ADDR       | R/W   | I2C_SLV2 _RW 7+| I2C_SLV2_ADDR[6:0]
+| 2C | 44  | I2C_SLV2_REG        | R/W 8+| I2C_SLV2_REG[7:0]
+| 2D | 45  | I2C_SLV2_CTRL       | R/W   | I2C_SLV2 _EN | I2C_SLV2 _BYTE_SW | I2C_SLV2 _REG_DIS | I2C_SLV2 _GRP 4+| I2C_SLV2_LEN[3:0]
+| 2E | 46  | I2C_SLV3_ADDR       | R/W   | I2C_SLV3 _RW 7+| I2C_SLV3_ADDR[6:0]
+| 2F | 47  | I2C_SLV3_REG        | R/W 8+| I2C_SLV3_REG[7:0]
+| 30 | 48  | I2C_SLV3_CTRL       | R/W   | I2C_SLV3 _EN | I2C_SLV3 _BYTE_SW | I2C_SLV3 _REG_DIS | I2C_SLV3 _GRP 4+| I2C_SLV3_LEN[3:0]
+| 31 | 49  | I2C_SLV4_ADDR       | R/W   | I2C_SLV4 _RW 7+| I2C_SLV4_ADDR[6:0]
+| 32 | 50  | I2C_SLV4_REG        | R/W 8+| I2C_SLV4_REG[7:0]
+| 33 | 51  | I2C_SLV4_DO         | R/W 8+| I2C_SLV4_DO[7:0]
+| 34 | 52  | I2C_SLV4_CTRL       | R/W   | I2C_SLV4 _EN | I2C_SLV4 _INT_EN | I2C_SLV4 _REG_DIS 5+| I2C_MST_DLY[4:0]
+| 35 | 53  | I2C_SLV4_DI         | R   8+| I2C_SLV4_DI[7:0]
+| 36 | 54  | I2C_MST_STATUS      | R     | PASS_ THROUGH | I2C_SLV4 _DONE | I2C_LOST _ARB | I2C_SLV4 _NACK | I2C_SLV3 _NACK | I2C_SLV2 _NACK | I2C_SLV1 _NACK | I2C_SLV0 _NACK
+| 37 | 55  | INT_PIN_CFG         | R/W   | INT_LEVEL | INT_OPEN | LATCH _INT_EN | INT_RD _CLEAR | FSYNC_ INT_LEVEL | FSYNC _INT_EN | I2C _BYPASS _EN | -
+| 38 | 56  | INT_ENABLE          | R/W   | - | - | - | FIFO _OFLOW _EN | I2C_MST _INT_EN | - | - | DATA _RDY_EN
+| 3A | 58  | INT_STATUS          | R     | - | - | - | FIFO _OFLOW _INT | I2C_MST _INT | - | - | DATA _RDY_INT
+| 3B | 59  | ACCEL_XOUT_H        | R   8+| ACCEL_XOUT[15:8]
+| 3C | 60  | ACCEL_XOUT_L        | R   8+| ACCEL_XOUT[7:0]
+| 3D | 61  | ACCEL_YOUT_H        | R   8+| ACCEL_YOUT[15:8]
+| 3E | 62  | ACCEL_YOUT_L        | R   8+| ACCEL_YOUT[7:0]
+| 3F | 63  | ACCEL_ZOUT_H        | R   8+| ACCEL_ZOUT[15:8]
+| 40 | 64  | ACCEL_ZOUT_L        | R   8+| ACCEL_ZOUT[7:0]
+| 41 | 65  | TEMP_OUT_H          | R   8+| TEMP_OUT[15:8]
+| 42 | 66  | TEMP_OUT_L          | R   8+| TEMP_OUT[7:0]
+| 43 | 67  | GYRO_XOUT_H         | R   8+| GYRO_XOUT[15:8]
+| 44 | 68  | GYRO_XOUT_L         | R   8+| GYRO_XOUT[7:0]
+| 45 | 69  | GYRO_YOUT_H         | R   8+| GYRO_YOUT[15:8]
+| 46 | 70  | GYRO_YOUT_L         | R   8+| GYRO_YOUT[7:0]
+| 47 | 71  | GYRO_ZOUT_H         | R   8+| GYRO_ZOUT[15:8]
+| 48 | 72  | GYRO_ZOUT_L         | R   8+| GYRO_ZOUT[7:0]
+| 49 | 73  | EXT_SENS_DATA_00    | R   8+| EXT_SENS_DATA_00[7:0]
+| 4A | 74  | EXT_SENS_DATA_01    | R   8+| EXT_SENS_DATA_01[7:0]
+| 4B | 75  | EXT_SENS_DATA_02    | R   8+| EXT_SENS_DATA_02[7:0]
+| 4C | 76  | EXT_SENS_DATA_03    | R   8+| EXT_SENS_DATA_03[7:0]
+| 4D | 77  | EXT_SENS_DATA_04    | R   8+| EXT_SENS_DATA_04[7:0]
+| 4E | 78  | EXT_SENS_DATA_05    | R   8+| EXT_SENS_DATA_05[7:0]
+| 4F | 79  | EXT_SENS_DATA_06    | R   8+| EXT_SENS_DATA_06[7:0]
+| 50 | 80  | EXT_SENS_DATA_07    | R   8+| EXT_SENS_DATA_07[7:0]
+| 51 | 81  | EXT_SENS_DATA_08    | R   8+| EXT_SENS_DATA_08[7:0]
+| 52 | 82  | EXT_SENS_DATA_09    | R   8+| EXT_SENS_DATA_09[7:0]
+| 53 | 83  | EXT_SENS_DATA_10    | R   8+| EXT_SENS_DATA_10[7:0]
+| 54 | 84  | EXT_SENS_DATA_11    | R   8+| EXT_SENS_DATA_11[7:0]
+| 55 | 85  | EXT_SENS_DATA_12    | R   8+| EXT_SENS_DATA_12[7:0]
+| 56 | 86  | EXT_SENS_DATA_13    | R   8+| EXT_SENS_DATA_13[7:0]
+| 57 | 87  | EXT_SENS_DATA_14    | R   8+| EXT_SENS_DATA_14[7:0]
+| 58 | 88  | EXT_SENS_DATA_15    | R   8+| EXT_SENS_DATA_15[7:0]
+| 59 | 89  | EXT_SENS_DATA_16    | R   8+| EXT_SENS_DATA_16[7:0]
+| 5A | 90  | EXT_SENS_DATA_17    | R   8+| EXT_SENS_DATA_17[7:0]
+| 5B | 91  | EXT_SENS_DATA_18    | R   8+| EXT_SENS_DATA_18[7:0]
+| 5C | 92  | EXT_SENS_DATA_19    | R   8+| EXT_SENS_DATA_19[7:0]
+| 5D | 93  | EXT_SENS_DATA_20    | R   8+| EXT_SENS_DATA_20[7:0]
+| 5E | 94  | EXT_SENS_DATA_21    | R   8+| EXT_SENS_DATA_21[7:0]
+| 5F | 95  | EXT_SENS_DATA_22    | R   8+| EXT_SENS_DATA_22[7:0]
+| 60 | 96  | EXT_SENS_DATA_23    | R   8+| EXT_SENS_DATA_23[7:0]
+| 63 | 99  | I2C_SLV0_DO         | R/W 8+| I2C_SLV0_DO[7:0]
+| 64 | 100 | I2C_SLV1_DO         | R/W 8+| I2C_SLV1_DO[7:0]
+| 65 | 101 | I2C_SLV2_DO         | R/W 8+| I2C_SLV2_DO[7:0]
+| 66 | 102 | I2C_SLV3_DO         | R/W 8+| I2C_SLV3_DO[7:0]
+| 67 | 103 | I2C_MST_DELAY _CTRL | R/W   | DELAY_ES _SHADOW | - | - | I2C_SLV4 _DLY_EN | I2C_SLV3 _DLY_EN | I2C_SLV2 _DLY_EN | I2C_SLV1 _DLY_EN | I2C_SLV0 _DLY_EN
+| 68 | 104 | SIGNAL_PATH_RES ET  | R/W   | - | - | - | - | - | GYRO _RESET | ACCEL _RESET | TEMP _RESET
+| 6A | 106 | USER_CTRL           | R/W   | - | FIFO_EN | I2C_MST _EN | I2C_IF _DIS | - | FIFO _RESET | I2C_MST _RESET | SIG_COND _RESET
+| 6B | 107 | PWR_MGMT_1          | R/W   | DEVICE _RESET | SLEEP | CYCLE | - | TEMP_DIS 3+| CLKSEL[2:0]
+| 6C | 108 | PWR_MGMT_2          | R/W 2+| LP_WAKE_CTRL[1:0] | STBY_XA | STBY_YA | STBY_ZA | STBY_XG | STBY_YG | STBY_ZG
+| 72 | 114 | FIFO_COUNTH         | R/W 8+| FIFO_COUNT[15:8]
+| 73 | 115 | FIFO_COUNTL         | R/W 8+| FIFO_COUNT[7:0]
+| 74 | 116 | FIFO_R_W            | R/W 8+| FIFO_DATA[7:0]
+| 75 | 117 | WHO_AM_I            | R     | - 6+| WHO_AM_I[6:1] | -
 |===
 
 === LM393 霍尔开关传感器

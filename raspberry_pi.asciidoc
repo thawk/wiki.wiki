@@ -187,9 +187,111 @@ options i2c_bcm2708 baudrate=32000
 
 通过i2cdump指令可导出I2C设备中的所有寄存器内容，例如输入i2cdump -y 1 0x20。
 
+=== i2c-tools
+
+==== i2cdetect
+
+[source,sh]
+----
+# 检查I2C连接到bus#1的哪个地址
+i2cdetect -y 1
+----
+
+==== i2cset
+
+----
+i2cset [-f] [-y] [-m mask] [-r] i2cbus chip-address data-address [value] ... [mode] 
+----
+
+-f::
+Force access to the device even if it is already busy. 
+
+-y::
+Disable interactive mode. 
+
+-m mask::
+如果提供了，会先读取目前的值，再把与mask中非0的位对应的数据写入寄存器。
+
+-r::
+写入后会再读取出来与原来的值进行比较。
+
+i2cbus::
+指定总线。对应`i2cdetect -l`中列出的I2C总线编号或名称。
+
+chip-address::
+芯片在总线上的地址。取值范围为[0x03-0x77]。
+
+data-address::
+要写入的芯片地址。取值范围为[0x00-0xFF]。
+
+value::
+可选，要写入的值。如果不提供，将是一个short-write，对于不同芯片可能有不同的含义。
+
+mode::
+可选，模式。取值如下。
++
+--
+** `b`: 单字节8-bit
+** `w`: 双字节16-bit
+** `s`: SMBus block write。value的数量决定要写入的字节数
+** `i`: I2C block write。value的数量决定要写入的字节数
+** `c`: short write，不写入任何数据。如果不提供value，将自动使用本模式
+--
++
+NOTE: 在除了I2C block write之外的模式中，都可以在`mode`上再附加一个`p`开启`PEC`。
++
+NOTE: 如果不提供`mode`参数，缺省是单字节不开启PEC。
+
+[source,sh]
+----
+# 向bus#0的0x20地址写入一个字节
+i2cset -y 0 0x20 255
+----
+
+==== i2cget
+
+----
+i2cget [-f] [-y] i2cbus chip-address [data-address [mode]] 
+----
+
+-f::
+Force access to the device even if it is already busy. 
+
+-y::
+Disable interactive mode. 
+
+i2cbus::
+指定总线。对应`i2cdetect -l`中列出的I2C总线编号或名称。
+
+chip-address::
+芯片在总线上的地址。取值范围为[0x03-0x77]。
+
+data-address::
+要读取的芯片地址。取值范围为[0x00-0xFF]。
+
+mode::
+可选，模式。取值如下。
++
+--
+** `b`: 单字节8-bit
+** `w`: 双字节16-bit
+** `c`: write byte/read byte transaction
+--
++
+NOTE: 可以在`mode`上再附加一个`p`开启`PEC`。
+
+[source,sh]
+----
+# 从bus#0的0x20地址读取一个字节
+i2cget -y 0 0x20
+----
+
 === 编程
 
-* SMBUS协议的说明： https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/Documentation/i2c/smbus-protocol
+* SMBUS协议的说明
+** https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/Documentation/i2c/smbus-protocol[SMBus Protocol Summary]
+** http://wiki.erazor-zone.de/wiki:linux:python:smbus:doc[i2c python documentation]
+** https://www.acmesystems.it/i2c[Using I2C bus from user space]
 * ``C/{cpp}``可以通过``wiringPi``库访问
 * ``Python``可以通过``python-smbus``访问（属于Archlinux的i2c-tools包）
 
