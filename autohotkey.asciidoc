@@ -32,4 +32,13 @@ toc::[]
 
 === QuickZ
 
+* https://gitee.com/kawvin/quickz2
 * http://git.oschina.net/linxinhong/QuickZ
+
+=== CapslockX
+
+* https://github.com/snomiao/CapslockX
+
+=== 映射Capslock
+
+* https://gist.github.com/Danik/5808330

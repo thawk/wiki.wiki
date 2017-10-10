@@ -42,7 +42,7 @@ I had a sampling rate of about 0.04 seconds and chose a time constant of about 1
 == 算法
 
 
-== 根据3轴加速度计算Roll和Pitch角
+=== 根据3轴加速度计算Roll和Pitch角
 
 https://theccontinuum.com/2012/09/24/arduino-imu-pitch-roll-from-accelerometer/
 

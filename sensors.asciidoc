@@ -569,6 +569,8 @@ h| 75 h| 117 h| WHO_AM_I            | R     | - 6+| WHO_AM_I[6:1] | -
 +
 https://github.com/jrowberg/i2cdevlib/blob/master/Arduino/MPU6050/MPU6050.cpp
 
+* http://www.geekmomprojects.com/mpu-6050-dmp-data-from-i2cdevlib/
+
 === LM393 霍尔开关传感器
 
 === 红外对射传感器
