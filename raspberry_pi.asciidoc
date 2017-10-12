@@ -405,6 +405,11 @@ GPIO.add_event_detect(24, GPIO.FALLING, callback=my_callback)
 GPIO.add_event_detect(24, GPIO.BOTH, callback=my_callback)
 ----
 
+
+=== PiUi
+
+https://github.com/dps/piui
+
 == wiringPi库
 
 需要链接两个库：

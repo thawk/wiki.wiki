@@ -9,6 +9,12 @@
 
 toc::[]
 
+== 智能小车供电
+
+5V 2A 直流升压 USB 模块
+
+http://blog.chenxu.me/post/detail?id=dbace377-7256-4ca9-8747-168c20fad7cc
+
 == 两轮平衡车
 
 * http://blog.sina.com.cn/s/blog_1533ee7160102vnri.html
