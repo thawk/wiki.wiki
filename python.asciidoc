@@ -931,17 +931,17 @@ shutil.move(src, dst):: 移动文件
 
 === os.path
 
-os.path.relpath(path, [start_dir]):: 返回path相对start_dir的路径。start_dir缺省为os.curdir
+``os.path.relpath(path, [start_dir])``:: 返回path相对start_dir的路径。start_dir缺省为os.curdir
 
-os.path.realpath(__file__):: 取当前脚本文件的全路径
+``os.path.realpath(+__file__+)``:: 取当前脚本文件的全路径
 
-os.path.dirname():: 返回路径部分
+``os.path.dirname()``:: 返回路径部分
 
-os.path.basename():: 返回文件名部分
+``os.path.basename()``:: 返回文件名部分
 
-os.path.expanduser():: 展开\~和\~user
+``os.path.expanduser()``:: 展开{tilde}和{tilde}user
 
-os.path.expandvars():: 展开环境变量
+``os.path.expandvars()``:: 展开环境变量
 
 === 算百分比点
 
@@ -1577,16 +1577,15 @@ import numpy as np
 
 ==== 统计
 
-====
+----
 >>> import numpy
 >>> numpy.average([1,2,3])
 2.0
 >>> numpy.sum([1,2,3])
 6
 >>> numpy.std([1,2,3])
-====
-
 ----
+
 ==== concat
 
 [source,python]
