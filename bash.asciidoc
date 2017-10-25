@@ -998,6 +998,23 @@ elif [ -s $ZSH_NAME ]; then
 fi
 ----
 
+=== 把目录下的文件按时间顺序重命名
+
+[source,sh]
+----
+#!/bin/bash
+prefix="YYY"
+i=0
+for file in $(ls -tr)
+do
+    filename=$(basename "$file")
+    extension="${filename##*.}"
+    paddedIndex=$(printf "%06d" $i)
+    mv $file ${prefix}${paddedIndex}.${extension}
+    i=$(($i + 1))
+done
+----
+
 == 其它技巧
 
 === 脚本的追踪与调试

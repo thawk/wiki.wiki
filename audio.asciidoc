@@ -9,7 +9,7 @@
 
 toc::[]
 
-= 把微信的``.silk``文件转换为``mp3``
+= 把微信的``.silk``/``.amr``文件转换为``mp3``
 
 . 对语音进行收藏
 . 在``Tencent/MicroMsg/``下一个很长名字的目录下，有个``favorite``目录，下面有一些数字目录，按修改日期排列，能找到最近收藏的``.silk``文件
@@ -29,6 +29,15 @@ for i in *.silk; do /d/GreenSoft/silk-v3-decoder-master/windows/silk_v3_decoder.
 cat *.silk.pcm > all.pcm
 # 把完整的音频文件转换为mp3
 /d/GreenSoft/silk-v3-decoder-master/windows/ffmpeg.exe -y -f s16le -ar 24000 -ac 1 -i all.pcm all.mp3
+----
+
+Linux下，需要 https://github.com/kn007/silk-v3-decoder ：
+
+[source,sh]
+----
+for i in *.amr; do ~/3rd/silk-v3-decoder/silk/decoder $i ${i%.amr}.pcm; done
+cat *.pcm > all.pcm
+ffmpeg -y -f s16le -ar 24000 -ac 1 -i all.pcm all.mp3
 ----
 
 

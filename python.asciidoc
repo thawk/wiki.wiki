@@ -2014,6 +2014,7 @@ foo  2.529056  0.645875
 [source,python]
 ----
 pd.to_datetime(orders.TransacTime, format='%Y%m%d%H%M%S%f')
+pd.to_datetime(1489541395312290, unit='us')
 pd.to_datetime(1489541395312290*1000)
 pd.to_datetime(1489541395312290*1000).tz_localize(tzlocal.get_localzone())
 ----
@@ -2067,6 +2068,22 @@ import pandas as pd
 
 TIME_ZONE = 'Asia/Shanghai'
 tracked['start'] = pd.to_datetime(tracked['start']).dt.tz_localize('UTC').dt.tz_convert(TIME_ZONE)
+----
+
+==== 判断是否还时区信息
+
+[source,python]
+----
+if dt.tzinfo:
+    # timezone aware
+else:
+----
+
+==== 取当前时间
+
+[source,python]
+----
+now = pd.Timestamp.utcnow()
 ----
 
 ==== 取当前时区
@@ -3532,9 +3549,11 @@ while header:
     (header, payload) = cap.next()
 ----
 
-== scapy
+== pcap解析工具
 
-=== scapy-ssl_tls
+=== scapy
+
+==== scapy-ssl_tls
 
 https://github.com/tintinweb/scapy-ssl_tls
 
@@ -3551,6 +3570,13 @@ tinyec>=0.3.1
 bind_layers(TCP, SSL, sport=7019)
 bind_layers(TCP, SSL, dport=7019)
 ----
+
+=== PyShark
+
+利用tshark进行解包的工具。
+
+* http://kiminewt.github.io/pyshark/
+* https://github.com/KimiNewt/pyshark
 
 == Jupyter Notebook
 
