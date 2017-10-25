@@ -9,7 +9,7 @@
 
 toc::[]
 
-= 把微信的``.silk``/``.amr``文件转换为``mp3``
+== 把微信的``.silk``/``.amr``文件转换为``mp3``
 
 . 对语音进行收藏
 . 在``Tencent/MicroMsg/``下一个很长名字的目录下，有个``favorite``目录，下面有一些数字目录，按修改日期排列，能找到最近收藏的``.silk``文件
@@ -36,8 +36,13 @@ Linux下，需要 https://github.com/kn007/silk-v3-decoder ：
 [source,sh]
 ----
 for i in *.amr; do ~/3rd/silk-v3-decoder/silk/decoder $i ${i%.amr}.pcm; done
-cat *.pcm > all.pcm
-ffmpeg -y -f s16le -ar 24000 -ac 1 -i all.pcm all.mp3
+ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//')" output.mp3
 ----
 
+== 把多个pcm合并
 
+[source,sh]
+----
+ffmpeg -y -f s16le -ar 24000 -ac 1 -i 'concat:YYY000000.pcm|YYY000001.pcm|YYY000002.pcm|YYY000003.pcm|YYY000004.pcm|YYY000005.pcm|YYY000006.pcm|YYY000007.pcm|YYY000008.pcm' output.mp3
+ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//')" output.mp3
+----
