@@ -3242,6 +3242,13 @@ def get_yesterday():
     return  (d-t)
 ----
 
+=== 打印时间段
+
+[source,python]
+----
+time.strftime("%H:%M:%S", time.gmtime(elapsed_time))
+----
+
 === 读取进程ID
 
 [source,python]

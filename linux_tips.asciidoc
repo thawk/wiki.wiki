@@ -381,6 +381,41 @@ sudo systemctl enable <name>
 sudo systemctl enable dhcpcd@eth0
 ----
 
+=== journalctl查看日志
+
+[source,sh]
+----
+# 过滤
+journalctl SYSLOG_IDENTIFIER=router_guard -b 
+----
+
+=== 自动运行自己的脚本
+
+使用指定用户，使用指定的virtualenv运行
+
+. ``/etc/systemd/system/router-guard.service``
++
+[source,ini]
+----
+[Unit]
+Description=What this service does
+
+[Service]
+User=user
+Type=oneshot
+ExecStart=/home/user/.virtualenvs/router_guard/bin/python /home/user/workspace/router_guard/router_guard.py guard
+
+[Install]
+WantedBy=multi-user.target
+----
+
+. 启用
++
+[source,sh]
+----
+sudo systemctl enable router_guard
+----
+
 == 命令行小工具
 
 === 查看当前终端是否支持256色
