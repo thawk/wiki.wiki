@@ -1063,6 +1063,27 @@ PROMPT_COMMAND='RET=$?; if [[ $RET = 0 ]]; then echo -ne "\033[0;32m$RET\033[0m 
 set match-hidden-files off
 ----
 
+=== 解决命令行提示符（PS1）弄乱命令行的问题
+
+https://askubuntu.com/questions/111840/ps1-problem-messing-up-cli
+
+原因：bash认为提示符比实际的长。
+
+解决：把``[``和``]``转义为：``\[``、``\]``。
+
+http://mywiki.wooledge.org/BashFAQ/053
+
+=== 用``tput``取得终端的颜色等转义序列
+
+* http://wiki.bash-hackers.org/scripting/terminalcodes
+
+[source,sh]
+----
+red=$(tput setaf 1)
+reset=$(tput sgr0)
+PS1='\[$red\][\W]\$\[$reset\] '
+----
+
 == Data Science Toolbox 科学数据工具箱
 
 * http://datasciencetoolbox.org/
