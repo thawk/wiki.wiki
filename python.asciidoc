@@ -3447,6 +3447,38 @@ finally:
     CleanUp()
 ----
 
+=== 单元测试中引入被测类
+
+.tests/context.py 
+
+[source,py]
+----
+import os
+import sys
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+import sample
+----
+
+.tests/test_*.py
+
+[source,py]
+----
+from .context import sample
+----
+
+=== Makefile
+
+----
+init:
+    pip install -r requirements.txt
+
+test:
+    py.test tests
+
+.PHONY: init test
+----
+
 == 创建指定值类型的dict
 
 * 使用collections.defaultdict
