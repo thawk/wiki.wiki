@@ -1605,7 +1605,7 @@ df['bar'] = df.bar.map(str) + " is " + df.foo
 
 ==== 列改名
 
-====
+----
 >>> s = pd.Series([1, 2, 3])
 >>> s
 0    1
@@ -1633,7 +1633,7 @@ dtype: int64
 0  1  4
 1  2  5
 2  3  6
-====
+----
 
 rename()的inplace参数决定是否生成新的对象。
 
@@ -1733,7 +1733,7 @@ pd.MultiIndex.from_product
 
 ==== 样例
 
-====
+----
 In [1]: arrays = [['bar', 'bar', 'baz', 'baz', 'foo', 'foo', 'qux', 'qux'],
    ...:           ['one', 'two', 'one', 'two', 'one', 'two', 'one', 'two']]
    ...:
@@ -1773,9 +1773,9 @@ foo    one       1.212112
 qux    one       0.119209
        two      -1.044236
 dtype: float64
-====
+----
 
-====
+----
 In [16]: df = pd.DataFrame(np.random.randn(3, 8), index=['A', 'B', 'C'], columns=index)
 
 In [17]: df
@@ -1785,11 +1785,11 @@ second       one       two       one       two       one       two       one
 A       0.895717  0.805244 -1.206412  2.565646  1.431256  1.340309 -1.170299
 B       0.410835  0.813850  0.132003 -0.827317 -0.076467 -1.187678  1.130127
 C      -1.413681  1.607920  1.024180  0.569605  0.875906 -2.211372  0.974466
-====
+----
 
 ==== 通过pd.set_option()调整MultiIndex显示方式
 
-====
+----
 In [20]: pd.set_option('display.multi_sparse', False)
 
 In [21]: df
@@ -1805,17 +1805,17 @@ second       two
 A      -0.226169
 B      -1.436737
 C      -2.006747
-====
+----
 
 ==== get_level_values 取指定层的索引值
 
-====
+----
 In [23]: index.get_level_values(0)
 Out[23]: Index([u'bar', u'bar', u'baz', u'baz', u'foo', u'foo', u'qux', u'qux'], dtype='object', name=u'first')
 
 In [24]: index.get_level_values('second')
 Out[24]: Index([u'one', u'two', u'one', u'two', u'one', u'two', u'one', u'two'], dtype='object', name=u'second')
-====
+----
 
 ==== 清除names
 
@@ -1828,10 +1828,10 @@ pv_state.index.names = [None, None]
 
 ==== set_levels 修改一层索引的值
 
-====
+----
 In [8]: df.index.set_levels(df.index.levels[1].\
             tz_localize('Etc/GMT-1', ambiguous = 'NaT'),level=1, inplace=True)
-====
+----
 
 ==== 去掉一层索引
 
@@ -1844,7 +1844,7 @@ df.index = df.index.droplevel(2)
 
 可以指定一部分索引值
 
-====
+----
 In [25]: df['bar']
 Out[25]:
 second       one       two
@@ -1865,7 +1865,7 @@ A    0.895717
 B    0.410835
 C   -1.413681
 Name: one, dtype: float64
-====
+----
 
 ==== 调整维度
 
@@ -1879,14 +1879,14 @@ df.sort_index()
 
 [NOTE]
 .应提供所有axes
-====
+----
 可以用`:`说明指定axes选择全部。
 
 [source,python]
 ----
 df.loc[(slice('A1','A3'),.....),:]
 ----
-====
+----
 
 NOTE: `slice(None)`代表选择所有。
 
@@ -2099,7 +2099,7 @@ tzlocal.get_localzone()
 
 ==== 提取匹配串
 
-====
+----
 In [42]: s = pd.Series(["a1a2", "b1", "c1"], ["A", "B", "C"])
 
 In [43]: s
@@ -2126,13 +2126,13 @@ A 0          a     1
   1          a     2
 B 0          b     1
 C 0          c     1
-====
+----
 
 ==== 测试字符串是否匹配
 
 str.contains对应re.search()，不需要全字符串匹配。
 
-====
+----
 In [54]: pattern = r'[a-z][0-9]'
 
 In [55]: pd.Series(['1', '2', '3a', '3b', '03c']).str.contains(pattern)
@@ -2143,11 +2143,11 @@ Out[55]:
 3    False
 4    False
 dtype: bool
-====
+----
 
 str.match对应re.match()，需要全字符串匹配。
 
-====
+----
 In [56]: pd.Series(['1', '2', '3a', '3b', '03c']).str.match(pattern, as_indexer=True)
 Out[56]:
 0    False
@@ -2156,7 +2156,7 @@ Out[56]:
 3    False
 4    False
 dtype: bool
-====
+----
 
 === pivot_table 数据透视表
 
@@ -2268,7 +2268,7 @@ All_A    1458  1472  1718  4648
 ==== hist的每个点的数量
 
 .对于离散点，可以用value_count()
-====
+----
 In [11]: s = pd.Series([1, 1, 2, 1, 2, 2, 3])
 
 In [12]: s.value_counts()
@@ -2277,15 +2277,15 @@ Out[12]:
 1    3
 3    1
 dtype: int64
-====
+----
 
 .对于浮点数，可以取整再groupby
-====
+----
 s.groupby(lambda i: np.floor(2*s[i]) / 2).count()
-====
+----
 
 .直接使用numpy.histogram，可以返回counts和bins
-====
+----
 In [4]: s = Series(randn(100))
 
 In [5]: counts, bins = np.histogram(s)
@@ -2303,7 +2303,7 @@ Out[6]:
  1.939773     0
  2.553317     1
 dtype: int32
-====
+----
 
 .取bins的中点
 [source,python]
