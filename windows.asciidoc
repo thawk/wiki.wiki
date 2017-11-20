@@ -598,3 +598,18 @@ rd /s C:\Windows\CSC
 |Internet Explorer 5.0, 5.0a, 5.0b | _WIN32_IE_IE50 (0x0500)
 |===
 
+
+== 移动关键目录
+
+=== 移动Chrome的profile目录
+
+缺省位于：
+```C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\User Data\\Default```
+
+. 移动上述profile目录到需要的地方，如“C:\\Profiles\\user\\Default”
+. 启动命令改为
++
+```C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe --user-data-dir="C:\\Profiles\\user"```
++
+NOTE: 指定```Default``的上一层目录。
+

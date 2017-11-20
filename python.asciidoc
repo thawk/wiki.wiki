@@ -1642,7 +1642,7 @@ rename()的inplace参数决定是否生成新的对象。
 data.rename(columns={'gdp':'log(gdp)'}, inplace=True)
 ----
 
-==== 个性列值
+==== 修改列值
 
 ----
 w['female'] = w['female'].map({'female': 1, 'male': 0})
@@ -2851,6 +2851,10 @@ def complex(real, imag=0.0):
 === PEP333 Python Web Server Gateway Interface v1.0 (WSGI)
 
 == 常用例程
+
+* Pandas snippets
++
+https://gist.github.com/bsweger/e5817488d161f37dcbd2
 
 === 判断类型
 
