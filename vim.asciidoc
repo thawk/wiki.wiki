@@ -164,6 +164,50 @@ unittest :: 生成Boost.Test单元测试框架
 /**回车 :: 自动展开为Doxygen块注释
 /**< ::  自动展开为 /**< @brief */
 
+== Google编码规范
+
+* https://google.github.io/styleguide/vimscriptguide.xml
+
+=== 移植性
+
+* 字符串使用单引号。
++
+双引号有可能会破坏正则表达式。
+
+* 进行字符串匹配时，使用```={tilde}#```或```={tilde}?```而不是```={tilde}```。
++
+匹配结果可以不受```ignorecast```和```smartcase```的影响。
+
+* 正则表达式前建议加上```{backslash}m{backslash}C```
++
+分别代表```nomagic```和```noignorecase```两个选项。
++
+也可以根据需要指定```{backslash}v```（magic levels）和```{backslash}c```（case sensitivities）。
+
+* 避免不确定性
++
+** 用```normal!```而不是```normal```，后者会收到用户自定义mapping的影响。
+** 避免使用```s[ubstitute]```等会受到用户设置影响的命令。可以用```search()``代替。
+
+* 缩进
+  * 正常：2个空格
+  * 续行：4个空格
+
+* 命名
+  * plugin-names-like-this
+  * FunctionNamesLikeThis
+  * CommandNamesLikeThis
+  * augroup_names_like_this
+  * variable_names_like_this
+
+* 变量作用域前缀
+  * Global variables with g:
+  * Script-local variables with s:
+  * Function arguments with a:
+  * Function-local variables with l:
+  * Vim-predefined variables with v:
+  * Buffer-local variables with b:
+
 == 安装
 
 === 依云版：（含lua，含中文行禁则补丁）

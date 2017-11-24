@@ -1559,6 +1559,28 @@ https://github.com/olgabot/prettyplotlib
 plt.tight_layout()
 ----
 
+==== 使用两条Y轴
+
+[source,python]
+----
+fig, ax1 = plt.subplots()
+ax2 = ax1.twinx()
+----
+
+如果需要把两条轴的图例画在一起：
+
+[source,python]
+----
+fig, ax1 = plt.subplots()
+ax2 = ax1.twinx()
+
+lines = []
+
+lines += ax1.plot(...)
+lines += ax2.plot(...)
+
+ax.legend(lines, [l.get_label() for l in lines], loc=0)
+----
 
 
 === gizeh -- Simple Vector Graphics for Python
