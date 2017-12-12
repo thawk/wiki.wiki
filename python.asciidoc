@@ -2092,6 +2092,16 @@ TIME_ZONE = 'Asia/Shanghai'
 tracked['start'] = pd.to_datetime(tracked['start']).dt.tz_localize('UTC').dt.tz_convert(TIME_ZONE)
 ----
 
+[source,python]
+----
+import pandas as pd
+import tzlocal
+
+# 把时间转换为UTC，但去掉时区信息 tz_convert(None)
+line_time = pd.to_datetime(m.group('datetime')).tz_localize(
+    tzlocal.get_localzone()).tz_convert(None)
+----
+
 ==== 判断是否还时区信息
 
 [source,python]
