@@ -663,6 +663,13 @@ ps -eo comm :: 显示所有进程的程序名，不含参数
 tr -d '[\000-\010][\013-\037]'
 ----
 
+=== 把目录中的文件按时间重命名rename
+
+[source,sh]
+----
+n=0; ls -tr | while read i; do n=$((n+1)); mv -- "$i" "$(printf '%03d' "$n")"_"$i"; done
+----
+
 === peco/percol 交互式的grep
 
 ==== percol
@@ -708,6 +715,14 @@ if [[ ! -x "${bindir}/peco" ]]; then
     echo '"peco" was not successfully installed!' >&2
     exit 2
 fi
+----
+
+=== tar
+
+[source,sh]
+----
+# 不保存路径，提高时间戳的精度
+tar --transform 's/.*\///g' -cjvf ~/storage/downloads/audio.tar.bz2 -H posix
 ----
 
 == 数字进制转换
@@ -5185,6 +5200,8 @@ NOTE:: 可以安装splashy-themes获得更多的theme
 ----
 tmux display-message -p '#S'
 ----
+
+=== true color
 
 == synchronizer 文件同步
 
