@@ -20,7 +20,7 @@ nE7jA%5m
 * http://meo.ws/dnsrec.php
 
 
-== 使用命令行使用
+== 使用命令行
 
 === 基本设置
 
@@ -774,6 +774,63 @@ git clone https://github.com/cokebar/gfwlist2dnsmasq.git $HOME/service/
 
 ----
 @daily umask 002; $HOME/service/gfwlist2dnsmasq/gfwlist2dnsmasq.sh -d 127.0.0.1 -p 5353 -o /mnt/config/openwrt/dnsmasq_list.conf -s gfwlist
+----
+
+== 管理已连接的设备
+
+=== 查看已经连接的WiFi设备
+
+[source,sh]
+----
+iw dev wlan0 station dump
+----
+
+.show_wifi_clients.sh
+
+[source,sh]
+----
+#!/bin/sh
+ 
+# /etc/config/show_wifi_clients.sh
+# Shows MAC, IP address and any hostname info for all connected wifi devices
+# written for openwrt 12.09 Attitude Adjustment
+ 
+echo    "# All connected wifi devices, with IP address,"
+echo    "# hostname (if available), and MAC address."
+echo -e "# IP address\tname\tMAC address"
+# list all wireless network interfaces 
+# (for MAC80211 driver; see wiki article for alternative commands)
+for interface in `iw dev | grep Interface | cut -f 2 -s -d" "`
+do
+  # for each interface, get mac addresses of connected stations/clients
+  maclist=`iw dev $interface station dump | grep Station | cut -f 2 -s -d" "`
+  # for each mac address in that list...
+  for mac in $maclist
+  do
+    # If a DHCP lease has been given out by dnsmasq,
+    # save it.
+    ip="UNKN"
+    host=""
+    ip=`cat /tmp/dhcp.leases | cut -f 2,3,4 -s -d" " | grep $mac | cut -f 2 -s -d" "`
+    host=`cat /tmp/dhcp.leases | cut -f 2,3,4 -s -d" " | grep $mac | cut -f 3 -s -d" "`
+    # ... show the mac address:
+    echo -e "$ip\t$host\t$mac"
+  done
+done
+----
+
+=== 定时阻挡特定IP
+
+----
+config rule
+        option src              lan
+        option dest             wan
+        option src_ip           192.168.1.27
+        option proto            all
+        option start_time       21:00
+        option stop_time        09:00
+        option weekdays         'mon tue wed thu fri'
+        option target           REJECT
 ----
 
 == upnp

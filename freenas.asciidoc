@@ -138,6 +138,14 @@ NOTE: 也有说要运行下面命令的：
 sudo pkg update -f
 ----
 
+=== 解决`Ports Collection support for your FreeBSD version has ended, and no ports are guaranteed to build on this system. Please upgrade to a supported release.`
+
+./etc/make.conf
+
+----
+ALLOW_UNSUPPORTED_SYSTEM=YES
+----
+
 == 处理ROOT MOUNT ERROR
 
 Root of the problem is that the stick was once partitioned with a GUID partition table (GPT). A GPT is written at the beginning of the disk (Primary GPT Header) and at the end of the disk (Secondary GPT Header)! FreeNAS is written to the disk simply by copying blocks with the "dd" command at the beginning of the stick. It writes a Master Boot Record (MBR) Partition Table; this is only at the beginning. Therefore the Secondary GPT Header is kept at the very end of the stick. Now FreeNAS starts to boot fine from the stick but for some reason at some point of the boot process it is suddenly confused about this remaining secondary GPT Header at the end of the stick, resulting in the ROOT MOUNT ERROR problem.
@@ -915,6 +923,255 @@ pkg install git
 git clone https://github.com/seblucas/cops.git /usr/local/www/apache22/data/cops
 ----
 
+== 安装NextCloud
+
+https://forums.freenas.org/index.php?threads/how-to-owncloud-using-nginx-php-fpm-and-mysql.17786/
+
+=== 准备DataSet
+
+* FreeNAS WebUI
+* Storage > Create ZFS Dataset
++
+----
+Dataset Name = cloud_files
+Compression level = lz4
+Enable atime = Off
+----
++
+----
+Dataset Name = cloud_db
+Compression level = zle
+Enable atime = Off
+Record Size = 16K
+----
+
+* 在FreeNAS命令行下运行
++
+[source,sh]
+----
+sudo zfs set primarycache=metadata main/cloud_db
+----
+
+=== 创建Jail
+
+[source,sh]
+----
+sudo iocage -r 11.0-RELEASE --name cloud defaultrouter=172.31.0.253 ip4_addr="bge0|172.31.0.67/24"
+----
+
+.Storage
+
+[source,sh]
+----
+sudo iocage fstab -a cloud /mnt/main/cloud_files
+sudo iocage fstab -a cloud /mnt/main/cloud_db
+sudo iocage fstab -e cloud
+----
+
+改为
+
+----
+/mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
+/mnt/main/cloud_db      /mnt/iocage/jails/cloud/root/var/db/mysql       nullfs  rw      0       0
+----
+
+即
+
+----
+Source = /mnt/main/cloud_files
+Destination = /mnt/files
+----
+
+----
+Source = /mnt/main/cloud_db
+Destination = /var/db/mysql
+----
+
+=== 在Jail中安装软件
+
+在Jail中运行
+
+[source,sh]
+----
+sudo iocage console cloud
+----
+
+[source,sh]
+----
+pkg upgrade
+pkg install nginx mariadb101-server redis php70-bz2 php70-ctype php70-curl php70-dom php70-exif php70-fileinfo php70-filter php70-gd php70-hash php70-iconv php70-intl php70-json php70-mbstring php70-mcrypt php70-pdo_mysql php70-openssl php70-posix php70-session php70-simplexml php70-xml php70-xmlreader php70-xmlwriter php70-xsl php70-wddx php70-zip php70-zlib php70-opcache
+portsnap fetch extract
+make config-recursive install -C /usr/ports/databases/pecl-redis
+make config-recursive install -C /usr/ports/devel/pecl-APCu
+sysrc 'nginx_enable=YES' 'php_fpm_enable=YES' 'mysql_enable=YES' 'redis_enable=YES'
+cp /usr/local/etc/php.ini-production /usr/local/etc/php.ini
+----
+
+=== 各个配置文件
+
+==== /usr/local/etc/nginx/nginx.conf
+
+NOTE: 'worker_processes'可以设为FreeNAS的线程数。
+
+----
+worker_processes 2;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    include      mime.types;
+    default_type  application/octet-stream;
+    sendfile        off;
+    keepalive_timeout  65;
+    gzip off;
+
+    server {
+        root /usr/local/www;
+        location = /robots.txt { allow all; access_log off; log_not_found off; }
+        location = /favicon.ico { access_log off; log_not_found off; }
+        location ^~ /nextcloud {
+            error_page 403 /nextcloud/core/templates/403.php;
+            error_page 404 /nextcloud/core/templates/404.php;
+            location /nextcloud {
+                rewrite ^ /nextcloud/index.php$request_uri;
+            }
+            location ~ ^/nextcloud/(?:build|tests|config|lib|3rdparty|templates|data)/ {
+                deny all;
+            }
+            location ~ ^/nextcloud/(?:\.|autotest|occ|issue|indie|db_|console) {
+                deny all;
+            }
+            location ~ ^/nextcloud/(?:index|remote|public|cron|core/ajax/update|status|ocs/v[12]|updater/.+|ocs-provider/.+|core/templates/40[34])\.php(?:$|/) {
+                fastcgi_split_path_info ^(.+\.php)(/.*)$;
+                include fastcgi_params;
+                fastcgi_pass unix:/var/run/php-fpm.sock;
+                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                fastcgi_param PATH_INFO $fastcgi_path_info;
+                fastcgi_param front_controller_active true;
+                fastcgi_intercept_errors on;
+            }
+            location ~* \.(?:css|js|woff|svg|gif)$ {
+                try_files $uri /nextcloud/index.php$request_uri;
+                add_header Cache-Control max-age=15778463;
+            }
+            location ~* \.(?:png|html|ttf|ico|jpg|jpeg)$ {
+                try_files $uri /nextcloud/index.php$request_uri;
+            }
+
+        }
+    }
+}
+----
+
+==== /usr/local/etc/php.ini
+
+增加或修改php.ini中的以下行：
+
+[source,ini]
+----
+cgi.fix_pathinfo=0
+date.timezone = Asia/Shanghai
+apc.enable_cli=1
+----
+
+==== /usr/local/etc/php-fpm.d/www.conf
+
+增加或修改www.conf中的以下行：
+
+[source,ini]
+----
+listen = /var/run/php-fpm.sock
+listen.owner = www
+listen.group = www
+env[PATH] = /usr/local/bin:/usr/bin:/bin
+----
+
+==== /usr/local/etc/my.cnf
+
+----
+[server]
+skip-networking
+skip-name-resolve
+expire_logs_days = 1
+innodb_flush_method = O_DIRECT
+skip-innodb_doublewrite
+innodb_flush_log_at_trx_commit = 2
+innodb_file_per_table
+----
+
+==== /usr/local/etc/redis.conf
+
+增加或修改redis.conf中的以下行：
+
+----
+port 0
+unixsocket /tmp/redis.sock
+unixsocketperm 777
+----
+
+=== 创建数据库，启动Web服务
+
+[source,sh]
+----
+service nginx start && service php-fpm start && service mysql-server start && service redis start
+mysql -e "CREATE DATABASE nextcloud;"
+mysql -e "GRANT ALL PRIVILEGES ON nextcloud.* TO 'ocuser'@'localhost' IDENTIFIED BY 'ocpass';"
+mysql -e "FLUSH PRIVILEGES;"
+mysql_secure_installation
+----
+
+=== 安装nextcloud
+
+[source,sh]
+----
+fetch https://download.nextcloud.com/server/releases/latest.tar.bz2
+tar xvf latest.tar.bz2 -C /usr/local/www
+chown -R www:www /usr/local/www/nextcloud /mnt/files
+rm latest.tar.bz2
+----
+
+=== 设置定时任务
+
+[source,sh]
+----
+crontab -u www -e
+----
+
+----
+*/15 * * * * /usr/local/bin/php -f /usr/local/www/nextcloud/cron.php
+----
+
+=== 在nextcloud界面上进行设置
+
+----
+Data folder = /mnt/files
+Database user = ocuser
+Database password = ocpass
+Database name = nextcloud
+Database host = localhost:/tmp/mysql.sock
+----
+
+=== 在Jail的命令行中设置
+
+[source,sh]
+----
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.local --value="\OC\Memcache\APCu"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.locking --value="\OC\Memcache\Redis"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis host --value="/tmp/redis.sock"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis port --value=0 --type=integer'
+----
+
+=== 额外配置
+
+==== 让搜索引擎不索引本站点
+
+[source,sh]
+----
+ln -s /usr/local/www/nextcloud/robots.txt /usr/local/www
+----
+
 == rsync同步
 
 [source,sh]
@@ -1000,6 +1257,16 @@ pw useradd git -u 1004 -d /mnt -g git -s /usr/local/bin/git-shell
 ----
 
 == Jails
+
+=== 用`iocage`管理jails
+
+[source,sh]
+----
+# 获取新的模板
+sudo iocage fetch
+# 查看已经下载的Release
+sudo iocage list -r
+----
 
 === Jail模板（Jail Template）
 
