@@ -1432,6 +1432,16 @@ pw useradd git -u 1004 -m -g git
 
 /var/db/resilio
 
+=== 使用zerotier
+
+[source,sh]
+----
+pkg install zerotier
+sysrc zerotier_enable=YES
+service zerotier start
+zerotier-cli join 17d709436c2e5dc2
+----
+
 == subsonic
 
 === 破解license
