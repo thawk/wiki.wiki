@@ -1071,9 +1071,11 @@ http {
 
 [source,ini]
 ----
+post_max_size = 0
+upload_max_filesize = 16G
 cgi.fix_pathinfo=0
 date.timezone = Asia/Shanghai
-apc.enable_cli=1
+opcache.enable_cli=1
 ----
 
 ==== /usr/local/etc/php-fpm.d/www.conf
