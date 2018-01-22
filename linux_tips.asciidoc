@@ -2502,6 +2502,18 @@ makepkg --skippgpcheck
 sudo pacman -U pacaur*.tar.xz --noconfirm
 ----
 
+== snap
+
+http://snapcraft.io
+
+=== 在ArchLinux下安装
+
+[source,sh]
+----
+sudo yaourt -S snapd
+sudo systemctl enable --now snapd.socket
+----
+
 == cdrecord
 
 .package
