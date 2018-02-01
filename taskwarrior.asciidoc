@@ -93,7 +93,7 @@ pkg install taskd
 [source,sh]
 ----
 taskd_enable="YES"
-taskd_datadir="/var/taskd"
+taskd_datadir="/var/db/taskd"
 ----
 
 . 生成相关证书
@@ -176,7 +176,8 @@ urgency.user.tag.maybe.coefficient=-100.0
 task rc.list.all.projects=1 projects
 task rc.list.all.projects=1 _projects
 task _unique project
-----o
+----
+
 == 同步
 
 === FreeCinc.com
