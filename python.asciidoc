@@ -1473,6 +1473,11 @@ plt.gca().yaxis.set_major_formatter(plt.FuncFormatter('{0}%'.format))
 ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter('{:,}'))
 ----
 
+[source,python]
+----
+ax.yaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M:%S.%f"))
+----
+
 ==== 为X轴指定为日期格式，解决seaborn等没有正确显示X轴的问题
 
 [source,python]
@@ -2064,6 +2069,15 @@ td.astype('timedelta64[us]')
 [source,python]
 ----
 all['OpenTime'] = all['OpenTime'].map(pd.datetime.time)
+----
+
+==== time转换为datetime
+
+[source,python]
+----
+all['datetime'] = all['time'].apply(
+    lambda t: pd.datetime.combine(datetime.date.today(), t)
+    )
 ----
 
 ==== 取时间部分
