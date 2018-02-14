@@ -1,0 +1,28 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Binary二进制文件处理
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== Kaitai Struct
+
+* http://kaitai.io/
+
+包含：
+
+. ``.ksy``语言，用于进行结构描述
+. 编译器，把``.ksy``翻译为多种语言的代码
+. WebIDE，可视化分析数据结构
+. Visualizer
+. 一系列常见格式的定义
+
+== Construct
+
+Python的库。
+
+https://github.com/construct/construct
