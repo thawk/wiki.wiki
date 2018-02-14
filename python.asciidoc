@@ -3529,6 +3529,20 @@ test:
 .PHONY: init test
 ----
 
+=== 判断一个IP地址是否在指定网段
+
+[source,py]
+----
+import socket,struct
+
+def addressInNetwork(ip,net):
+   "Is an address in a network"
+   ipaddr = struct.unpack('L',socket.inet_aton(ip))[0]
+   netaddr,bits = net.split('/')
+   netmask = struct.unpack('L',socket.inet_aton(netaddr))[0] & ((2L<<int(bits)-1) - 1)
+   return ipaddr & netmask == netmask
+----
+
 == 创建指定值类型的dict
 
 * 使用collections.defaultdict
