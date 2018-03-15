@@ -2334,7 +2334,86 @@ sudo pkg install ca_root_nss
 
 == 虚拟机
 
+=== 11.1以上，直接安装RancherOS
+
+* 安装虚拟机
++
+http://doc.freenas.org/11/vms.html#docker-rancher-vm
+
+** 准备一个``vm-storage`` dataset
+** 在VMs页面增加虚拟机
++
+[cols="2*", options="header"]
+|===
+| 项目         | 取值
+| VM Type      | Docker VM
+| Name         | RancherUI
+| Description  | Rancher UI VM
+| Virtual CPUs | 1
+| Memory Size  | 2048 (2G)
+| Autostart    | checked
+|===
+
+** 修改虚拟机的硬盘设置
++
+在``Devices``中，编辑``RAW``设备
++
+[cols="2*", options="header"]
+|===
+| 项目      | 取值
+| Raw File  | 浏览到准备好的``vm-storage`` dataset，并在最后加上``/rancherui.img``形成完成的文件名。
+| Disk boot | checked
+| Password  | 输入rancher用户要使用的登录密码
+| Disk size | 20G
+|===
+
+* 安装``RancherOS``
+** 启动虚拟机
+** 安装``Rancher``服务
+*** 在虚拟机列表的``Info``栏查看虚拟机的``Com Port``，如``/dev/nmdm3B``
+*** 通过控制台连接到虚拟机
++
+[source,sh]
+----
+cu -l /dev/nmdm3B
+----
++
+如果没有显示``rancher login:``提示信息，可以敲回车。
++
+用户名为``rancher``，密码为在``Raw``设备画面设置的密码。
+
+*** 在虚拟机中安装``rancher``服务
++
+[source,sh]
+----
+sudo docker run -d --restart=unless-stopped -p 8080:8080 rancher/server
+----
+
+*** 查看虚拟机的地址
++
+[source,sh]
+----
+ifconfig eth0 | grep 'inet addr'
+----
+
+** 配置``Rancher``
+*** 打开管理页面，地址为上面查到的虚拟机地址，端口为8080
+*** 增加要管理的主机
++
+点击``Add a host``，填写与上面相同的IP和端口
+
+=== 连接到VM上
+
+在VM列表中，``Info``列提供了``Com Port``，如``/dev/nmdm1B``。通过以下命令可以进行连接：
+
+[source,sh]
+----
+cu -l /dev/nmdm1B
+----
+
 === 用iohyve安装rancheros
+
+IMPORTANT:: FreeNAS 11.1以上已经不需要这样做
 
 由于FreeNAS 11的GUI创建的虚拟机只支持UEFI启动，而RancherOS的ISO不支持UEFI启动，因此只能在命令行下通过iohyve安装。
 
