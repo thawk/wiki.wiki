@@ -359,6 +359,14 @@ EOS
 ** **Parameters**: /Single -cmd cmd
 ** **Start path**: 留空，使用当前路径
 
+== OpenVPN
+
+OpenVPN GUI的快捷方式
+
+----
+"C:\Program Files\OpenVPN\bin\openvpn-gui.exe" --connect home.ovpn --config_dir e:\local\vpn
+----
+
 == 增加Windows启动时要启动的应用
 
 `Win-R`，运行`shell:Startup`可以打开StartUp文件夹。
