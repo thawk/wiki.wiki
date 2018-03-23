@@ -1270,6 +1270,17 @@ sudo iocage fetch
 sudo iocage list -r
 ----
 
+----
+sudo iocage fstab -a cloud /mnt/main/cloud_files
+sudo iocage fstab -e cloud
+----
+
+改为
+
+----
+/mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
+----
+
 === Jail模板（Jail Template）
 
 可到官方下载网站找到官方提供的模板：
