@@ -3535,7 +3535,7 @@ test:
 ----
 import socket,struct
 
-def addressInNetwork(ip,net):
+def ip_in_network(ip,net):
    "Is an address in a network"
    ipaddr = struct.unpack('L',socket.inet_aton(ip))[0]
    netaddr,bits = net.split('/')

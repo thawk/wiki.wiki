@@ -263,6 +263,25 @@ mntroot rw
 0 23 * * * lipc-set-prop com.lab126.cmd wirelessEnable 0
 ----
 
+
+== 升级固件后的操作
+
+* 重新安装几个插件
+
+** 下载地址
+
+*** KPVBooklet
++
+https://github.com/koreader/kpvbooklet/releases
+
+*** USBNetwork以及Screen Save、Fonts
++
+https://www.mobileread.com/forums/showthread.php?t=225030
+
+** 把bin文件拷贝到Kindle的``mrpackages``目录下
+
+** 弹出Kindle，通过``KUAL`` - ``Helper+`` -  ``MR Package Installer``进行安装
+
 == 其它相关软件
 
 === https://www.clippings.io/ 管理笔记
