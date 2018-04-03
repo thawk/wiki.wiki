@@ -1,0 +1,18 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Docker
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== git
+
+[source,sh]
+----
+alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
+----
+

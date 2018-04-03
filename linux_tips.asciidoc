@@ -725,6 +725,11 @@ fi
 tar --transform 's/.*\///g' -cjvf ~/storage/downloads/audio.tar.bz2 -H posix
 ----
 
+=== 从模板创建项目
+
+Documentation: https://cookiecutter.readthedocs.io
+GitHub: https://github.com/audreyr/cookiecutter
+
 == 数字进制转换
 
 === 设置bc的输出精度

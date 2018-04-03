@@ -2400,11 +2400,14 @@ cu -l /dev/nmdm3B
 sudo docker run -d --restart=unless-stopped -p 8080:8080 rancher/server
 ----
 
-*** 查看虚拟机的地址
+*** 设置虚拟机的地址
 +
 [source,sh]
 ----
-ifconfig eth0 | grep 'inet addr'
+sudo ros config set rancher.network.interfaces.eth0.address 172.31.0.70/24
+sudo ros config set rancher.network.interfaces.eth0.gateway 172.31.0.253
+sudo ros config set rancher.network.interfaces.eth0.mtu 1500
+sudo ros config set rancher.network.interfaces.eth0.dhcp false
 ----
 
 ** 配置``Rancher``
