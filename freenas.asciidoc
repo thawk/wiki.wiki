@@ -2343,6 +2343,15 @@ pkg set -o lang/perl5.14:lang/perl5.16
 sudo pkg install ca_root_nss
 ----
 
+== 实用软件
+
+=== 解压zip，可以指定编码
+
+[source,sh]
+----
+unar -e GB18030 zip.zip
+----
+
 == 虚拟机
 
 === 11.1以上，直接安装RancherOS
