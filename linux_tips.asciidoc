@@ -5310,3 +5310,34 @@ hb-shape /usr/share/fonts/truetype/ubuntu-font-family/Ubuntu-R.ttf `echo -ne "\u
 find . -name "*.ttf" | while read f; do hb-shape "$f" ? | grep -vq "notdef" && echo "$f"; done
 find . -name "*.ttf" | while read f; do hb-shape "$f" `echo -ne "\u2632"` | grep -vq "notdef" && echo "$f"; done
 ----
+== Go软件
+
+[source,sh]
+----
+go get github.com/user/repo
+----
+
+=== pet 保存命令行命令并同步到gist的工具
+
+[source,sh]
+----
+go get github.com/knqyf263/pet
+----
+
+.配置
+
+[source,sh]
+----
+pet configure
+----
+
+到 https://github.com/settings/tokens/new 获取一个范围仅限于`Gist`的`Access Token`，填写到配置的`access_token`项。
+
+`gist_id` 填写Gist的ID。
+
+=== fzf
+
+[source,sh]
+----
+go get github.com/junegunn/fzf
+----
