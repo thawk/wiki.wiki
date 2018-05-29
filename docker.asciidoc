@@ -16,3 +16,12 @@ toc::[]
 alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
 ----
 
+
+== Rancher
+
+=== 升级RancherOS
+
+[source,sh]
+----
+sudo ros os upgrade
+----

@@ -2445,6 +2445,8 @@ IMPORTANT:: FreeNAS 11.1以上已经不需要这样做
 
 [source,sh]
 ----
+# rancheros的下载地址： https://releases.rancher.com/os/latest/rancheros.iso
+
 # 在指定pool下创建iohyve pool并建立相应的mount
 sudo iohyve setup pool=main kmod=1 net=bge0
 
