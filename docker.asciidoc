@@ -19,9 +19,102 @@ alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
 
 == Rancher
 
+=== 在FreeNAS上，通过iohyve安装RancherOS
+
+由于FreeNAS 11的GUI创建的虚拟机只支持UEFI启动，而RancherOS的ISO不支持UEFI启动，因此只能在命令行下通过iohyve安装。
+
+* https://forums.freenas.org/index.php?resources/how-to-rancheros-on-freenas-11-0.50/
+* https://forums.freenas.org/index.php?threads/howto-freenas-11-rancheros-docker-and-portainer.54595/
+
+==== 安装
+
+[source,sh]
+----
+# rancheros的下载地址： https://releases.rancher.com/os/latest/rancheros.iso
+
+# 在指定pool下创建iohyve pool并建立相应的mount
+sudo iohyve setup pool=main kmod=1 net=bge0
+
+# 把iso拷贝到iohyve内部存储上
+sudo iohyve cpiso /mnt/main/media/softwares/linux_iso/rancheros.iso
+# 或者直接下载
+#sudo iohyve fetch https://releases.rancher.com/os/latest/rancheros.iso
+
+# 创建虚拟机，2G硬盘
+sudo iohyve create RancherOS 2G
+sudo iohyve set RancherOS loader=grub-bhyve ram=2G cpu=1 os=debian boot=1
+----
+
+[source,sh]
+----
+# 安装操作系统
+sudo iohyve install RancherOS rancheros.iso
+----
+
+在另一个窗口运行命令，打开虚拟机的控制台，配置GRUB
+
+[source,sh]
+----
+sudo iohyve console RancherOS
+----
+
+在控制台上按回车，在GRUB提示符下输入：
+
+[source]
+----
+grub> set root=(cd0,msdos1)
+grub> linux /boot/vm<TAB> ro rancher.password=rancher
+grub> initrd /boot/initrd<TAB>
+grub> boot
+----
+
+==== 加上一个专用的卷
+
+. 创建一个zvol：
++
+----
+main/vdisks/docker : 20G
+----
+
+. 
+[source,sh]
+----
+sudo iohyve set RancherOS pcidev:1=ahci-hd,/dev/zvol/main/vdisks/docker
+----
+
+[[configure_rancher]]
+=== 配置Rancher
+
+* 设置虚拟机的地址
++
+[source,sh]
+----
+sudo ros config set rancher.network.interfaces.eth0.address 172.31.0.70/24
+sudo ros config set rancher.network.interfaces.eth0.gateway 172.31.0.253
+sudo ros config set rancher.network.interfaces.eth0.mtu 1500
+sudo ros config set rancher.network.interfaces.eth0.dhcp false
+#  重启生效
+sudo reboot
+----
+
+* 在虚拟机中安装``rancher``服务
++
+[source,sh]
+----
+sudo docker run -d --restart=unless-stopped -p 80:80 -p 443:443 rancher/rancher
+----
+
+* 配置``Rancher``
+** 打开管理页面，地址为上面查到的虚拟机地址，端口为8080
+** 增加要管理的主机
++
+点击``Add a host``，填写与上面相同的IP和端口
+
 === 升级RancherOS
 
 [source,sh]
 ----
 sudo ros os upgrade
 ----
+
+[[iohyve_rancheros]]

@@ -2402,28 +2402,9 @@ cu -l /dev/nmdm3B
 +
 用户名为``rancher``，密码为在``Raw``设备画面设置的密码。
 
-*** 在虚拟机中安装``rancher``服务
-+
-[source,sh]
-----
-sudo docker run -d --restart=unless-stopped -p 8080:8080 rancher/server
-----
+*** 配置rancher
 
-*** 设置虚拟机的地址
-+
-[source,sh]
-----
-sudo ros config set rancher.network.interfaces.eth0.address 172.31.0.70/24
-sudo ros config set rancher.network.interfaces.eth0.gateway 172.31.0.253
-sudo ros config set rancher.network.interfaces.eth0.mtu 1500
-sudo ros config set rancher.network.interfaces.eth0.dhcp false
-----
-
-** 配置``Rancher``
-*** 打开管理页面，地址为上面查到的虚拟机地址，端口为8080
-*** 增加要管理的主机
-+
-点击``Add a host``，填写与上面相同的IP和端口
+参见 <<docker#configure_rancher>>
 
 === 连接到VM上
 
@@ -2436,52 +2417,7 @@ cu -l /dev/nmdm1B
 
 === 用iohyve安装rancheros
 
-IMPORTANT:: FreeNAS 11.1以上已经不需要这样做
-
-由于FreeNAS 11的GUI创建的虚拟机只支持UEFI启动，而RancherOS的ISO不支持UEFI启动，因此只能在命令行下通过iohyve安装。
-
-* https://forums.freenas.org/index.php?resources/how-to-rancheros-on-freenas-11-0.50/
-* https://forums.freenas.org/index.php?threads/howto-freenas-11-rancheros-docker-and-portainer.54595/
-
-[source,sh]
-----
-# rancheros的下载地址： https://releases.rancher.com/os/latest/rancheros.iso
-
-# 在指定pool下创建iohyve pool并建立相应的mount
-sudo iohyve setup pool=main kmod=1 net=bge0
-
-# 把iso拷贝到iohyve内部存储上
-sudo iohyve cpiso /mnt/main/media/softwares/linux_iso/rancheros-1.0.4.iso
-# 或者直接下载
-#sudo iohyve fetch https://releases.rancher.com/os/latest/rancheros.iso
-
-# 创建虚拟机
-sudo iohyve create docker_host 1G
-sudo iohyve set docker_host loader=grub-bhyve ram=1G cpu=1 os=debian boot=1
-----
-
-[source,sh]
-----
-# 安装操作系统
-sudo iohyve install docker_host rancheros-1.0.4.iso
-----
-
-在另一个窗口运行命令，打开虚拟机的控制台，配置GRUB
-
-[source,sh]
-----
-sudo iohyve console docker_host
-----
-
-在控制台上按回车，在GRUB提示符下输入：
-
-[source]
-----
-grub> set root=(cd0,msdos1)
-grub> linux /boot/vm<TAB> ro rancher.password=rancher
-grub> initrd /boot/initrd<TAB>
-grub> boot
-----
+参见 <<docker#iohyve_rancheros>>
 
 === virtualbox
 
