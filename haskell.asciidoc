@@ -1,0 +1,32 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Haskell技巧
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 参考书
+
+* link:http://learnyouahaskell.com/[Learn You a Haskell for Great Good!]
++
+link:https://github.com/igstan/learn-you-a-haskell-kindle[mobi格式下载]
+
+== 安装
+
+[source,haskell]
+----
+cabal update
+cabal list <模块名称>
+cabal install <模块名称>
+----
+
+== 语言
+
+[source,haskell]
+----
+fromIntegral :: (Integral a, Num b) => a -> b
+----

@@ -28,6 +28,7 @@
 * link:wiki/javascript[Javascript技巧收集]
 * link:wiki/autohotkey[AutoHotkey]
 * link:wiki/C%23技巧收集[C#技巧收集]
+* link:wiki/haskell[Haskell]
 
 [[prog_tech]]
 .编程技巧
