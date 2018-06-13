@@ -351,6 +351,8 @@ v:: verse, keeps line breaks
 asciidoctor -r asciidoctor-diagram graphviz.asciidoc
 ----
 
+如果需要 cisco.router 等图片，需要安装 py27-blockdiagcontrib-cisco
+
 == reveal.js backend
 
 .安装
