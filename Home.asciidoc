@@ -5,9 +5,11 @@
 == 设备相关 [[devices]]
 
 * link:wiki/freenas[FreeNas相关内容]
+* link:wiki/merlin[Merlin梅林固件]
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
-* link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘]
+* link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘(Reddit)]
+* link:wiki/poker_keyboard[iKBC Poker 2键盘]
 
 == 单片机
 

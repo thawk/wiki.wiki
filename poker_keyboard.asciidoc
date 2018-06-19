@@ -1,0 +1,18 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= iKBC Poker 2键盘
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 更改Fn/Pn键的位置
+
+只支持在非默认层变更Fn/Pn键的位置。
+
+打开背面的指拨开关3，按Fn/Pn，再按要设为Fn/Pn键的位置，关闭指拨开关3。
+
+

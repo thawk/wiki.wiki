@@ -1,0 +1,12 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 梅林固件
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+
