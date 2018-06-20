@@ -519,6 +519,11 @@ Takeown /r /f C:\Windows\CSC
 rd /s C:\Windows\CSC
 ----
 
+== 登录时不要求按“``Ctrl-Alt-Delete``”
+
+* 运行 ``netplwiz``
+* 高级 - 安全登录 - 要求用户按``Ctrl-Alt-Delete``
+
 == 禁用Windows的快速启动（fast startup）功能
 
 在快速启动启用时，关机重启后，VesaCrypt/TrueCrypt可能会直接mount，造成不安全。
