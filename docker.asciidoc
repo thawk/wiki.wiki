@@ -26,7 +26,7 @@ alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
 * https://forums.freenas.org/index.php?resources/how-to-rancheros-on-freenas-11-0.50/
 * https://forums.freenas.org/index.php?threads/howto-freenas-11-rancheros-docker-and-portainer.54595/
 
-==== 安装
+==== 创建虚拟机，启动到RancherOS的光盘
 
 [source,sh]
 ----
@@ -67,6 +67,61 @@ grub> linux /boot/vm<TAB> ro rancher.password=rancher
 grub> initrd /boot/initrd<TAB>
 grub> boot
 ----
+
+目前版本用的是：
+
+* /boot/vmlinuz-4.9.80-rancher
+* initrd /boot/initrd-v1.3.0
+
+==== 安装RancherOS到虚拟机中
+
+[source,sh]
+----
+vi cloud-config.yml
+----
+
+[source,yaml]
+----
+# cloud-config
+ssh_authorized_keys:
+  - ssh-rsa <your pubkey here>
+----
+
+[source,sh]
+----
+sudo ros install -c cloud-config.yml -d /dev/sda
+----
+
+重启会失败，这是正常的。
+
+==== 设置RancherOS的启动方式
+
+[source,sh]
+----
+# 确认虚拟机已经停止
+sudo iohyve list
+----
+
+设置启动方式：
+
+[source,sh]
+----
+sudo iohyve set RancherOS os=custom
+sudo iohyve set RancherOS boot=1
+----
+
+删除 `/mnt/iohyve/RancherOS/device.map` 中，除了 `hd0` 以外的行。
+
+创建 `grub.cfg`
+
+----
+set root=(hd0,1)
+linux /boot/vmlinuz-4.9.80-rancher printk.devkmsg=on rancher.state.dev=LABEL=RANCHER_STATE rancher.state.wait console=tty0
+initrd /boot/initrd-v1.3.0
+boot
+----
+
+此时，虚拟机应该可以成功启动。
 
 ==== 加上一个专用的卷
 
