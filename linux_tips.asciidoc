@@ -5294,6 +5294,7 @@ ____
 &#x00b1 &#x0246 &#x16A0 &#x229D &#x2630 &#x2632 &#x2699 &#x26a1 &#x2718 &#x27a6 &#x33D1 &#xe0a0 &#xe0a1 &#xe0a2 &#xe0b0 &#xe0b1 &#xe0b2 &#xe0b3
 ____
 
+* https://github.com/Cabbagec/termux-ohmyzsh/tree/master/.termux/fonts[termux-ohmyzsh]
 * link:https://github.com/ryanoasis/nerd-fonts[nerd-fonts] 有很多字体，包含很多额外的字符，其中nerd-fonts-master/patched-fonts/DejaVuSansMono/Bold/complete
 * link:https://github.com/abertsch/Menlo-for-Powerline[Menlo for Powerline] 支持全部的字符
 
@@ -5310,6 +5311,7 @@ hb-shape /usr/share/fonts/truetype/ubuntu-font-family/Ubuntu-R.ttf `echo -ne "\u
 find . -name "*.ttf" | while read f; do hb-shape "$f" ? | grep -vq "notdef" && echo "$f"; done
 find . -name "*.ttf" | while read f; do hb-shape "$f" `echo -ne "\u2632"` | grep -vq "notdef" && echo "$f"; done
 ----
+
 == Go软件
 
 [source,sh]
