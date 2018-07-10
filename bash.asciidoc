@@ -1015,6 +1015,27 @@ do
 done
 ----
 
+=== 检测当前终端是否交互终端
+
+[source,sh]
+----
+[[ $- == *i* ]] && echo 'Interactive' || echo 'Not interactive'
+----
+
+=== 检测当前终端是否login shell
+
+.bash
+[source,sh]
+----
+shopt -q login_shell && echo 'Login shell' || echo 'Not login shell'
+----
+
+.zsh
+[source,sh]
+----
+[[ -o login ]] && echo 'Login shell' || echo 'Not login shell'
+----
+
 == 其它技巧
 
 === 脚本的追踪与调试
