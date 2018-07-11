@@ -9,6 +9,45 @@
 
 toc::[]
 
+== lint
+
+* https://www.fromlatest.io
++
+只在客户端进行的```Dockerfile```语法检查器。
+
+== 自动为image打label
+
+可以通过 https://microbadger.com 展示层数、大小等信息。
+
+https://microbadger.com/labels
+
+* 在Dockerfile中加入：
++
+[source,docker]
+----
+ARG BUILD_DATE
+ARG VCS_REF
+
+LABEL org.label-schema.build-date=$BUILD_DATE \
+      org.label-schema.vcs-url="https://github.com/rossf7/label-schema-automated-build.git" \
+      org.label-schema.vcs-ref=$VCS_REF \
+      org.label-schema.schema-version="1.0.0-rc1"
+----
+
+* hooks/build
++
+[source,sh]
+----
+#!/bin/bash
+
+# $IMAGE_NAME var is injected into the build so the tag is correct.
+
+echo "Build hook running"
+docker build --build-arg BUILD_DATE=`date -u +"%Y-%m-%dT%H:%M:%SZ"` \
+             --build-arg VCS_REF=`git rev-parse --short HEAD` \
+             -t $IMAGE_NAME .
+----
+
 == git
 
 [source,sh]
@@ -173,3 +212,10 @@ sudo ros os upgrade
 ----
 
 [[iohyve_rancheros]]
+
+== 例子
+
+=== 封装了大量桌面工具
+
+* https://blog.jessfraz.com/post/docker-containers-on-the-desktop/
+* https://github.com/jessfraz/dockerfiles
