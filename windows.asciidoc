@@ -626,3 +626,10 @@ rd /s C:\Windows\CSC
 +
 NOTE: 指定```Default``的上一层目录。
 
+== VC相关
+
+=== LNK1318: Unexpected PDB error; OK (0)
+
+[source,cmd]
+----
+for /F "tokens=2 delims= " %%I in ('tasklist^|findstr /I "mspdbsrv.exe"') do taskkill /F /PID %%I>NUL && echo VS debug symbol server killed.
