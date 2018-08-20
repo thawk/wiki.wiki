@@ -3517,6 +3517,18 @@ import sample
 from .context import sample
 ----
 
+=== 在path中加入相对可执行程序的路径
+
+[source,py]
+----
+import os
+import sys
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib')))
+
+import some_util
+----
+
 === Makefile
 
 ----
