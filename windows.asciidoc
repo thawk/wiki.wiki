@@ -503,11 +503,11 @@ http://www.officezhushou.com/office-key/
 
 Office 2013 Pro Plus Vol 版MAK激活密钥：
 
-[Key]：BT289-PN344-W3M64-4P9V3-8K6XV [剩余次数：34000+]
+[Key]：BT289-PN344-W3M64-4P9V3-8K6XV
 
 Office 2013 Visio Standard Vol 版MAK激活密钥：
 
-[Key]：39GQF-N63MD-TJXHX-FPB8F-HQT2J [剩余次数：4800+]
+[Key]：39GQF-N63MD-TJXHX-FPB8F-HQT2J
 
 == 删除系统目录
 
@@ -612,19 +612,52 @@ rd /s C:\Windows\CSC
 |===
 
 
+== 取Windows版本号的方法
+
+* link:https://www.codeproject.com/Articles/678606/Part1-Overcoming-Windows-8-1s-deprecation-of-GetVe[Part1: Overcoming Windows 8.1's deprecation of GetVersionEx and GetVersion APIs]
+** ``GetVersionEx()``和``VerifyVersionInfo()``在高版本中都只能返回6.2（Windows 2008）
+** ``NetWkstaGetInfo()``在各种情况下（包括兼容模式）下都能正确取出版本号，但只能拿到Major和Minor版本号，没有其他信息
+** ``RtlGetVersion()``可以拿到准确的信息，但在兼容模式下会返回兼容版本号（如Windows XP对应的版本号）
+
+* link:https://stackoverflow.com/questions/31072543/reliable-way-to-get-windows-version-from-registry[Reliable way to get Windows Version from registry]
++
+通过``HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentVersion"``下的值可以取得版本号
++
+** 旧版本通过``CurrentVersion``读取
+** 高版本可以通过``CurrentMajorVersionNumber``/``CurrentMinorVersionNumber``读取
+
+== 判断``Windows``是否64位
+
+[source,cpp]
+----
+BOOL Is64BitWindows()
+{
+#if defined(_WIN64)
+    return TRUE;  // 64-bit programs run only on Win64
+#elif defined(_WIN32)
+    // 32-bit programs run on both 32-bit and 64-bit Windows
+    // so must sniff
+    BOOL f64 = FALSE;
+    return IsWow64Process(GetCurrentProcess(), &f64) && f64;
+#else
+    return FALSE; // Win64 does not support Win16
+#endif
+}
+----
+
 == 移动关键目录
 
 === 移动Chrome的profile目录
 
 缺省位于：
-```C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\User Data\\Default```
+``C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\User Data\\Default``
 
 . 移动上述profile目录到需要的地方，如“C:\\Profiles\\user\\Default”
 . 启动命令改为
 +
-```C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe --user-data-dir="C:\\Profiles\\user"```
+``C:\\Users\\user\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe --user-data-dir="C:\\Profiles\\user"``
 +
-NOTE: 指定```Default``的上一层目录。
+NOTE: 指定``Default``的上一层目录。
 
 == VC相关
 
@@ -633,3 +666,4 @@ NOTE: 指定```Default``的上一层目录。
 [source,cmd]
 ----
 for /F "tokens=2 delims= " %%I in ('tasklist^|findstr /I "mspdbsrv.exe"') do taskkill /F /PID %%I>NUL && echo VS debug symbol server killed.
+----
