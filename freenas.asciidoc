@@ -1314,6 +1314,13 @@ sudo iocage fstab -e cloud
 /mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
 ----
 
+== 解决iocage的jail中没有/dev/bpf，导致Scapy无法运行的问题
+
+[source,sh]
+----
+sudo iocage set bpf=yes devfs_ruleset=5 JAILNAME
+----
+
 === Jail模板（Jail Template）
 
 可到官方下载网站找到官方提供的模板：
