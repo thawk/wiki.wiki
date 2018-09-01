@@ -410,6 +410,39 @@ smartctl -t long /dev/ada2
 smartctl -a /dev/ada2
 ----
 
+== 修复SMB1协议mount不上的问题
+
+/var/log/samba4/log.smbd日志
+
+----
+[2018/09/01 10:26:59.708887,  3] ../source3/smbd/negprot.c:612(reply_negprot)
+  Requested protocol [NT LM 0.12]
+[2018/09/01 10:26:59.709087,  3] ../source3/smbd/negprot.c:738(reply_negprot)
+  reply_negprot: No protocol supported !
+[2018/09/01 10:26:59.710390,  3] ../source3/smbd/server_exit.c:248(exit_server_common)
+  Server exit (no protocol supported)
+----
+
+* https://www.ixsystems.com/blog/library/freenas-11-1-u6/
+
+出于安全理由，SMBv1被禁用，可以手工打开：
+
+可以在命令行中试验：
+
+[source,sh]
+----
+sysctl freenas.services.smb.config.server_min_protocol=NT1
+----
+
+如果有效，在``System`` - ``Tunables`` - ``Add Tunable``，
+
+[cols="2*", options="auto"]
+|===
+| Variable | freenas.services.smb.config.server_min_protocol
+| Value    | NT1
+| Type     | Sysctl
+|===
+
 == 在jail中安装dhcpd
 
 安装在++router++ jail中。
