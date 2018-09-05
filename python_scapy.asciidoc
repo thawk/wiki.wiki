@@ -1,0 +1,111 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Scapy知识
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 基本情况
+
+Scapy is a Python program that enables the user to send, sniff and dissect and forge network packets. This capability allows construction of tools that can probe, scan or attack networks.
+
+* link:https://scapy.net/[主页]
+* link:https://github.com/secdev/scapy[GitHub]
+* link:https://scapy.readthedocs.io[文档]
+
+== TLS Layer
+
+=== 在``scapy``命令下使用
+
+需要载入``tls``层
+
+[source,py]
+----
+load_layer('tls')
+----
+
+== Automaton
+
+=== 基本用法
+
+[source,py]
+----
+class HelloWorld(Automaton):
+    @ATMT.state(initial=1)
+    def BEGIN(self):
+        print "State=BEGIN"
+
+    @ATMT.condition(BEGIN)
+    def wait_for_nothing(self):
+        print "Wait for nothing..."
+        raise self.END()
+
+    @ATMT.action(wait_for_nothing)
+    def on_nothing(self):
+        print "Action on 'nothing' condition"
+
+    @ATMT.state(final=1)
+    def END(self):
+        print "State=END"
+----
+
+运行结果：
+
+----
+>>> a=HelloWorld()
+>>> a.run()
+State=BEGIN
+Wait for nothing...
+Action on 'nothing' condition
+State=END
+----
+
+== 两个可以重载的方法
+
+=== ``parse_args()``
+
+The parse_args() method is called with arguments given at __init__() and run(). Use that to parametrize the behaviour of your automaton.
+
+=== ``master_filter()``
+
+The master_filter() method is called each time a packet is sniffed and decides if it is interesting for the automaton. When working on a specific protocol, this is where you will ensure the packet belongs to the connection you are being part of, so that you do not need to make all the sanity checks in each transition.
+
+=== 三个主要的装饰器
+
+====  状态
+
+``ATMT.state``
+
+用于标识一个方法是状态。把可选参数``initial``/``final``/``error``设为非0可以标识特殊状态。
+会把方法转换为返回一个异常的函数。只要抛出对应的异常，就会进行状态转移。
+
+==== 转换
+
+用于标识一个在自动机到达指定状态时执行的方法。
+
+分别有一个参数表示状态的方法名。
+
+* ``ATMT.condition``
+** 有额外的``prio``参数可以指定执行优先级（缺省为0）。
+* ``ATMT.receive_condition``
+** 有额外的``prio``参数可以指定执行优先级。
+* ``ATMT.timeout``
+** 有额外的``timeout``参数表示以秒为单位的超时值。
+
+转换将在状态函数执行后，按优先级从小到大依次执行（相同优先级执行顺序不确定）。
+
+当一个数据包被``master_filter()``接受，``ATMT.receive_condition``将按优先级从小到大依次执行。
+
+当进入指定状态超过设定的超时时间后，``ATMT.timeout``将执行。
+
+==== 动作
+
+``ATMT.action``
+
+* 用于将一个方法绑定到一个状态转移，在状态转移时执行。
+* 有额外的``prio``参数可以指定执行优先级。
+* 同一个action可以绑定到多个状态上。

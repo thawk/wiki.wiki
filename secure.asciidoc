@@ -54,9 +54,11 @@ openssl pkcs12 -in yourP12File.pfx -nocerts -out privateKey.pem -nokes
 
 openssl pkcs12 -in yourP12File.pfx -clcerts -nokeys -out publicCert.pem
 
-
 # Convert a PEM certificate file and a private key to PKCS#12 (.pfx .p12)
 openssl pkcs12 -export -out certificate.pfx -inkey privateKey.key -in certificate.crt -certfile CACert.crt
+
+# Convert PKCS#12 key to PKCS#8
+openSSL pkcs8 -in NewName.pem -topk8 -nocrypt -out YourCertName.pk8
 ----
 
 === 操作
