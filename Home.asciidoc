@@ -9,7 +9,7 @@
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
 * link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘(Reddit)]
-* link:wiki/poker_keyboard[iKBC Poker 2键盘]
+* link:wiki/keyboard[键盘]
 
 == 单片机
 

@@ -1,0 +1,54 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 键盘
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== iKBC Poker 2
+
+=== 更改Fn/Pn键的位置
+
+只支持在非默认层变更Fn/Pn键的位置。
+
+打开背面的指拨开关3，按Fn/Pn，再按要设为Fn/Pn键的位置，关闭指拨开关3。
+
+== SpaceFN
+
+使用``空格键``作为``Fn``，短按时作为正常空格，长按时，结合其他键形成各种组合。
+
+link:https://geekhack.org/index.php?topic=51069[The SpaceFN layout: trying to end keyboard inflation]
+
+=== 各平台的实现
+
+参见<<remap_tools>>
+
+[[remap_tools]]
+== 用于拦截重新映射键盘的工具
+
+.Windows
+
+* link:https://github.com/martin-stone/touchcursor[TouchCursor]
++
+实现``SpaceFn``。 可以通过图形界面修改触发键和要用的组合键。
+
+* link:https://github.com/lydell/spacefn-win[SpaceFn-Win]
++
+通过``Autohotkey``实现``SpaceFn``。
+
+link:http://www.oblita.com/interception[Interception] ( link:https://github.com/oblitum/Interception[GitHub] )::
+库，目前只支持Windows。
+
+.Linux
+
+* link:https://github.com/abrasive/spacefn-evdev[spacefn-evdev]
++
+SpaceFn keyboard layout for Linux using libevdev
+
+link:https://github.com/wbolster/evcape[evcape]
++
+Python脚本，利用了libev
