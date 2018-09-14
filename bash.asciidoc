@@ -989,6 +989,7 @@ $(dirname "$(readlink -f "$0")")"
 
 === 取当前脚本名称（支持bash和zsh）
 
+.不考虑符号链接
 [source,sh]
 ----
 if [ -s $BASH ]; then
@@ -996,6 +997,25 @@ if [ -s $BASH ]; then
 elif [ -s $ZSH_NAME ]; then
     file_name=${(%):-%x}
 fi
+----
+
+.最后的文件名不考虑符号链接
+[source,sh]
+----
+DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null && pwd )"
+----
+
+.路径及文件名都可以是符号连接
+[source,sh]
+----
+# https://stackoverflow.com/questions/59895/getting-the-source-directory-of-a-bash-script-from-within/246128#246128
+SOURCE="${BASH_SOURCE[0]}"
+while [ -h "$SOURCE" ]; do # resolve $SOURCE until the file is no longer a symlink
+  DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null && pwd )"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ $SOURCE != /* ]] && SOURCE="$DIR/$SOURCE" # if $SOURCE was a relative symlink, we need to resolve it relative to the path where the symlink file was located
+done
+DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null && pwd )"
 ----
 
 === 把目录下的文件按时间顺序重命名

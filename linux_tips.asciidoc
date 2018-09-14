@@ -717,6 +717,11 @@ if [[ ! -x "${bindir}/peco" ]]; then
 fi
 ----
 
+
+=== fpp（PathPicker）从任意输出提取路径
+
+https://github.com/facebook/PathPicker
+
 === tar
 
 [source,sh]
@@ -736,6 +741,13 @@ GitHub: https://github.com/audreyr/cookiecutter
 ----
 sed -n l
 ----
+
+=== GNU Datamash 命令行数据统计工具
+
+https://www.gnu.org/software/datamash
+
+可以进行分组求和、平均之类的操作。
+
 == 数字进制转换
 
 === 设置bc的输出精度
