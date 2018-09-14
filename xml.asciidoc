@@ -63,6 +63,11 @@ xml_grep "tgw[@id=\"tgw_1\"]" cs_config.xml
 xmllint --xpath "//project/parent/version/text()" pom.xml
 ----
 
+[source,sh]
+----
+perl -0777 -MXML::Twig -ne 'print XML::Twig -> parse (<>) -> get_xpath('//total_time',0)->att('value')'
+----
+
 == 去掉xml中的注释
 
 [source,sh]
