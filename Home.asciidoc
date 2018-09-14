@@ -109,6 +109,7 @@
 * link:wiki/xml[XML]
 * link:wiki/secure[安全、国密、SSL]
 * link:wiki/vps[VPS相关信息]
+* link:wiki/music[音乐相关]
 
 == 在线资料 [[online]]
 

@@ -1,0 +1,17 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 音乐相关
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 制谱软件
+
+* link:http://lilypond.org[LilyPond]
++
+GNU软件，使用文本标记语言编写，主要支持五线谱，好像也支持简谱。
+
