@@ -24,6 +24,7 @@
 .编程语言
 
 * link:wiki/cpp[{cpp}]
+* link:wiki/go[Go]
 * link:wiki/ruby[Ruby]
 * link:wiki/python[Python]
 ** link:wiki/python_flask[Flask轻量级WEB框架]

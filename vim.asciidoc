@@ -660,6 +660,13 @@ echo synIDattr(synstack(469,1)[0], "name")
 :w !sudo tee %
 ----
 
+=== 避免用xargs调用vim时，报“`Vim: Warning: Input is not from a terminal`”
+
+[source,sh]
+----
+IFS=$'\n' vim $(find . | percol)
+----
+
 == 常用例程
 
 === 取当前script路径
