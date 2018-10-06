@@ -29,6 +29,7 @@
 * link:wiki/python[Python]
 ** link:wiki/python_flask[Flask轻量级WEB框架]
 ** link:wiki/python_scapy[Scapy，一个强大的网络库]
+** link:wiki/python_functional[Python函数式编程]
 * link:wiki/javascript[Javascript技巧收集]
 * link:wiki/autohotkey[AutoHotkey]
 * link:wiki/C%23技巧收集[C#技巧收集]
