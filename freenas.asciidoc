@@ -320,6 +320,36 @@ sudo tzsetup
 
 == 存储管理
 
+===  查看磁盘的SMART状态
+
+[source,sh]
+----
+# 查看状态
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -H $d; done
+# 开始短测试
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -t short $d; done
+# 查看完整信息
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -a  $d; done
+----
+
+=== 修复Currently unreadable (pending) sectors error
+
+* https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
+
+. 运行一个完整的SMART测试，可能需要几个小时
++
+[source,sh]
+----
+smartctl -t long /dev/ada2
+----
+
+. 测试完成后，查看结果
++
+[source,sh]
+----
+smartctl -a /dev/ada2
+----
+
 === 用命令行管理Samba
 
 Corral后，可以用``net conf``来管理samba参数。
@@ -392,23 +422,6 @@ Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the 
 * http://techblog.danielpellarini.com/sysadmin/how-to-convert-a-stripe-into-a-mirror-in-freenas/
 * https://forums.freenas.org/index.php?threads/create-zfs-mirror-by-adding-a-drive.14880/#post-72579
 
-=== 修复Currently unreadable (pending) sectors error
-
-* https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
-
-. 运行一个完整的SMART测试，可能需要几个小时
-+
-[source,sh]
-----
-smartctl -t long /dev/ada2
-----
-
-. 测试完成后，查看结果
-+
-[source,sh]
-----
-smartctl -a /dev/ada2
-----
 
 == 修复SMB1协议mount不上的问题
 
