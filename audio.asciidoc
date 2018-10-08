@@ -41,14 +41,27 @@ ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//
 
 == 导出微信语音
 
+. 在android上操作
++
 [source,sh]
 ----
 cd /sdcard/tencent/MicroMsg/f71eb3314256064bbf81edf672df939d/voice2/
 # 打包（-mtime -1只保留最近一天的内容，--transform去掉路径，只保留文件名，-H posix保存完整的时间戳，保证文件排序正确）
 find . -name "*.amr" -mtime -1 | xargs tar --transform 's/.*\///g' -cjvf ~/storage/downloads/audio.tar.bz2 -H posix
+----
 
-# 拷贝到linux上
+. 拷贝到linux上
 
+. 在Linux上转换为``pcm``格式
++
+[source,sh]
+----
+# 按时间顺序改名并转换为 
+n=0; ls -tr *.amr | while read i; do n=$((n+1)); ~/3rd/silk-v3-decoder/silk/decoder -- "$i" "$(printf '%03d' "$n")_${i%.amr}.pcm"; done
+----
++
+[source,sh]
+----
 # 按时间先后改名
 n=0; ls -tr | while read i; do n=$((n+1)); mv -- "$i" "$(printf '%03d' "$n")"_"$i"; done
 
@@ -56,7 +69,12 @@ n=0; ls -tr | while read i; do n=$((n+1)); mv -- "$i" "$(printf '%03d' "$n")"_"$
 
 # 转换为pcm
 for i in *.amr; do ~/3rd/silk-v3-decoder/silk/decoder $i ${i%.amr}.pcm; done
-# 合并转换为mp3
+----
+
+. 合并转换为mp3
++
+[source,sh]
+----
 ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//')" output.mp3
 ----
 
