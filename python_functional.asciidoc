@@ -15,24 +15,19 @@ toc::[]
 
 == 内置工具
 
-=== 基本功能
-
-* ``map(f, iterA, iterB, ...)`` -> iterator f(iterA[i], iterB[i])
-* ``filter(predicate, iter)`` -> iterator
-* ``enumerate(iter, start=0)`` -> iterator of tuple(count, element)
-* ``sorted(iterable, key=None, reverse=False)`` -> List
-* ``any(iter)`` -> Boolean
-* ``all(iter)`` -> Boolean
-* ``zip(iterA, iterB, ...)`` -> iterator of tuple
-
 === 规约/汇总
 
 * ``functools.reduce(func, iter, [initial_value])`` -> 每次以之前的结果和当前项调用``func``，返回最终的结果
 * ``itertools.accumulate(iterable, func=operator.add)`` -> 类似与``functools.reduce()``，但返回每次调用``func``的结果
 * ``sum(iter)`` -> 对``iter``中的项目求和
+* ``any(iter)`` -> Boolean
+* ``all(iter)`` -> Boolean
 
 === 产生序列
 
+* ``enumerate(iter, start=0)`` -> iterator of tuple(count, element)
+* ``sorted(iterable, key=None, reverse=False)`` -> List
+* ``zip(iterA, iterB, ...)`` -> iterator of tuple
 * ``itertools.count(start, step)`` -> iterator of infinite stream
 * ``itertools.cycle(iter)`` -> iterator repeat contents from iter
 * ``itertools.repeat(elem, [n])`` -> iterator of elem, ``n`` times or infinite
@@ -42,10 +37,12 @@ toc::[]
 
 === 操作序列中的元素 
 
+* ``map(f, iterA, iterB, ...)`` -> iterator f(iterA[i], iterB[i])
 * ``itertools.starmap(func, iter)`` -> ``iter``指向``tuple``，将以其内容调用``func``
 
 === 选择元素
 
+* ``filter(predicate, iter)`` -> iterator
 * ``itertools.filterfalse(predicate, iter)`` -> 与``filter()``相反，只保留不满足``predicate``的项
 * ``itertools.takewhile(predicate, iter)`` -> 返回第一个``predicate``结果为``False``之前的项
 * ``itertools.dropwhile(predicate, iter)`` -> 丢弃第一个``predicate``结果为``False``之前的项
@@ -53,8 +50,8 @@ toc::[]
 
 === 排列组合
 
-* ``itertools.combinations(iterable, r)`` -> ``iterable``中``r``个项目的组合（只会出现[1,2],[2,3]，不会有[2,1]）
-* ``itertools.permutations(iterable, r=None)`` -> ``iterable``中``r``个项目的排列组合（[1,2],[2,1]都会出现）
+* ``itertools.combinations(iterable, r)`` -> ``iterable``中``r``个项目的**组合**（只会出现[1,2],[2,3]，不会有[2,1]）
+* ``itertools.permutations(iterable, r=None)`` -> ``iterable``中``r``个项目的**排列**（[1,2],[2,1]都会出现）
 * ``itertools.combinations_with_replacement(iterable, r)`` -> 类似``itertools.combinations()`` , 但会出现重复元素（[1,1]）
 
 === 分组
@@ -68,10 +65,9 @@ toc::[]
 === 运算符
 
 .``operator``模块
-
-数学运算: ``add()``, ``sub()``, ``mul()``, ``floordiv()``, ``abs()``, …
-逻辑运算: ``not_()``, ``truth()``.
-位运算: ``and_()``, ``or_()``, ``invert()``.
-比较: ``eq()``, ``ne()``, ``lt()``, ``le()``, ``gt()``, and ``ge()``.
-对象识别: ``is_()``, ``is_not()``.
+* 数学运算: ``add()``, ``sub()``, ``mul()``, ``floordiv()``, ``abs()``, …
+* 逻辑运算: ``not_()``, ``truth()``
+* 位运算: ``and_()``, ``or_()``, ``invert()``
+* 比较: ``eq()``, ``ne()``, ``lt()``, ``le()``, ``gt()``, and ``ge()``
+* 对象识别: ``is_()``, ``is_not()``
 
