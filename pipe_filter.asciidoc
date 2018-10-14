@@ -1,0 +1,43 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Pipe & Filter框架
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== TeeTime Framework
+
+* 主页： http://teetime-framework.github.io 
+* 语言： link:https://github.com/teetime-framework/TeeTime-Cpp[{cpp}]/link:https://github.com/teetime-framework/teetime[Java]
+
+=== 主要基类
+
+* ``AbstractStage``
++
+多输入，不定数量的输出。如``Merger``。
+
+* ``AbstractConsumerStage``
++
+单输入，不定数量的输出。如``CollectorSink``/``InstanceOfFilter``。
+
+* ``AbstractProducerStage``
++
+无输入。缺省输出是``outputPort``。如``InitialElementProducer``/``Clock``。
++
+NOTE: 在``execute()``方法中，需要在任务结束时调用``workCompleted()``。
+
+* ``AbstractTransformation``
++
+单输入（``inputPort``）、单输出（``outputPort``），两者类型可以不同。
+
+* ``AbstractFilter``
++
+单输入（``inputPort``）、单输出（``outputPort``），两者类型相同。
+
+* ``CompositeStage``
++
+组合多个Stage，自身没有``execute()``方法。

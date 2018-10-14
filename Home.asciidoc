@@ -34,12 +34,14 @@
 * link:wiki/autohotkey[AutoHotkey]
 * link:wiki/C%23技巧收集[C#技巧收集]
 * link:wiki/haskell[Haskell]
+* link:wiki/go[Go语言]
 
 [[prog_tech]]
 .编程技巧
 
 * link:wiki/concurrent[并发编程]
 * link:wiki/MVC技巧收集[MVC技巧收集]
+* link:wiki/pipe_filter[Pipe & Filter框架]
 
 [[shell]]
 .Shell

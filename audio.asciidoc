@@ -57,7 +57,7 @@ find . -name "*.amr" -mtime -1 | xargs tar --transform 's/.*\///g' -cjvf ~/stora
 [source,sh]
 ----
 # 按时间顺序改名并转换为 
-n=0; ls -tr *.amr | while read i; do n=$((n+1)); ~/3rd/silk-v3-decoder/silk/decoder -- "$i" "$(printf '%03d' "$n")_${i%.amr}.pcm"; done
+n=0; ls -tr *.amr | while read i; do n=$((n+1)); ~/3rd/silk-v3-decoder/silk/decoder "$i" "$(printf '%03d' "$n")_${i%.amr}.pcm"; done
 ----
 +
 [source,sh]

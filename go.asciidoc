@@ -1,0 +1,32 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= Go语言
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 常用命令
+
+=== 重新编译所有包
+
+[source,sh]
+----
+cd ~/${GOPATH}/src
+# 不更新源码
+go get -v ./...
+# 更新源码
+go get -u -v ./...
+----
+
+=== 列出已安装的包
+
+[source,sh]
+----
+cd ~/${GOPATH}/src
+go list ./...
+----
+
