@@ -24,7 +24,7 @@
 .编程语言
 
 * link:wiki/cpp[{cpp}]
-* link:wiki/go[Go]
+* link:wiki/go[Go语言]
 * link:wiki/ruby[Ruby]
 * link:wiki/python[Python]
 ** link:wiki/python_flask[Flask轻量级WEB框架]
@@ -34,7 +34,6 @@
 * link:wiki/autohotkey[AutoHotkey]
 * link:wiki/C%23技巧收集[C#技巧收集]
 * link:wiki/haskell[Haskell]
-* link:wiki/go[Go语言]
 
 [[prog_tech]]
 .编程技巧
