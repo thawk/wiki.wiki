@@ -67,6 +67,7 @@
 * link:wiki/linux_tips[Linux相关知识]
 * link:wiki/msys2[MSYS2]
 * link:wiki/windows[Windows相关知识]
+* link:wiki/mac[Mac相关知识]
 
 == 工具 [[tool]]
 
