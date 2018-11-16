@@ -597,8 +597,29 @@ printf "Remaining arguments are: %s\n" "$*"
 
 ==== 分辨当前操作系统
 
-* https://en.wikipedia.org/wiki/Uname
+* https://stackoverflow.com/questions/394230/how-to-detect-the-os-from-a-bash-script
++
+[source,sh]
+----
+if [[ "$OSTYPE" == "linux-gnu" ]]; then
+        # ...
+elif [[ "$OSTYPE" == "darwin"* ]]; then
+        # Mac OSX
+elif [[ "$OSTYPE" == "cygwin" ]]; then
+        # POSIX compatibility layer and Linux environment emulation for Windows
+elif [[ "$OSTYPE" == "msys" ]]; then
+        # Lightweight shell and GNU utilities compiled for Windows (part of MinGW)
+elif [[ "$OSTYPE" == "win32" ]]; then
+        # I'm not sure this can happen.
+elif [[ "$OSTYPE" == "freebsd"* ]]; then
+        # ...
+else
+        # Unknown.
+fi
+----
 
+* https://en.wikipedia.org/wiki/Uname
++
 [source,sh]
 ----
 case "$(uname -s)" in
@@ -984,7 +1005,20 @@ shift; tty="$1"; shift
 
 [source,sh]
 ----
+# 只适用于gnu readlink
 $(dirname "$(readlink -f "$0")")"
+----
+
+[source,sh]
+----
+# 只适用于符号链接目录中的普通文件，不适用于本身就是符号链接的文件
+scriptDir="$(cd "$(dirname "$0")" && pwd -P)"
+----
+
+[source,sh]
+----
+# 需要perl
+dirname=`perl -e 'use Cwd "abs_path";print abs_path(shift)' $0`
 ----
 
 === 取当前脚本名称（支持bash和zsh）

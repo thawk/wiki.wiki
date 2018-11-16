@@ -13,6 +13,21 @@ toc::[]
 
 == 软件安装
 
+=== 把``Keepass``打包为一个应用
+
+使用``macpack``。
+
+. 下载``Keepass``的portable包
+. 解压
+. 进入解压后的目录，运行以下命令
++
+[source,sh]
+----
+macpack -o:. -m:winforms -r:/Library/Frameworks/Mono.framework/Versions/Current/lib/ libCocoaSharpGlue.dylib -r:KeePass.chm -r:KeePass.XmlSerializers.dll -r:KeePassLibC32.dll -r:KeePassLibC64.dll -r:License.txt -r:ShinstUtil.exe -r:./XSL -n:KeePass -a:KeePass.exe
+----
+. 可以把生成的``KeePass.app``拖到``{backslash}Applications``下
+
+NOTE: 可以在结果上右键-``Show Package Contents``，删除``Contents/Resources``目录下几乎所有文件，减少文件大小。
 
 == 键盘相关
 
