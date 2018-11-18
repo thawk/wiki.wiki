@@ -13,6 +13,14 @@ toc::[]
 
 == 软件安装
 
+=== 安装``nerd/powerline``字体
+
+[source,sh]
+----
+brew tap caskroom/fonts
+brew cask install font-dejavusansmono-nerd-font
+----
+
 === 把``Keepass``打包为一个应用
 
 使用``macpack``。
