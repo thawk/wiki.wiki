@@ -293,3 +293,28 @@ NOTE: 可以在结果上右键-``Show Package Contents``，删除``Contents/Reso
   
 </root>
 ----
+
+== iTerm2
+
+Command+, 打开配置
+
+== ssh
+
+=== 自动启动ssh-agent
+
+[source,sh]
+----
+sudo touch /var/db/useLS
+----
+
+重启
+
+=== 自动把ssh key加到agent上
+
+.{tilde}/.ssh/config
+----
+Host *
+    UseKeychain yes
+    AddKeysToAgent yes
+----
+
