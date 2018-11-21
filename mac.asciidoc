@@ -37,6 +37,18 @@ macpack -o:. -m:winforms -r:/Library/Frameworks/Mono.framework/Versions/Current/
 
 NOTE: 可以在结果上右键-``Show Package Contents``，删除``Contents/Resources``目录下几乎所有文件，减少文件大小。
 
+=== Xcode command line tool
+
+[source,sh]
+----
+xcode-select --install
+----
+
+=== Docker for Mac
+
+* https://docs.docker.com/docker-for-mac/install/
+
+
 == 键盘相关
 
 === 小鹤双拼输入法
