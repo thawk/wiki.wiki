@@ -2018,3 +2018,10 @@ cppman -c
 cppman -m true
 ----
 
+== Compilation Database
+
+``compile_commands.json``
+
+用于让clangd等工具知道每个文件的编译参数，以便进行上下文补全等工作。
+
+* https://sarcasm.github.io/notes/dev/compilation-database.html

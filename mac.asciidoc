@@ -48,6 +48,12 @@ xcode-select --install
 
 * https://docs.docker.com/docker-for-mac/install/
 
+=== 安装pip
+
+[source,sh]
+----
+sudo easy_install pip
+----
 
 == 键盘相关
 
@@ -329,4 +335,13 @@ Host *
     UseKeychain yes
     AddKeysToAgent yes
 ----
+
+== 限免
+
+* Omni Remover
++
+https://www.minicreo.com/event/2018-thanksgiving-giveaway.html
++
+License Key: 3QHY-A3OK-KGHJ-YQYY-KWBL
+
 
