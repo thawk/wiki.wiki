@@ -20,6 +20,15 @@ toc::[]
 docker system prune
 ----
 
+=== 运行X11程序
+
+[source,sh]
+----
+IP=$(ifconfig en0 | grep inet | awk '$1=="inet" {print $2}')
+xhost + $IP
+docker run -d --name firefox -e DISPLAY=$IP:0 images
+----
+
 == 容器开发
 
 === lint
@@ -63,11 +72,33 @@ docker build --build-arg BUILD_DATE=`date -u +"%Y-%m-%dT%H:%M:%SZ"` \
 
 == 一些可用的工具容器
 
-=== git
+=== 命令行镜像
 
+.git
 [source,sh]
 ----
 alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
+----
+ 
+=== GUI镜像
+
+需要先
+
+* Install the latest XQuartz X11 server and run it
+* Activate the option ‘Allow connections from network clients’ in XQuartz settings
+* Quit & restart XQuartz (to activate the setting)
+* ``xhost + 127.0.0.1``
+
+.vscode
+[source,sh]
+----
+docker run -e DISPLAY=host.docker.internal:0 -v $HOME:/home/user --name vscode jessfraz/vscode
+----
+
+.gimp
+[source,sh]
+----
+docker run -e DISPLAY=host.docker.internal:0 -v $HOME/Pictures:/root/Picture --name gimp jessfraz/gimp
 ----
 
 === 封装了大量桌面工具
@@ -247,3 +278,13 @@ sudo ros config set rancher.docker.extra_args "['-H','tcp://0.0.0.0:2375']"
 
 https://podman.io
 
+== compiler in container
+
+* https://hub.docker.com/r/madduci/docker-cpp-env/
+* https://stackoverflow.com/questions/42748040/docker-c-development-and-ci
+
+=== Visual Studio
+
+* https://docs.microsoft.com/en-us/visualstudio/install/build-tools-container?view=vs-2017
+* https://blogs.msdn.microsoft.com/heaths/2018/06/14/no-container-image-for-build-tools-for-visual-studio-2017/
+* https://blogs.msdn.microsoft.com/vcblog/2018/08/14/c-development-with-docker-containers-in-visual-studio-code/
