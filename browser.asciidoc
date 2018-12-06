@@ -1,0 +1,22 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 浏览器相关
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 脚本
+
+* link:https://greasyfork.org/scripts/39504[百度网盘直接下载助手 直链加速版]
+
+* link:https://greasyfork.org/scripts/24192[百度廣告(首尾推廣及右側廣告)清理]
+
+* link:https://greasyfork.org/scripts/374244[mebook小书屋自动跳转百度云并填写密码]
+
+* link:https://greasyfork.org/scripts/374781[破解VIP会员视频集合（对黄盐大佬的脚本进行一些解析源的更新）]
+
+* link:https://greasyfork.org/scripts/28497[网页限制解除(改)]

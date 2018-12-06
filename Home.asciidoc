@@ -106,6 +106,7 @@
 * link:wiki/taskwarrior[TaskWarrior]
 * link:wiki/tmux[tmux技巧收集]
 * link:wiki/docker[Docker技巧收集]
+* link:wiki/browser[浏览器技巧收集]
 
 == 其它信息 [[other_info]]
 
