@@ -667,13 +667,13 @@ pkg install myrepos
 
 ==== 使用
 
-在每个要管理的目录下，运行``mr register``
+* 在每个要管理的目录下，运行``mr register``
 
-更新：``mr update``
+* 更新：``mr update``
 
-5进程并发更新： ``mr -j5 update``
+* 5进程并发更新： ``mr -j5 update``
 
-指定库不进行push：
+* 指定库不进行push：
 +
 ~/.mrconfig
 +
@@ -681,6 +681,21 @@ pkg install myrepos
 [.oh-my-zsh]
 checkout = git clone 'https://github.com/robbyrussell/oh-my-zsh.git' '.oh-my-zsh'
 skip = [ "$1" = commit -o "$1" = push ]
+----
+
+* 不在家则跳过一些库
++
+----
+[DEFAULT]
+lib = 
+    at_home() {
+        [[ $(ifconfig en0 | grep "\binet\b" | cut -d' ' -f2) == "172.31.?.*" ]]
+    }
+
+[my/work]
+checkout = git clone 'git@git:doc/work' 'my/work'
+update = git pull --rebase
+skip = ! at_home
 ----
 
 === mu-repo
