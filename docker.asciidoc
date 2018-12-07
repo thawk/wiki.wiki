@@ -79,7 +79,58 @@ docker build --build-arg BUILD_DATE=`date -u +"%Y-%m-%dT%H:%M:%SZ"` \
 ----
 alias git="docker run -ti --rm -v \$(pwd):/git bwits/docker-git-alpine"
 ----
- 
+
+.asciidoctor
+[source,sh]
+----
+docker run -it -v <your directory>:/documents/ asciidoctor/docker-asciidoctor
+----
+
+* 基本用法
+*** ``asciidoctor sample.adoc``
+*** ``asciidoctor-pdf sample.adoc``
+*** ``asciidoctor-epub3 sample.adoc``
+
+* 支持diagrams
+** ``asciidoctor -r asciidoctor-diagram sample-with-diagram.adoc``
+** ``asciidoctor-pdf -r asciidoctor-diagram sample-with-diagram.adoc``
+** ``asciidoctor-epub3 -r asciidoctor-diagram sample-with-diagram.adoc``
+
+* 使用backends。backends
++
+``-T /asciidoctor-backends/<引擎>`` 或 ``-T $BACKENDS/<引擎>``
++
+[source,sh]
+----
+asciidoctor -T /asciidoctor-backends/slim/dzslides myFile.adoc
+#or
+asciidoctor -T $BACKENDS/slim/dzslides myFile.adoc
+----
+
+* fopub
++
+先生成docbook，再调用fopub
++
+[source,sh]
+----
+asciidoctor -b docbook sample.adoc
+fopub sample.xml
+----
+
+* asciidoctor-confluence
++
+[source,sh]
+----
+asciidoctor-confluence --host HOSTNAME --spaceKey SPACEKEY --title TITLE --username USER --password PASSWORD sample.adoc
+----
+
+* 批处理
++
+[source,sh]
+----
+docker run --rm -v $(pwd):/documents/ asciidoctor/docker-asciidoctor asciidoctor-pdf index.adoc
+----
+
 === GUI镜像
 
 需要先
@@ -220,7 +271,7 @@ boot
 main/vdisks/docker : 20G
 ----
 
-. 
+.
 [source,sh]
 ----
 sudo iohyve set RancherOS pcidev:1=ahci-hd,/dev/zvol/main/vdisks/docker

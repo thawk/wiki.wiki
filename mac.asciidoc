@@ -11,7 +11,7 @@ toc::[]
 
 == 快捷键和手势
 
-== 软件安装
+== 应用软件
 
 === 安装``nerd/powerline``字体
 
@@ -55,9 +55,21 @@ xcode-select --install
 sudo easy_install pip
 ----
 
+=== iTerm2
+
+Command+, 打开配置
+
 == 键盘相关
 
-=== 小鹤双拼输入法
+=== 鼠须管输入法
+
+.设置配置同步目录，方便备份
++
+在``{tilde}/Library/Rime/installation.yaml``中添加
++
+----
+sync_dir: '/Users/<用户名>/my/config/RimeSync'
+----
 
 === SpaceFn
 
@@ -312,10 +324,6 @@ sudo easy_install pip
 </root>
 ----
 
-== iTerm2
-
-Command+, 打开配置
-
 == ssh
 
 === 自动启动ssh-agent
@@ -343,5 +351,55 @@ Host *
 https://www.minicreo.com/event/2018-thanksgiving-giveaway.html
 +
 License Key: 3QHY-A3OK-KGHJ-YQYY-KWBL
+
+== Automation
+
+=== 在Finder中，增加右键使用终端vim编辑的命令
+
+. 在``iTerm2``中，创建一个``profile``，名为``sh``，``command``为``/bin/sh -l``
+. Open Automator and create a new Service
+. Add the "Run Applescript" action
+. Paste this script into the Run Applescript section
++
+[source,applescript]
+----
+on run {input, parameters}
+	
+	set myPath to POSIX path of input
+	set cmd to "nvim " & quote & myPath & quote
+	
+	tell application "iTerm"
+		create window with profile "sh"
+		tell front window
+			tell current session
+				write text (cmd & "; exit")
+			end tell
+		end tell
+	end tell
+end run
+----
+
+=== 在Finder中，增加一个TerminalVim应用程序
+
+. 在``iTerm2``中，创建一个``profile``，名为``sh``，``command``为``/bin/sh -l``
+. Open Automator and create a new Application
+. Add the "Run Applescript" action
+. Paste this script into the Run Applescript section
++
+[source,applescript]
+----
+on run {input, parameters}
+	tell application "iTerm"
+		create window with profile "sh"
+		tell front window
+			tell current session
+				write text ("nvim " & quote & POSIX path of input & quote & "; exit")
+			end tell
+		end tell
+	end tell
+end run
+----
+. Save the application as TerminalVim.app in your Applications folder
+. In the Finder, right click on a file and select "Open With". In that window you can set TerminalVim as a default
 
 
