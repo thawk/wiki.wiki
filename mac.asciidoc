@@ -403,3 +403,12 @@ end run
 . In the Finder, right click on a file and select "Open With". In that window you can set TerminalVim as a default
 
 
+=== 增加热键以启动特定的应用程序
+
+. 在Automation中创建“快速操作”（Service）
+. 在“工作流程收到”中，选择“没有输入”；“位于”：“任何应用程序”
+. 在“操作”中，选择“开启应用程序”，拖到右边，选择要打开的应用程序
++
+对于“访达（Finder）”，系统不允许直接选择，但可以从“/System/Library/CoreServices/”中拖到Automation中。
+. 保存
+. 在menu:系统偏好设置[键盘 > 快捷键]中，在“通用”中找到上面新建的服务，“添加快捷方式”
