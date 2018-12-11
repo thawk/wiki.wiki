@@ -339,3 +339,9 @@ https://podman.io
 * https://docs.microsoft.com/en-us/visualstudio/install/build-tools-container?view=vs-2017
 * https://blogs.msdn.microsoft.com/heaths/2018/06/14/no-container-image-for-build-tools-for-visual-studio-2017/
 * https://blogs.msdn.microsoft.com/vcblog/2018/08/14/c-development-with-docker-containers-in-visual-studio-code/
+
+== 搭建自己的docker registry
+
+* https://github.com/docker/docker.github.io/blob/master/registry/deploying.md
+* https://tersesystems.com/blog/2013/11/20/building-a-development-environment-with-docker/
+
