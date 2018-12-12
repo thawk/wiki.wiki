@@ -9,6 +9,24 @@
 
 toc::[]
 
+== 文档查询
+
+* DevDocs API Documents
++
+https://devdocs.io
+
+* Dash
++
+https://kapeli.com/dash
++
+MacOS Only
+
+* Zeal
++
+https://zealdocs.org
++
+跨平台
+
 == 桌面开发
 
 * electron - JS桌面框架
