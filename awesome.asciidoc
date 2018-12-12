@@ -1,0 +1,57 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 待研究
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 桌面开发
+
+* electron - JS桌面框架
+--
+js的桌面框架，VsCode、Atom都基于这个进行开发。
+
+``electron-forge``可以生成项目模板。
+
+[source,sh]
+----
+electron-forge init my-new-project --template=vue
+----
+--
+
+== 网络框架
+
+* 360 C++ network library
++
+https://github.com/evilutopia/evpp
+
+* facebook C++ network library
++
+https://github.com/facebook/wangle
+
+* facebook Open Source Library
++
+zero-copy buffer
++
+https://github.com/facebook/folly/blob/master/folly/io/IOBuf.h
+
+* folly pipeline
++
+https://github.com/facebook/wangle/tree/master/wangle/channel
+
+* folly tokenbucket
++
+https://github.com/facebook/folly/blob/master/folly/TokenBucket.h
+
+* google-concurrency-library
++
+https://github.com/cyfdecyf/google-concurrency-library
+
+== 流水线框架
+
+* TeeTime
+
