@@ -10,3 +10,8 @@
 toc::[]
 
 
+== 科学net
+
+离线安装包：
+
+https://github.com/hq450/fancyss
