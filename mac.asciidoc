@@ -412,3 +412,38 @@ end run
 对于“访达（Finder）”，系统不允许直接选择，但可以从“/System/Library/CoreServices/”中拖到Automation中。
 . 保存
 . 在menu:系统偏好设置[键盘 > 快捷键]中，在“通用”中找到上面新建的服务，“添加快捷方式”
+
+== 网络
+
+=== 修改主机名
+
+. 修改
+
+** Primary hostname
++
+[source,sh]
+----
+sudo scutil --set HostName <new host name>
+----
+
+** Bonjour hostname
++
+[source,sh]
+----
+sudo scutil --set LocalHostName <new host name>
+----
+
+** Computer name
++
+[source,sh]
+----
+sudo scutil --set ComputerName <new name>
+----
+
+. Flush DNS cache 
++
+[source,sh]
+----
+dscacheutil -flushcache
+----
+
