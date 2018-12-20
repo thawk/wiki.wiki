@@ -116,6 +116,10 @@
 * link:wiki/vps[VPS相关信息]
 * link:wiki/music[音乐相关]
 
+== 学习
+
+* link:wiki/english[英语学习]
+
 == 在线资料 [[online]]
 
 * link:https://github.com/sindresorhus/awesome[一份包罗万象的列表，包含各种平台、各种语言的资料]

@@ -1,0 +1,89 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 英语
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 方法
+
+=== ESA理论
+
+英国英语教学专家Jeremy Harmer提出，
+
+.语言能力提升的三个阶段
+* **E**ngage: 投入
+* **S**tudy: 学习
+* **A**ctivate: 运用
+
+=== 目标
+
+* 词汇能力Lixical Control
+* 概括主旨Skimming for Gist
+* 精读细节Scanning for Details
+* 合理推断Making Inference
+
+== 小王子
+
+=== ponder/ponder over/ponder deeply over
+
+仔细考虑；衡量。
+
+是``think``的进阶
+
+[quote]
+I __**pondered** deeply__, then, __over__ the adventures of the jungle.
+
+等于
+
+[quote]
+I __pondered deeply over__ the adventures of the jungle then.
+
+``ponder over``/``ponder deeply over``是一个固定搭配。
+
+=== succeed in doing sth.
+
+成功做某事的两种表达方式：
+. ``succeed to do sth.``
+. ``succeed in doing sth.``
+
+[quote]
+And after some work with a colored penil I succeeded in making my first drawing.
+
+=== devote ... instead to
+
+``devote ... to something``: 专注于做某事。
+
+``devote ... instead to``: 专注于别的事情上
+
+[quote]
+..., and devote myself instead to geography, history, arithmetic, and grammer.
+
+=== do something by someone
+
+通过某人自己的能力去做某事
+
+[quote]
+Grown-ups never understand anything by themselves.
+
+=== a great many
+
+与``many a 单数形式``类似，后者等于``many 复数形式``，表示强调。
+
+``a great many``后面接复数形式，也是表示强调。
+
+[quote]
+In the course of this life I have had **a great many** encounters with a great many people who have been concerned with **matters of consequene**.
+
+上面的``matters of consequence``表示很重要的事。``matters of no consequence``表示无关紧要的事。
+
+=== bring oneself to somebody's level
+
+使...达到...的水平。
+
+[quote]
+I would **bring** myself **down to** his **level**.
