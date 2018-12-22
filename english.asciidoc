@@ -87,3 +87,37 @@ In the course of this life I have had **a great many** encounters with a great m
 
 [quote]
 I would **bring** myself **down to** his **level**.
+
+=== be isolated
+
+感到孤独、被孤立。
+
+[quote]
+I was more isolated than a shipwrecked sailor on a raft in the middle of the ocean.
+
+在聚会中和别人找不到共同话题时，可以说“``I fell so isolated``”。
+
+=== as/because/since
+
+都可以表示因果关系。
+
+* ``because``：语气最强
++
+[quote]
+As rain has fallen, the air is cooler.
+
+* ``as``：一般放在句首，语气较弱
++
+[quote]
+He will succeed because he is in earnest.
+
+* ``since``：常常表示多为对方已知的、或稍加分析便可得知的原因，可理解为“既然”
++
+[quote]
+Since you are so sure of it, he will believe you.
+
+=== Absurd as it might seem to me
+
+倒装句，等于``As it might seem absurd to me``
+
+
