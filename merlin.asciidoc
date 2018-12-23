@@ -14,4 +14,30 @@ toc::[]
 
 离线安装包：
 
-https://github.com/hq450/fancyss
+* https://github.com/hq450/fancyss
+* AC86U用这个： https://github.com/hq450/fancyss/tree/master/fancyss_hnd
+
+== /jffs/scripts
+
+./jffs/scripts/ddns-start
+[source,sh]
+----
+#!/bin/sh
+wget -q -O - 'http://{username}:{password}@members.3322.org/dyndns/update?hostname={hostname}'
+
+if [ $? -eq 0 ]; then
+    /sbin/ddns_custom_updated 1
+else
+    /sbin/ddns_custom_updated 0
+fi
+----
+
+./jffs/scripts/nat-start
+[source,sh]
+----
+#!/bin/sh
+/koolshare/bin/ks-nat-start.sh start_nat
+
+/usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 110 -j REDIRECT --to-ports 1194
+/usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 993 -j REDIRECT --to-ports 1194
+----
