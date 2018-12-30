@@ -66,6 +66,14 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/mas
 [source,sh]
 git clone https://github.com/robbyrussell/oh-my-zsh.git ~/.oh-my-zsh
 
+== zplugin
+
+=== 安装
+
+[source,sh]
+----
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/zdharma/zplugin/master/doc/install.sh)"
+----
 
 == 有用的插件
 
