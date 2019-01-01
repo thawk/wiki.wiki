@@ -222,14 +222,6 @@ chsh -s /usr/bin/zsh
 
 . 安装``<<docker,Docker>>``和``<<docker_shadowsocks-libev,Shadowsocks>>``
 
-== 升级debian kernel（针对7.x版本） [[upgrade_kernel]]
-
-[source,sh]
-----
-apt-get install linux-base -t jessie-backports
-apt-get install linux-image-4.9.0-0.bpo.3-686-pae
-----
-
 == 启用BBR [[bbr]]
 
 . 启用``bbr``模块
@@ -405,3 +397,6 @@ systemctl enable docker-compose docker-compose-reload
 systemctl start docker-compose docker-compose-reload
 ----
 
+== bwh检测IP是否被block
+
+https://kiwivm.64clouds.com/main-exec.php?mode=blacklistcheck
