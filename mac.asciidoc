@@ -59,6 +59,12 @@ sudo easy_install pip
 
 Command+, 打开配置
 
+=== Today-Scripts
+
+在右边的通知栏显示脚本执行结果。
+
+https://github.com/megabitsenmzq/Today-Scripts
+
 == 键盘相关
 
 === 鼠须管输入法
