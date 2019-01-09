@@ -350,6 +350,65 @@ Host *
     AddKeysToAgent yes
 ----
 
+== brew
+
+* vim依赖谁
++
+[source,sh]
+----
+$ brew deps vim
+perl
+python
+ruby
+----
+
+* 谁依赖perl
++
+[source,sh]
+----
+$ brew uses perl --installed     # --installed is important, otherwise ALL packages are considered
+vim
+----
+
+* 列出已安装的所有软件的依赖
++
+[source,sh]
+----
+$ brew deps --installed
+----
+
+* 列出可以删除的包（有bug）
++
+[source,sh]
+----
+$ brew leaves
+apg
+bash-completion
+coreutils
+## truncated ##
+----
++
+IMPORTANT:: 会把一些被依赖的项目也列出来！！！
+
+* 用brew-graph查看依赖图
+
+** 安装
++
+[source,sh]
+----
+brew install martido/brew-graph/brew-graph
+----
+
+** 使用
++
+[source,sh]
+----
+$ brew install graphviz
+$ brew graph --installed --highlight-leaves | dot -Tpng -ograph.png
+$ open graph.png
+----
+
+
 == 限免
 
 * Omni Remover
