@@ -38,6 +38,7 @@
 [[prog_tech]]
 .编程技巧
 
+* link:wiki/coding[码农杂项知识]
 * link:wiki/concurrent[并发编程]
 * link:wiki/MVC技巧收集[MVC技巧收集]
 * link:wiki/pipe_filter[Pipe & Filter框架]
