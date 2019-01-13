@@ -512,3 +512,12 @@ sudo scutil --set ComputerName <new name>
 dscacheutil -flushcache
 ----
 
+== Applescript
+
+AppleScript Resources: Bone up on the Basics
+
+* Apple's main AppleScript page - http://www.apple.com/applescript
+* More on AppleScript on Apple's site - http://www.apple.com/applescript/news
+* AppleScript Tutorials and Resources - http://www.macscripter.net
+* An infinity of AppleScripts for iTunes - http://www.dougscripts.com/itunes/
+* An excellent book for those looking to master AppleScript - 《AppleScript 1-2-3》
