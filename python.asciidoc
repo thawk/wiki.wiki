@@ -93,11 +93,53 @@ pip install requests
 
 * https://github.com/pyenv/pyenv-installer
 
+==== 依赖
+
+* Ubuntu/Debian
++
+[source,sh]
+----
+sudo apt-get install -y make build-essential libssl-dev zlib1g-dev libbz2-dev \
+libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev libncursesw5-dev \
+xz-utils tk-dev libffi-dev liblzma-dev python-openssl
+----
+
+* Fedora/CentOS/RHEL(aws ec2)
++
+[source,sh]
+----
+sudo yum install zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel \
+openssl-devel xz xz-devel libffi-devel
+----
+
+* Alpine
++
+[source,sh]
+----
+apk add libffi-dev ncurses-dev openssl-dev readline-dev tk-dev xz-dev zlib-dev
+----
+
+* macOS
++
+[source,sh]
+----
+brew install readline xz
+----
+
+==== 使用
+
 * 安装
 +
 [source,sh]
 ----
 curl https://pyenv.run | bash
+----
++
+[source,sh]
+----
+export PATH="/home/tanht/.pyenv/bin:$PATH"
+eval "$(pyenv init -)"
+eval "$(pyenv virtualenv-init -)"
 ----
 
 * 更新
@@ -113,6 +155,7 @@ pyenv update
 ----
 rm -fr ~/.pyenv
 ----
+
 
 == 语法
 
