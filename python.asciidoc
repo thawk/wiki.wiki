@@ -89,6 +89,31 @@ curl https://raw.github.com/pypa/pip/master/contrib/get-pip.py | python
 pip install requests
 ----
 
+=== 安装pyenv
+
+* https://github.com/pyenv/pyenv-installer
+
+* 安装
++
+[source,sh]
+----
+curl https://pyenv.run | bash
+----
+
+* 更新
++
+[source,sh]
+----
+pyenv update
+----
+
+* 删除
++
+[source,sh]
+----
+rm -fr ~/.pyenv
+----
+
 == 语法
 
 === for..in..
