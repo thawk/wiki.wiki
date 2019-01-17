@@ -119,16 +119,17 @@ openssl-devel xz xz-devel libffi-devel
 apk add libffi-dev ncurses-dev openssl-dev readline-dev tk-dev xz-dev zlib-dev
 ----
 
-* macOS
+==== 安装
+
+* 安装（macOS）
 +
 [source,sh]
 ----
-brew install readline xz
+sudo installer -pkg /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg -target /
+brew install pyenv pyenv-virtualenv pyenv-virtualenvwrapper
 ----
 
-==== 使用
-
-* 安装
+* 安装（除MacOS）
 +
 [source,sh]
 ----
@@ -155,7 +156,24 @@ pyenv update
 ----
 rm -fr ~/.pyenv
 ----
+[[pyenv_neovim]]
+==== 安装neovim的环境
 
+[source,sh]
+----
+pyenv install 3.6.8
+pyenv virtualenv 3.6.8 neovim3
+pyenv activate neovim3
+pip install pynvim
+----
+
+[source,sh]
+----
+pyenv install 2.7.15
+pyenv virtualenv 2.7.15 neovim2
+pyenv activate neovim2
+pip install pynvim
+----
 
 == 语法
 
@@ -1974,14 +1992,14 @@ df.sort_index()
 
 [NOTE]
 .应提供所有axes
-----
+--
 可以用`:`说明指定axes选择全部。
 
 [source,python]
 ----
 df.loc[(slice('A1','A3'),.....),:]
 ----
-----
+--
 
 NOTE: `slice(None)`代表选择所有。
 
