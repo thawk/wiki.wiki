@@ -69,6 +69,7 @@
 * link:wiki/msys2[MSYS2]
 * link:wiki/windows[Windows相关知识]
 * link:wiki/mac[Mac相关知识]
+* link:wiki/rhel_devtoolset[红帽Developer Toolset]
 
 == 工具 [[tool]]
 

@@ -1,0 +1,122 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 红帽Developer Toolset
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== 概述
+
+主页： https://access.redhat.com/documentation/en-us/red_hat_developer_toolset
+
+下载： https://access.redhat.com/downloads
+
+Red Hat Developer Toolset是红帽向开发者提供的一整套开发和性能分析工具，可以安装在多个版本的RHEL上。用Red Hat Developer Toolset工具构建的可执行程序**可以被部署和运行于多个版本的红帽Linux上**。
+
+Red Hat Developer Toolset并不会取代系统缺省工具，而是会安装一套与之并存的、更新的版本，开发者可以自行选择要使用的版本。
+
+Red Hat Developer Toolset是得到红帽完全支持的（需要订阅服务），功能完备，可用于生产用途的。
+
+== 内容
+
+Red Hat Developer Toolset有多个不同的版本，版本越新，提供的工具包的版本也越新。6/7/8三个版本提供的工具的具体版本见下表：
+
+.三个版本Developer Toolset所含的工具版本
+[cols="h,4*", options="header,autowidth"]
+|===
+| Name      | Ver/6  | Ver/7  | Ver/8  | Description
+| GCC       | 6.3.1  | 7.3.1  | 8.2.1  | A portable compiler suite with support for C, {cpp}, and Fortran.
+| binutils  | 2.27   | 2.28   | 2.30   | A collection of binary tools and other utilities to inspect and manipulate object files and binaries.
+| elfutils  | 0.168  | 0.170  | 0.174  | A collection of binary tools and other utilities to inspect and manipulate ELF files.
+| dwz       | 0.12   | 0.12   | 0.12   | A tool to optimize DWARF debugging information contained in ELF shared libraries and ELF executables for size.
+| GDB       | 7.12.1 | 8.0.1  | 8.2    | A command line debugger for programs written in C, {cpp}, and Fortran.
+| ltrace    | 0.7.91 | 0.7.91 | 0.7.91 | A debugging tool to display calls to dynamic libraries that a program makes. It can also monitor system calls executed by programs.
+| strace    | 4.12   | 4.17   | 4.24   | A debugging tool to monitor system calls that a program uses and signals it receives.
+| memstomp  | 0.1.5  | 0.1.5  | 0.1.5  | A debugging tool to identify calls to library functions with overlapping memory regions that are not allowed by various standards.
+| SystemTap | 3.0    | 3.1    | 3.3    | A tracing and probing tool to monitor the activities of the entire system without the need to instrument, recompile, install, and reboot.
+| Valgrind  | 3.12.0 | 3.13.0 | 3.14.0 | An instrumentation framework and a number of tools to profile applications in order to detect memory errors, identify memory management problems, and report any use of improper arguments in system calls.
+| OProfile  | 1.1.0  | 1.2.0  | 1.3.0  | A system-wide profiler that uses the performance monitoring hardware on the processor to retrieve information about the kernel and executables on the system.
+| Dyninst   | 9.2.0  | 9.3.2  | 9.3.2  | A library for instrumenting and working with user-space executables during their execution.
+| make      | 4.1    | 4.2.1  | 4.2.1  | A dependency-tracking build automation tool.
+|===
+
+== 兼容性
+
+=== 操作系统兼容性
+
+通过低版本Developer Toolset编译出来的可执行程序可以在对应版本或者更高版本的RHEL上运行。具体如下：
+
+.Red Hat Developer Toolset 6.1兼容矩阵
+[cols="7*^.^", options="header,autowidth"]
+|===
+7+| 运行于
+|            |     | 6.7 | 6.8 | 7.1 | 7.2 | 7.3
+.5+h| 构建于 | 6.7 | ✔   | ✔   | ✔   | ✔   | ✔
+|              6.8 | ✗   | ✔   | ✔   | ✔   | ✔
+|              7.1 | ✗   | ✗   | ✔   | ✔   | ✔
+|              7.2 | ✗   | ✗   | ✗   | ✔   | ✔
+|              7.3 | ✗   | ✗   | ✗   | ✗   | ✔
+|===
+
+.Red Hat Developer Toolset 7.1兼容矩阵
+[cols="7*^.^", options="header,autowidth"]
+|===
+7+| 运行于
+|            |     | 6.7 | 6.9 | 7.3 | 7.4 | 7.5
+.5+h| 构建于 | 6.7 | ✔   | ✔   | ✔   | ✔   | ✔
+|              6.9 | ✗   | ✔   | ✔   | ✔   | ✔
+|              7.3 | ✗   | ✗   | ✔   | ✔   | ✔
+|              7.4 | ✗   | ✗   | ✗   | ✔   | ✔
+|              7.5 | ✗   | ✗   | ✗   | ✗   | ✔
+|===
+
+.Red Hat Developer Toolset 8.0兼容矩阵
+[cols="6*^.^", options="header,autowidth"]
+|===
+6+| 运行于
+|            |      | 6.10 | 7.4 | 7.5 | 7.6
+.4+h| 构建于 | 6.10 | ✔    | ✔   | ✔   | ✔
+|              7.4  | ✗    | ✗   | ✔   | ✔
+|              7.5  | ✗    | ✗   | ✗   | ✔
+|              7.6  | ✗    | ✗   | ✗   | ✗
+|===
+
+
+=== {cpp}兼容性
+
+All compilers from Red Hat Enterprise Linux versions 5, 6, and 7 and from Red Hat Developer Toolset versions 1, 2, 3, 4, and 6 in any -std mode are compatible with any other of those compilers in {cpp}98 mode.
+
+A compiler in {cpp}11 or {cpp}14 mode is only guaranteed to be compatible with another compiler in {cpp}11 or {cpp}14 mode if they are from the same release series (for example from Red Hat Developer Toolset 6.x).
+
+== 安装
+
+[source,sh]
+----
+# yum install devtoolset-6
+# yum install devtoolset-7
+yum install devtoolset-8
+----
+
+== 使用
+
+通过``scl``命令使用Developer Toolset中的工具。
+
+[source,sh]
+----
+scl enable devtoolset-6 <命令>
+----
+
+如：
+
+[source,sh]
+----
+# 启动一个启用了devtoolset的shell
+scl enable devtoolset-6 bash
+
+# 用devtoolset进行编译
+scl enable devtoolset-6 'gcc -o output_file source_file...'
+----
