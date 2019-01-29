@@ -61,6 +61,30 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/mas
   export SHELL=/usr/bin/zsh
 ----
 
+== 调优
+
+.测量启动时间
+[source,sh]
+----
+time zsh -i -c exit
+----
+
+.加入测量代码
+
+在``.zshrc``开头加入
+
+[source,sh]
+----
+zmodload zsh/zprof
+----
+
+结尾加入：
+
+[source,sh]
+----
+zprof
+----
+
 == Oh My Zsh
 
 [source,sh]
