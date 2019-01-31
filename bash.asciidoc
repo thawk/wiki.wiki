@@ -834,6 +834,13 @@ lsmod | grep '^snd' | column -t
 openssl zlib -d < /tmp/data
 openssl zlib -d -in /tmp/data
 ----
+==== 打印$PATH，每行一项，且去除重复项目
+
+[source,sh]
+----
+echo -e ${PATH//:/\\n} | sed "s%$HOME%~%" | awk '!a[$0]++'
+----
+
 === 文件和目录操作
 
 ==== 删除重复文件
@@ -1157,6 +1164,13 @@ http://mywiki.wooledge.org/BashFAQ/053
 red=$(tput setaf 1)
 reset=$(tput sgr0)
 PS1='\[$red\][\W]\$\[$reset\] '
+----
+
+=== 不排序，只去除重复项目
+
+[source,sh]
+----
+awk '!a[$0]++'
 ----
 
 == Data Science Toolbox 科学数据工具箱
