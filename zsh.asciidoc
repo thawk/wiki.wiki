@@ -63,10 +63,17 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/robbyrussell/oh-my-zsh/mas
 
 == 调优
 
+=== 测量
+
 .测量启动时间
 [source,sh]
 ----
 time zsh -i -c exit
+----
+
+[source,sh]
+----
+for i in $(seq 1 5); do time zsh -i -c exit; done
 ----
 
 .加入测量代码
@@ -84,6 +91,25 @@ zmodload zsh/zprof
 ----
 zprof
 ----
+
+=== 调优
+
+``compinit``比较慢是由于ZSH检查缓存的``.zcompdump``是否需要重新生成。简单的优化方法是每天只做一次。
+
+[source,sh]
+----
+# setopt extendedglob
+
+autoload -Uz compinit
+for dump in ~/.zcompdump(N.mh+24); do
+  compinit
+done
+compinit -C
+----
+
+* https://medium.com/@dannysmith/little-thing-2-speeding-up-zsh-f1860390f92
+* https://kev.inburke.com/kevin/profiling-zsh-startup-time/
+* https://xebia.com/blog/profiling-zsh-shell-scripts/
 
 == Oh My Zsh
 
