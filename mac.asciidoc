@@ -480,6 +480,17 @@ end run
 
 == 网络
 
+=== 工具
+
+* iproute2mac : 提供``ip addr``等命令
+
+* 查看网络地址：
++
+[source,sh]
+----
+networksetup -listallhardwareports
+----
+
 === 修改主机名
 
 . 修改

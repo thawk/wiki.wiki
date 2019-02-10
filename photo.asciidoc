@@ -1,0 +1,34 @@
+// vim: set filetype=asciidoc fileencoding=utf-8:
+= 图像处理
+:numbered:
+:encoding: UTF-8
+:toc: macro
+:toc-title: 目录
+:icons: font
+:data-uri:
+
+toc::[]
+
+== GIMP
+
+=== 设置
+
+==== 把layer背景设为透明
+
+* 增加透明channel
++
+menu:Layer[Tranparency > Add Alpha Channel]
+
+==== 显示选区的虚框
+
+menu:View[Show Selection] 或者 kbd:[Ctrl+T]
+
+=== 浮动层（floating layer/floating selection）
+
+浮动层需要锚定后才能使用。
+
+* menu:Layer[Anchor Layer]，或 kbd:[Ctrl+H]
+* 其他手段
+** 点击选区外的地方可以让浮动选区锚定到当前层
+** 点击anchor按钮，可以把浮动层锚定到当前层
+** 在有浮动层时创建一个新图层，将把浮动层锚定到新创建的图层

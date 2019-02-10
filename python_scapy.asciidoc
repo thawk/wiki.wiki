@@ -23,7 +23,7 @@ Scapy is a Python program that enables the user to send, sniff and dissect and f
 
 需要载入``tls``层
 
-[source,py]
+[source,python]
 ----
 load_layer('tls')
 ----
@@ -32,7 +32,7 @@ load_layer('tls')
 
 === 基本用法
 
-[source,py]
+[source,python]
 ----
 class HelloWorld(Automaton):
     @ATMT.state(initial=1)

@@ -101,6 +101,7 @@
 .多媒体
 
 * link:wiki/audio[音频相关]
+* link:wiki/photo[图像处理]
 
 [[other_tools]]
 .其它

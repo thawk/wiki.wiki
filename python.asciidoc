@@ -1322,7 +1322,7 @@ http://jeanphix.me/Ghost.py/
 
 需要安装 ``PyQt`` 或 ``PySide``（pyside-py27）。
 
-[source,shell]
+[source,sh]
 ----
 pip install Ghost.py
 ----
@@ -2479,7 +2479,7 @@ for area, df in knocks.groupby(u'地区'):
 
 DataFrame.between_time() 要求要过滤的列必须作为index，在不希望修改DataFrame的Index时，可以单独把列取出来进行过滤：
 
-[source,py]
+[source,python]
 ----
 import pandas as pd
 import numpy as np
@@ -3587,7 +3587,7 @@ finally:
 
 .tests/context.py 
 
-[source,py]
+[source,python]
 ----
 import os
 import sys
@@ -3598,14 +3598,14 @@ import sample
 
 .tests/test_*.py
 
-[source,py]
+[source,python]
 ----
 from .context import sample
 ----
 
 === 在path中加入相对可执行程序的路径
 
-[source,py]
+[source,python]
 ----
 import os
 import sys
@@ -3629,7 +3629,7 @@ test:
 
 === 判断一个IP地址是否在指定网段
 
-[source,py]
+[source,python]
 ----
 import socket,struct
 

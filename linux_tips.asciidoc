@@ -1339,7 +1339,7 @@ config set -appid 266719
 
 https://github.com/Lurito/PCSID-Spider
 
-[source,js]
+[source,javascript]
 ----
 #!/usr/bin/env node
 const http  = require('http'),
@@ -3288,7 +3288,7 @@ done < mpeg/job
 
 * x264_aac_mp4.js
 +
-[source,js]
+[source,javascript]
 ----
 var app = new Avidemux();
 
