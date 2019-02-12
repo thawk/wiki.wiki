@@ -104,3 +104,29 @@ wget -m -np -p "url"
 -np :: --no-parent
 -p :: 下载
 
+== 对手机进行抓包
+
+**参见**：link:https://stackoverflow.com/questions/9555403/capturing-mobile-phone-traffic-on-wireshark[Stackoverflow: Capturing mobile phone traffic on Wireshark]
+
+* 适用于**Android**，**任意网络**：Root并且安装``tcpdump``
++
+link:http://www.appbrain.com/app/shark-for-root/lv.n3o.shark[这个app]会安装``tcpdump``并且提供GUI界面以启动抓包。
++
+NOTE: 要提供正确的网络端口名称，如``-i eth0``或``-i tiwlan0``或``use -i any``。
+
+* 适用于**Android 4.0+**：通过USB OTG接口进行抓包
++
+link:http://www.kismetwireless.net/android-pcap/[Android PCAP from Kismet]
+
+* 适用于**Android**：通过VPN服务进行抓包
++
+link:https://play.google.com/store/apps/details?id=jp.co.taosoftware.android.packetcapture[tPacketCapture]
+。对于大数据量，如视频流，将会影响性能。
+
+* For IOS 5+ devices, any network: iOS 5 added a remote virtual interface (RVI) facility that lets you use Mac OS X packet trace programs to capture traces from an iOS device. See here for more details
+
+* For all phones, wi-fi only: Set up your PC as a wireless access point, then run wireshark on the PC
+
+* For all phones, wi-fi only: Get a capture device that can sniff wi-fi. This has the advantage of giving you 802.11x headers as well, but you may miss some of the packets
+
+* Capture using a VPN server: Its fairly easy to set-up your own VPN server using OpenVPN. You can then route your traffic through your server by setting up the mobile device as a VPN client and capture the traffic on the server end.
