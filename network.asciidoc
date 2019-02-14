@@ -130,3 +130,10 @@ link:https://play.google.com/store/apps/details?id=jp.co.taosoftware.android.pac
 * For all phones, wi-fi only: Get a capture device that can sniff wi-fi. This has the advantage of giving you 802.11x headers as well, but you may miss some of the packets
 
 * Capture using a VPN server: Its fairly easy to set-up your own VPN server using OpenVPN. You can then route your traffic through your server by setting up the mobile device as a VPN client and capture the traffic on the server end.
+
+* For all phones, any (local) network: Set up your PC to link:https://en.wikipedia.org/wiki/Man-in-the-middle_attack[Man-In-The-Middle] your mobile device.
++
+Use link:http://ettercap.github.io/ettercap/[Ettercap] to do link:https://en.wikipedia.org/wiki/ARP_poisoning[ARP spoofing] between your mobile device and your router, and all your mobile's traffic will appear in Wireshark. See this link:http://openmaniak.com/ettercap_arp.php[tutorial] for set-up details
+
+* For Android phone, used link:https://play.google.com/store/apps/details?id=jp.co.taosoftware.android.packetcapture[tPacketCapture]
+
