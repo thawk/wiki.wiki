@@ -538,106 +538,6 @@ if not in_format_block:
     addr.append(AddressItem(m.group(1), m.group(2)))
 ----
 
-=== urllib/urllib2
-
-==== 输出一个网页前10个链接的脚本
-
-[source,python]
-----
-# Scan the web looking for references
-
-import re
-import urllib
-
-regex = re.compile(r'href="([^"]+)"')
-
-def matcher(url, max=10):
-    "Print the first several URL references in a given url."
-    data = urllib.urlopen(url).read()
-    hits = regex.findall(data)
-    for hit in hits[:max]:
-        print urllib.basejoin(url, hit)
-
-matcher("http://python.org")
-----
-
-==== cookie 处理
-
-.基本用法
-[source,python]
-----
-import cookielib, urllib2
-cj = cookielib.CookieJar()
-opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
-r = opener.open("http://example.com/")
-----
-
-.导入Netscape、Mozilla、Lynx cookies.txt文件
-
-This example illustrates how to open a URL using your Netscape, Mozilla, or Lynx cookies (assumes Unix/Netscape convention for location of the cookies file):
-
-[source,python]
-----
-import os, cookielib, urllib2
-cj = cookielib.MozillaCookieJar()
-cj.load(os.path.join(os.environ["HOME"], ".netscape/cookies.txt"))
-opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
-r = opener.open("http://example.com/")
-----
-
-.使用DefaultCookiePolicy
-
-The next example illustrates the use of DefaultCookiePolicy. Turn on RFC 2965 cookies, be more strict about domains when setting and returning Netscape cookies, and block some domains from setting cookies or having them returned:
-
-[source,python]
-----
-import urllib2
-from cookielib import CookieJar, DefaultCookiePolicy
-policy = DefaultCookiePolicy(
-    rfc2965=True, strict_ns_domain=DefaultCookiePolicy.DomainStrict,
-    blocked_domains=["ads.net", ".ads.net"])
-cj = CookieJar(policy)
-opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
-r = opener.open("http://example.com/")
-----
-
-=== Beautiful Soup
-
-[source,python]
-----
-from BeautifulSoup import BeautifulSoup
-import re
-
-doc = ['<html><head><title>Page title</title></head>',
-       '<body><p id="firstpara" align="center">This is paragraph <b>one</b>.',
-       '<p id="secondpara" align="blah">This is paragraph <b>two</b>.',
-       '</html>']
-soup = BeautifulSoup(''.join(doc))
-
-print soup.prettify()
-----
-
-=== lxml
-
-lxml.etree.tostring()的encoding可以传入unicode函数，这样就会返回一个unicode串。
-
-[source,python]
-----
-from lxml import etree, cssselect
-select = cssselect.CSSSelector("a tag > child")
-root = etree.XML("<a><b><c/><tag><child>TEXT</child></tag></b></a>")
-[ el.tag for el in select(root) ]
-----
-
-[source,python]
-----
-from lxml import etree
-broken_html = "<html><head><title>test<body><h1>page title</h3>"
-html = etree.HTML(broken_html)
-result = etree.tostring(html, pretty_print=True, method="html")
-print(result)
-----
-
 === uuid
 
 ----
@@ -708,6 +608,43 @@ xml.writexml(fp, "    ", "", "\n", "UTF-8")
 
 # Method's stub
 # writexml(self, writer, indent='', addindent='', newl='', encoding=None)
+----
+
+==== lxml
+
+lxml.etree.tostring()的encoding可以传入unicode函数，这样就会返回一个unicode串。
+
+[source,python]
+----
+from lxml import etree, cssselect
+select = cssselect.CSSSelector("a tag > child")
+root = etree.XML("<a><b><c/><tag><child>TEXT</child></tag></b></a>")
+[ el.tag for el in select(root) ]
+----
+
+[source,python]
+----
+from lxml import etree
+broken_html = "<html><head><title>test<body><h1>page title</h3>"
+html = etree.HTML(broken_html)
+result = etree.tostring(html, pretty_print=True, method="html")
+print(result)
+----
+
+==== Beautiful Soup
+
+[source,python]
+----
+from BeautifulSoup import BeautifulSoup
+import re
+
+doc = ['<html><head><title>Page title</title></head>',
+       '<body><p id="firstpara" align="center">This is paragraph <b>one</b>.',
+       '<p id="secondpara" align="blah">This is paragraph <b>two</b>.',
+       '</html>']
+soup = BeautifulSoup(''.join(doc))
+
+print soup.prettify()
 ----
 
 === zipfile
@@ -868,49 +805,6 @@ x = copy.copy(y)        # make a shallow copy of y
 x = copy.deepcopy(y)    # make a deep copy of y
 ----
 
-=== optparse getopt的替代者
-
-提供了getopt没有的功能，如类型转换、自动生成帮助信息等
-
-[source,python]
-----
-import optparse
-
-parser = optparse.OptionParser()
-parser.add_option('-a', action="store_true", default=False)
-parser.add_option('-b', action="store", dest="b")
-parser.add_option('-c', action="store", dest="c", type="int")
-
-print parser.parse_args(['-a', '-bval', '-c', '3'])
-----
-
-对long参数的处理和short参数没有区别：
-
-[source,python]
-----
-import optparse
-
-parser = optparse.OptionParser()
-parser.add_option('--noarg', action="store_true", default=False)
-parser.add_option('--witharg', action="store", dest="witharg")
-parser.add_option('--witharg2', action="store", dest="witharg2", type="int")
-
-print parser.parse_args([ '--noarg', '--witharg', 'val', '--witharg2=3' ])
-----
-
-返回-v参数的出现次数：
-
-[source,python]
-----
-import optparse
-
-parser = optparse.OptionParser()
-parser.add_option('-v', '--verbose', action="count", dest="verbose", default=0)
-
-options, remainder = parser.parse_args(['-v', '--verbose', '-v'])
-print options.verbose
-----
-
 === subprocess 启动进程，可以实现重定向的功能
 
 http://www.oreillynet.com/onlamp/blog/2007/08/pymotw_subprocess_1.html
@@ -1028,44 +922,6 @@ shutil.move(src, dst):: 移动文件
 ``os.path.expanduser()``:: 展开{tilde}和{tilde}user
 
 ``os.path.expandvars()``:: 展开环境变量
-
-=== 算百分比点
-
-* ++scipy.stats.scoreatpercentile++
-
-* http://code.activestate.com/recipes/511478/
-+
-[source,python]
-----
-import math
-import functools
-
-def percentile(N, percent, key=lambda x:x):
-    """
-    Find the percentile of a list of values.
-
-    @parameter N - is a list of values. Note N MUST BE already sorted.
-    @parameter percent - a float value from 0.0 to 1.0.
-    @parameter key - optional key function to compute value from each element of N.
-
-    @return - the percentile of the values
-    """
-    if len(N) == 0:
-        return None
-    k = (len(N)-1) * percent
-    f = math.floor(k)
-    c = math.ceil(k)
-    if f == c:
-        return key(N[int(k)])
-    d0 = key(N[int(f)]) * (c-k)
-    d1 = key(N[int(c)]) * (k-f)
-    return d0+d1
-
-# median is 50th percentile.
-median = functools.partial(percentile, percent=0.5)
-----
-
-np.percentile()也可以
 
 === chmpy
 
@@ -1223,7 +1079,8 @@ for filename in glob.glob('*.xml'):
     print detector.result
 ----
 
-=== twisted
+=== 网络
+==== twisted
 
 twisted是个非常非常优秀的高性能网络编程框架，通过它可以以“闪电”般地
 速度开发出高性能、高质量的网络服务器。
@@ -1231,7 +1088,7 @@ twisted是个非常非常优秀的高性能网络编程框架，通过它可以�
 * http://www.twistedmatrix.com
 
 
-==== 参考资料
+===== 参考资料
 
 * 使用 Twisted 框架进行网络编程
 ** http://www.ibm.com/developerworks/cn/linux/network/l-twist/part1/
@@ -1280,7 +1137,7 @@ twisted是个非常非常优秀的高性能网络编程框架，通过它可以�
 ** http://agiletesting.blogspot.com/2005/02/web-app-testing-with-python-part-1.html
 ** http://agiletesting.blogspot.com/2005/03/web-app-testing-with-python-part-2.html
 
-=== tornado
+==== tornado
 
 http://www.tornadoweb.org/
 
@@ -1304,6 +1161,213 @@ if __name__ == "__main__":
     app = make_app()
     app.listen(8888)
     tornado.ioloop.IOLoop.current().start()
+----
+
+==== requests
+
+[source,python]
+----
+import requests
+import logging
+
+# Enabling debugging at http.client level (requests->urllib3->http.client)
+# you will see the REQUEST, including HEADERS and DATA, and RESPONSE with HEADERS but without DATA.
+# the only thing missing will be the response.body which is not logged.
+try: # for Python 3
+    from http.client import HTTPConnection
+except ImportError:
+    from httplib import HTTPConnection
+HTTPConnection.debuglevel = 1
+
+logging.basicConfig() # you need to initialize logging, otherwise you will not see anything from requests
+logging.getLogger().setLevel(logging.DEBUG)
+requests_log = logging.getLogger("requests.packages.urllib3")
+requests_log.setLevel(logging.DEBUG)
+requests_log.propagate = True
+
+requests.get('http://httpbin.org/headers')
+----
+
+==== comet
+
+https://github.com/sockjs/sockjs-client
+
+==== urllib/urllib2
+
+===== 输出一个网页前10个链接的脚本
+
+[source,python]
+----
+# Scan the web looking for references
+
+import re
+import urllib
+
+regex = re.compile(r'href="([^"]+)"')
+
+def matcher(url, max=10):
+    "Print the first several URL references in a given url."
+    data = urllib.urlopen(url).read()
+    hits = regex.findall(data)
+    for hit in hits[:max]:
+        print urllib.basejoin(url, hit)
+
+matcher("http://python.org")
+----
+
+===== cookie 处理
+
+.基本用法
+[source,python]
+----
+import cookielib, urllib2
+cj = cookielib.CookieJar()
+opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
+r = opener.open("http://example.com/")
+----
+
+.导入Netscape、Mozilla、Lynx cookies.txt文件
+
+This example illustrates how to open a URL using your Netscape, Mozilla, or Lynx cookies (assumes Unix/Netscape convention for location of the cookies file):
+
+[source,python]
+----
+import os, cookielib, urllib2
+cj = cookielib.MozillaCookieJar()
+cj.load(os.path.join(os.environ["HOME"], ".netscape/cookies.txt"))
+opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
+r = opener.open("http://example.com/")
+----
+
+.使用DefaultCookiePolicy
+
+The next example illustrates the use of DefaultCookiePolicy. Turn on RFC 2965 cookies, be more strict about domains when setting and returning Netscape cookies, and block some domains from setting cookies or having them returned:
+
+[source,python]
+----
+import urllib2
+from cookielib import CookieJar, DefaultCookiePolicy
+policy = DefaultCookiePolicy(
+    rfc2965=True, strict_ns_domain=DefaultCookiePolicy.DomainStrict,
+    blocked_domains=["ads.net", ".ads.net"])
+cj = CookieJar(policy)
+opener = urllib2.build_opener(urllib2.HTTPCookieProcessor(cj))
+r = opener.open("http://example.com/")
+----
+
+=== pcap解析工具
+
+==== pure_pcapy 纯python的解释pcap文件的库
+
+[source,python]
+----
+import pure_pcapy as pcapy
+from impacket.ImpactPacket import TCP
+from impacket.ImpactDecoder import EthDecoder
+import struct
+
+cap = pcapy.open_offline(u'test.pcap')
+
+(header, payload) = cap.next()
+
+orders = list()
+reports = list()
+
+while header:
+    eth = EthDecoder().decode(payload)
+    ip = eth.child()
+
+    if ip.get_ip_p() != TCP.protocol:
+        continue
+
+    sec, us = header.getts()
+    packet_time = pd.to_datetime(sec * 1000000000 + us * 1000) + pd.Timedelta(hours=8)
+
+    tcp = ip.child()
+
+    data = tcp.get_data_as_string()
+    packet_no, body_len = struct.unpack(MSG_HEADER_FMT, data[:MSG_HEADER_SIZE])
+
+    ...
+
+    (header, payload) = cap.next()
+----
+
+==== scapy
+
+==== PyShark
+
+利用tshark进行解包的工具。
+
+* http://kiminewt.github.io/pyshark/
+* https://github.com/KimiNewt/pyshark
+
+==== pypcap 解释pcap抓包结果（tcpdump/WireShark）
+
+* https://github.com/dugsong/pypcap
+
+=== 命令行处理
+
+==== optparse getopt的替代者
+
+提供了getopt没有的功能，如类型转换、自动生成帮助信息等
+
+[source,python]
+----
+import optparse
+
+parser = optparse.OptionParser()
+parser.add_option('-a', action="store_true", default=False)
+parser.add_option('-b', action="store", dest="b")
+parser.add_option('-c', action="store", dest="c", type="int")
+
+print parser.parse_args(['-a', '-bval', '-c', '3'])
+----
+
+对long参数的处理和short参数没有区别：
+
+[source,python]
+----
+import optparse
+
+parser = optparse.OptionParser()
+parser.add_option('--noarg', action="store_true", default=False)
+parser.add_option('--witharg', action="store", dest="witharg")
+parser.add_option('--witharg2', action="store", dest="witharg2", type="int")
+
+print parser.parse_args([ '--noarg', '--witharg', 'val', '--witharg2=3' ])
+----
+
+返回-v参数的出现次数：
+
+[source,python]
+----
+import optparse
+
+parser = optparse.OptionParser()
+parser.add_option('-v', '--verbose', action="count", dest="verbose", default=0)
+
+options, remainder = parser.parse_args(['-v', '--verbose', '-v'])
+print options.verbose
+----
+
+==== yaspin，提示进度
+
+https://pypi.org/project/yaspin/
+
+[source,python]
+----
+import time
+from yaspin import yaspin
+
+# Context manager:
+with yaspin():
+    time.sleep(3)  # time consuming code
+
+# Function decorator:
+@yaspin(text="Loading...")
+def some_operations():
+    time.sleep(3)  # time consuming code
 ----
 
 === sqlite
@@ -1355,43 +1419,9 @@ assert float(lat.toString()) == 5860090.806537
 ----
 
 
-=== seaborn
+=== 图形相关
 
-Statistical data visualization using matplotlib
-
-调用 pandas、matplotlib 的统计绘图库
-
-* http://stanford.edu/~mwaskom/software/seaborn/
-* https://github.com/mwaskom/seaborn
-
-=== requests
-
-[source,python]
-----
-import requests
-import logging
-
-# Enabling debugging at http.client level (requests->urllib3->http.client)
-# you will see the REQUEST, including HEADERS and DATA, and RESPONSE with HEADERS but without DATA.
-# the only thing missing will be the response.body which is not logged.
-try: # for Python 3
-    from http.client import HTTPConnection
-except ImportError:
-    from httplib import HTTPConnection
-HTTPConnection.debuglevel = 1
-
-logging.basicConfig() # you need to initialize logging, otherwise you will not see anything from requests
-logging.getLogger().setLevel(logging.DEBUG)
-requests_log = logging.getLogger("requests.packages.urllib3")
-requests_log.setLevel(logging.DEBUG)
-requests_log.propagate = True
-
-requests.get('http://httpbin.org/headers')
-----
-
-== 图形相关
-
-=== matplotlib
+==== matplotlib
 
 [source,python]
 ----
@@ -1399,7 +1429,7 @@ import matplotlib
 import matplotlib.pyplot as plt
 ----
 
-==== 设置中文字体
+===== 设置中文字体
 
 [source,python]
 ----
@@ -1407,7 +1437,7 @@ matplotlib.rcParams['font.family'] = 'sans-serif'
 matplotlib.rcParams['font.sans-serif'] = ['SimHei'] + matplotlib.rcParams['font.sans-serif']
 ----
 
-==== Linux下启用中文字体
+===== Linux下启用中文字体
 
 matplotlib不支持ttc格式的字体文件，因此需要拷贝一个ttf到字体目录：
 
@@ -1424,7 +1454,7 @@ import matplotlib
 sorted([f.name for f in matplotlib.font_manager.fontManager.ttflist])
 ----
 
-==== 设置缺省图形大小
+===== 设置缺省图形大小
 
 [source,python]
 ----
@@ -1432,14 +1462,14 @@ plt.rcParams['figure.figsize'] = (12,8)
 plt.rcParams['figure.dpi'] = 200
 ----
 
-==== 修正负号显示为方框的问题
+===== 修正负号显示为方框的问题
 
 [source,python]
 ----
 matplotlib.rcParams['axes.unicode_minus'] = False
 ----
 
-==== 两列数据画在一个histogram图中
+===== 两列数据画在一个histogram图中
 
 [source,python]
 ----
@@ -1463,7 +1493,7 @@ ax.bar(a_bins[:-1], a_heights, width=width, facecolor='cornflowerblue')
 ax.bar(b_bins[:-1]+width, b_heights, width=width, facecolor='seagreen')
 ----
 
-==== 样例
+===== 样例
 
 [source,python]
 ----
@@ -1497,7 +1527,7 @@ fig_stddev.subplots_adjust(top=0.95, bottom=0.15, right=0.95)
 ax = fig_stddev.add_subplot(111)
 ----
 
-==== 调整边框颜色
+===== 调整边框颜色
 
 [source,python]
 ----
@@ -1522,14 +1552,14 @@ for ax, color in zip([ax1, ax2, ax3, ax4], ['green', 'green', 'blue', 'blue']):
     plt.setp([ax.get_xticklines(), ax1.get_yticklines()], color=color)
 ----
 
-==== 隐藏一条坐标轴上的标记
+===== 隐藏一条坐标轴上的标记
 
 [source,python]
 ----
 plt.gca().xaxis.set_major_locator(plt.NullLocator())
 ----
 
-==== 设置坐标轴的最小、最大值
+===== 设置坐标轴的最小、最大值
 
 [source,python]
 ----
@@ -1537,7 +1567,7 @@ plt.xlim(-1, plt.xlim()[1])
 plt.ylim(0, 100)
 ----
 
-==== 高亮一部分区域
+===== 高亮一部分区域
 
 
 [source,python]
@@ -1547,7 +1577,7 @@ plt.axvspan(3, 6, color='red', alpha=0.5)
 plt.show()
 ----
 
-==== 格式化坐标轴的标记
+===== 格式化坐标轴的标记
 
 [source,python]
 ----
@@ -1564,7 +1594,7 @@ ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter('{:,}'))
 ax.yaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M:%S.%f"))
 ----
 
-==== 为X轴指定为日期格式，解决seaborn等没有正确显示X轴的问题
+===== 为X轴指定为日期格式，解决seaborn等没有正确显示X轴的问题
 
 [source,python]
 ----
@@ -1585,7 +1615,7 @@ fig.autofmt_xdate()
 plt.show()
 ----
 
-==== 为bar图增加数值标记
+===== 为bar图增加数值标记
 
 [source,python]
 ----
@@ -1603,16 +1633,16 @@ for rect, label in zip(rects, labels):
     ax.text(rect.get_x() + rect.get_width()/2, height + 5, label, ha='center', va='bottom')
 ----
 
-==== 使用style中的颜色
+===== 使用style中的颜色
 
 [source,python]
 ----
 list(plt.rcParams['axes.prop_cycle'])[idx]['color']
 ----
 
-==== 配色包
+===== 配色包
 
-===== Palettable
+====== Palettable
 
 * https://github.com/jiffyclub/palettable[Palettable]
 +
@@ -1639,18 +1669,18 @@ from palettable.colorbrewer.sequential import Blues_8
 ax.imshow(data, cmap=Blues_8.mpl_colormap)
 ----
 
-===== prettyplotlib
+====== prettyplotlib
 
 https://github.com/olgabot/prettyplotlib
 
-==== 可以关注的指令
+===== 可以关注的指令
 
 [source,python]
 ----
 plt.tight_layout()
 ----
 
-==== 使用两条Y轴
+===== 使用两条Y轴
 
 [source,python]
 ----
@@ -1674,11 +1704,24 @@ ax.legend(lines, [l.get_label() for l in lines], loc=0)
 ----
 
 
-=== gizeh -- Simple Vector Graphics for Python
+==== gizeh -- Simple Vector Graphics for Python
 
 https://github.com/Zulko/gizeh
 
-== numpy、pandas
+==== seaborn
+
+Statistical data visualization using matplotlib
+
+调用 pandas、matplotlib 的统计绘图库
+
+* http://stanford.edu/~mwaskom/software/seaborn/
+* https://github.com/mwaskom/seaborn
+
+=== numpy、pandas
+
+* Pandas snippets
++
+https://gist.github.com/bsweger/e5817488d161f37dcbd2
 
 [source,python]
 ----
@@ -1686,9 +1729,9 @@ import pandas as pd
 import numpy as np
 ----
 
-=== 普通操作
+==== 普通操作
 
-==== 统计
+===== 统计
 
 ----
 >>> import numpy
@@ -1699,7 +1742,7 @@ import numpy as np
 >>> numpy.std([1,2,3])
 ----
 
-==== concat
+===== concat
 
 [source,python]
 ----
@@ -1709,14 +1752,14 @@ pandas.concat([df1, df2])
 pandas.concat([df1, df2], ignore_index=True)
 ----
 
-==== 把一列加上一个字符串
+===== 把一列加上一个字符串
 
 [source,python]
 ----
 df['bar'] = df.bar.map(str) + " is " + df.foo
 ----
 
-==== 列改名
+===== 列改名
 
 ----
 >>> s = pd.Series([1, 2, 3])
@@ -1755,7 +1798,7 @@ rename()的inplace参数决定是否生成新的对象。
 data.rename(columns={'gdp':'log(gdp)'}, inplace=True)
 ----
 
-==== 修改列值
+===== 修改列值
 
 ----
 w['female'] = w['female'].map({'female': 1, 'male': 0})
@@ -1768,7 +1811,7 @@ df['Date'] = df['Date'].apply(lambda x: int(str(x)[-4:]))
 df['Member'] = df['Member'].apply("{0:06}".format)
 ----
 
-=== 把索引转换为列
+==== 把索引转换为列
 
 [source,python]
 ----
@@ -1777,7 +1820,7 @@ df.reset_index()
 
 可以通过level参数指定要转换的索引级别。缺省全部转换。
 
-=== 列转换为索引
+==== 列转换为索引
 
 [source,python]
 ----
@@ -1786,7 +1829,7 @@ indexed_df2 = df.set_index(['A', [0, 1, 2, 0, 1, 2]])
 indexed_df3 = df.set_index([[0, 1, 2, 0, 1, 2]])
 ----
 
-=== 设置显示格式
+==== 设置显示格式
 
 全局有效
 
@@ -1795,9 +1838,9 @@ indexed_df3 = df.set_index([[0, 1, 2, 0, 1, 2]])
 pd.options.display.float_format = '${:,.2f}'.format
 ----
 
-=== 索引查找
+==== 索引查找
 
-==== `.loc` 基于主label进行定位
+===== `.loc` 基于主label进行定位
 
 [source,python]
 ----
@@ -1808,7 +1851,7 @@ df.loc['a':'c']
 df.loc[boolean数组]
 ----
 
-==== `.iloc` 基于主label的position进行定位
+===== `.iloc` 基于主label的position进行定位
 
 [source,python]
 ----
@@ -1818,24 +1861,24 @@ df.iloc[2:4]
 df.iloc[boolean数组]
 ----
 
-==== `.ix` 支持混合下标
+===== `.ix` 支持混合下标
 
 先查找label，找不到再找position。
 
 IMPORTANT: 如果label是整形，就不会再找position，此时建议使用`.loc`或`.iloc`
 
-==== 索引非缺省axis
+===== 索引非缺省axis
 
 [source,python]
 ----
 df1 = df.ix[:,0:2]
 ----
 
-=== MultiIndex多级索引
+==== MultiIndex多级索引
 
 http://pandas.pydata.org/pandas-docs/stable/advanced.html#advanced-hierarchical
 
-==== 构造
+===== 构造
 
 [source,python]
 ----
@@ -1844,7 +1887,7 @@ pd.MultiIndex.from_tuples
 pd.MultiIndex.from_product
 ----
 
-==== 样例
+===== 样例
 
 ----
 In [1]: arrays = [['bar', 'bar', 'baz', 'baz', 'foo', 'foo', 'qux', 'qux'],
@@ -1900,7 +1943,7 @@ B       0.410835  0.813850  0.132003 -0.827317 -0.076467 -1.187678  1.130127
 C      -1.413681  1.607920  1.024180  0.569605  0.875906 -2.211372  0.974466
 ----
 
-==== 通过pd.set_option()调整MultiIndex显示方式
+===== 通过pd.set_option()调整MultiIndex显示方式
 
 ----
 In [20]: pd.set_option('display.multi_sparse', False)
@@ -1920,7 +1963,7 @@ B      -1.436737
 C      -2.006747
 ----
 
-==== get_level_values 取指定层的索引值
+===== get_level_values 取指定层的索引值
 
 ----
 In [23]: index.get_level_values(0)
@@ -1930,7 +1973,7 @@ In [24]: index.get_level_values('second')
 Out[24]: Index([u'one', u'two', u'one', u'two', u'one', u'two', u'one', u'two'], dtype='object', name=u'second')
 ----
 
-==== 清除names
+===== 清除names
 
 把对应项目改为None即可。
 
@@ -1939,21 +1982,21 @@ Out[24]: Index([u'one', u'two', u'one', u'two', u'one', u'two', u'one', u'two'],
 pv_state.index.names = [None, None]
 ----
 
-==== set_levels 修改一层索引的值
+===== set_levels 修改一层索引的值
 
 ----
 In [8]: df.index.set_levels(df.index.levels[1].\
             tz_localize('Etc/GMT-1', ambiguous = 'NaT'),level=1, inplace=True)
 ----
 
-==== 去掉一层索引
+===== 去掉一层索引
 
 [source,python]
 ----
 df.index = df.index.droplevel(2)
 ----
 
-==== 取指定索引的值
+===== 取指定索引的值
 
 可以指定一部分索引值
 
@@ -1980,7 +2023,7 @@ C   -1.413681
 Name: one, dtype: float64
 ----
 
-==== 调整维度
+===== 调整维度
 
 [source,python]
 ----
@@ -1988,7 +2031,7 @@ df.reorder_level([1, 0], axis=1)
 df.sort_index()
 ----
 
-==== 使用`slice`指定多维的下标
+===== 使用`slice`指定多维的下标
 
 [NOTE]
 .应提供所有axes
@@ -2008,25 +2051,25 @@ NOTE: `slice(None)`代表选择所有。
 dfmi.loc[(slice('A1','A3'),slice(None), ['C1','C3']),:]
 ----
 
-=== 类SQL操作
+==== 类SQL操作
 
-==== merge - JOIN
+===== merge - JOIN
 
 [source,python]
 ----
 A.merge(B, left_on='lkey', right_on='rkey', how='outer')
 ----
 
-=== 统计分析
+==== 统计分析
 
-==== 统计每个分组的行数
+===== 统计每个分组的行数
 
 [source,python]
 ----
 df.groupby(u'地区').size()
 ----
 
-==== 统计一列（序号）在分组中的排名百分比
+===== 统计一列（序号）在分组中的排名百分比
 
 KnockIndex是从1开始连续的编号。统计在相同OpenTime的记录中的排名百分比。
 
@@ -2036,7 +2079,7 @@ df.groupby('OpenTime')['KnockIndex'].apply(lambda x: np.round(x * 100 / x.size))
 ----
 
 
-==== 取得指定列的不重复的值
+===== 取得指定列的不重复的值
 
 [source,python]
 ----
@@ -2049,7 +2092,7 @@ data = {'name': ['Jason', 'Molly', 'Tina', 'Jake', 'Amy'],
 pd.unique(df.name.ravel())
 ----
 
-==== 测试一个值是否在集合中
+===== 测试一个值是否在集合中
 
 [source,python]
 ----
@@ -2057,14 +2100,14 @@ pd.isin()
 df['col1'].isin(set)
 ----
 
-==== `np.where()`根据值的不同，返回不同值
+===== `np.where()`根据值的不同，返回不同值
 
 [source,python]
 ----
 all['地区'] = np.where(all['Location']=='1',u'托管机房',all[u'地区'])
 ----
 
-==== 反向cumsum
+===== 反向cumsum
 
 [source,python]
 ----
@@ -2072,7 +2115,7 @@ df[df.columns[::-1]].cumsum(axis=1)[df.columns]
 ----
 
 
-==== 分类汇总
+===== 分类汇总
 
 http://pandas.pydata.org/pandas-docs/stable/groupby.html
 
@@ -2120,9 +2163,9 @@ bar  0.443469  1.490982
 foo  2.529056  0.645875
 ----
 
-=== 时间相关
+==== 时间相关
 
-==== 转换为datetime
+===== 转换为datetime
 
 [source,python]
 ----
@@ -2132,7 +2175,7 @@ pd.to_datetime(1489541395312290*1000)
 pd.to_datetime(1489541395312290*1000).tz_localize(tzlocal.get_localzone())
 ----
 
-==== 时间增减
+===== 时间增减
 
 使用 Timedelta()，如``Timedelta(hours=1, milliseconds=100)``
 
@@ -2141,7 +2184,7 @@ pd.to_datetime(1489541395312290*1000).tz_localize(tzlocal.get_localzone())
 pd.to_datetime(orders.TransacTime, format='%Y%m%d%H%M%S%f')
 ----
 
-==== TimeDelta转换为秒数等
+===== TimeDelta转换为秒数等
 
 [source,python]
 ----
@@ -2150,14 +2193,14 @@ td.astype('timedelta64[ms]')
 td.astype('timedelta64[us]')
 ----
 
-==== datetime列转换time
+===== datetime列转换time
 
 [source,python]
 ----
 all['OpenTime'] = all['OpenTime'].map(pd.datetime.time)
 ----
 
-==== time转换为datetime
+===== time转换为datetime
 
 [source,python]
 ----
@@ -2166,14 +2209,14 @@ all['datetime'] = all['time'].apply(
     )
 ----
 
-==== 取时间部分
+===== 取时间部分
 
 [source,python]
 ----
 all['OpenTime'].dt.time
 ----
 
-==== 截断到一定的精度
+===== 截断到一定的精度
 
 [source,python]
 ----
@@ -2182,7 +2225,7 @@ all['OpenTime'].dt.round('3s')
 
 NOTE: 还可以用floor()/ceil()
 
-==== 时区
+===== 时区
 
 [source,python]
 ----
@@ -2202,7 +2245,7 @@ line_time = pd.to_datetime(m.group('datetime')).tz_localize(
     tzlocal.get_localzone()).tz_convert(None)
 ----
 
-==== 判断是否还时区信息
+===== 判断是否还时区信息
 
 [source,python]
 ----
@@ -2211,14 +2254,14 @@ if dt.tzinfo:
 else:
 ----
 
-==== 取当前时间
+===== 取当前时间
 
 [source,python]
 ----
 now = pd.Timestamp.utcnow()
 ----
 
-==== 取当前时区
+===== 取当前时区
 
 [source,python]
 ----
@@ -2227,9 +2270,9 @@ import tzlocal
 tzlocal.get_localzone()
 ----
 
-=== 字符串处理
+==== 字符串处理
 
-==== 提取匹配串
+===== 提取匹配串
 
 ----
 In [42]: s = pd.Series(["a1a2", "b1", "c1"], ["A", "B", "C"])
@@ -2260,7 +2303,7 @@ B 0          b     1
 C 0          c     1
 ----
 
-==== 测试字符串是否匹配
+===== 测试字符串是否匹配
 
 str.contains对应re.search()，不需要全字符串匹配。
 
@@ -2290,9 +2333,9 @@ Out[56]:
 dtype: bool
 ----
 
-=== pivot_table 数据透视表
+==== pivot_table 数据透视表
 
-==== 指定分类顺序
+===== 指定分类顺序
 
 [source,python]
 ----
@@ -2344,14 +2387,14 @@ pd.pivot_table(df,index=["Manager","Rep","Product"],
 | All | | | 522000 | 30 | 30705.882353 | 1.764706
 |===
 
-==== 计算百分点
+===== 计算百分点
 
 [source,python]
 ----
 df.pivot_table(columns='a', aggfunc=lambda x: np.percentile(x, 50))
 ----
 
-==== 调整表头
+===== 调整表头
 
 [source,python]
 ----
@@ -2395,9 +2438,9 @@ B     1   454   649   770  1873
 All_A    1458  1472  1718  4648
 ----
 
-=== 作图
+==== 作图
 
-==== hist的每个点的数量
+===== hist的每个点的数量
 
 .对于离散点，可以用value_count()
 ----
@@ -2443,7 +2486,7 @@ dtype: int32
 bins[:-1] + np.diff(bins)/2
 ----
 
-==== 柱状图例子
+===== 柱状图例子
 
 [source,python]
 ----
@@ -2467,7 +2510,7 @@ for x, y in pd.concat([failed_knocks, succeed_knocks])['TimeDiff'].value_counts(
 fig.savefig('knock_time_diff.png')
 ----
 
-==== 分组画散点图
+===== 分组画散点图
 
 [source,python]
 ----
@@ -2475,7 +2518,7 @@ for area, df in knocks.groupby(u'地区'):
     ax.plot(df['GatewayNum'], df['KnockPercent'], marker='.', linestyle='', label=area)
 ----
 
-=== 根据某时间列过滤时间范围
+==== 根据某时间列过滤时间范围
 
 DataFrame.between_time() 要求要过滤的列必须作为index，在不希望修改DataFrame的Index时，可以单独把列取出来进行过滤：
 
@@ -2493,15 +2536,15 @@ index = pd.DatetimeIndex(df['date'])
 df.iloc[index.indexer_between_time('8:00','21:00')]
 ----
 
-== seaborn
+=== 网页、模板
 
-== mako模板库
+==== mako模板库
 
 http://www.makotemplates.org
 
-=== 使用方法
+===== 使用方法
 
-==== 简单使用
+====== 简单使用
 
 .简单替换
 [source,python]
@@ -2546,7 +2589,7 @@ mytemplate = Template(filename='/docs/mytmpl.txt', module_directory='/tmp/mako_m
 print mytemplate.render()
 ----
 
-==== 使用TemplateLookup处理模板间的引用
+====== 使用TemplateLookup处理模板间的引用
 
 .使用TemplateLookup指定模板文件的路径
 [source,python]
@@ -2571,7 +2614,7 @@ def serve_template(templatename, **kwargs):
     print mytemplate.render(**kwargs)
 ----
 
-==== 处理Unicode
+====== 处理Unicode
 
 TemplateLookup的input_encoding参数可以指定模板文件编码，
 output_encoding参数可以指定输出编码，encoding_errors
@@ -2593,7 +2636,7 @@ mytemplate = mylookup.get_template("foo.txt")
 print mytemplate.render()
 ----
 
-==== 异常处理
+====== 异常处理
 
 mako提供了text_error_template()/html_error_template()函数，
 可以从sys.exc_info()中获取最近抛出的异常，转换为文本或html
@@ -2610,9 +2653,9 @@ except:
     print exceptions.text_error_template().render()
 ----
 
-=== 模板格式
+===== 模板格式
 
-==== 表达式替换
+====== 表达式替换
 
 * 替换 ++${expr}++
 +
@@ -2661,7 +2704,7 @@ ${" <tag>some value</tag> " | h,trim}
 &lt;tag&gt;some value&lt;/tag&gt;
 ----
 
-==== 控制结构
+====== 控制结构
 
 .语法
 
@@ -2716,7 +2759,7 @@ loop.cycle :: 轮流返回参数中的项目。++loop.cycle('even', 'odd')++
 依次返回even-odd-even-odd...
 loop.parent :: 访问上层循环的loop对象
 
-=== 注释
+===== 注释
 
 .单行注释
 
@@ -2736,11 +2779,11 @@ loop.parent :: 访问上层循环的loop对象
 </%doc>
 ----
 
-=== 换行符
+===== 换行符
 
 在行末加入'\'字符，将把本行与下一行连接起来。
 
-=== 引入Python代码
+===== 引入Python代码
 
 使用++<% %>++可以引入Python代码。代码块可以随意缩进，但一个代码块内，
 应按Python规则进行缩进。
@@ -2761,7 +2804,7 @@ this is a template
 
 ++<%! %>++引入的代码块将在模块级别执行，因此不能访问模板的上下文。
 
-=== mako标签
+===== mako标签
 
 mako有一些特殊的标签，格式为++<%标签...>++/++</%标签>++。
 
@@ -2803,9 +2846,9 @@ ${myfunc(7)}
 * ++<%doc>++
 * ++<%text>++
 
-== Jinja2模板库
+==== Jinja2模板库
 
-=== 在嵌套循环中，引用外层的索引
+===== 在嵌套循环中，引用外层的索引
 
 ----
 {% for i in a %}
@@ -2814,10 +2857,6 @@ ${myfunc(7)}
     {% endfor %}
 {% endfor %}
 ----
-== comet
-
-https://github.com/sockjs/sockjs-client
-
 == PEP
 
 === PEP8 Python编程风格
@@ -2983,10 +3022,6 @@ def complex(real, imag=0.0):
 === PEP333 Python Web Server Gateway Interface v1.0 (WSGI)
 
 == 常用例程
-
-* Pandas snippets
-+
-https://gist.github.com/bsweger/e5817488d161f37dcbd2
 
 === 判断类型
 
@@ -3557,10 +3592,6 @@ isinstance(val, collections.Sequence)
 * https://jon.oberheide.org/blog/2008/08/25/dpkt-tutorial-1-icmp-echo/
 * https://jon.oberheide.org/blog/2008/10/15/dpkt-tutorial-2-parsing-a-pcap-file/
 
-=== pypcap 解释pcap抓包结果（tcpdump/WireShark）
-
-* https://github.com/dugsong/pypcap
-
 === 捕捉``Ctrl-C``事件
 
 [source,python]
@@ -3582,6 +3613,44 @@ except:
 finally:
     CleanUp()
 ----
+
+=== 算百分比点
+
+* ++scipy.stats.scoreatpercentile++
+
+* http://code.activestate.com/recipes/511478/
++
+[source,python]
+----
+import math
+import functools
+
+def percentile(N, percent, key=lambda x:x):
+    """
+    Find the percentile of a list of values.
+
+    @parameter N - is a list of values. Note N MUST BE already sorted.
+    @parameter percent - a float value from 0.0 to 1.0.
+    @parameter key - optional key function to compute value from each element of N.
+
+    @return - the percentile of the values
+    """
+    if len(N) == 0:
+        return None
+    k = (len(N)-1) * percent
+    f = math.floor(k)
+    c = math.ceil(k)
+    if f == c:
+        return key(N[int(k)])
+    d0 = key(N[int(f)]) * (c-k)
+    d1 = key(N[int(c)]) * (k-f)
+    return d0+d1
+
+# median is 50th percentile.
+median = functools.partial(percentile, percent=0.5)
+----
+
+np.percentile()也可以
 
 === 单元测试中引入被测类
 
@@ -3641,7 +3710,7 @@ def ip_in_network(ip,net):
    return ipaddr & netmask == netmask
 ----
 
-== 创建指定值类型的dict
+=== 创建指定值类型的dict
 
 * 使用collections.defaultdict
 
@@ -3713,71 +3782,6 @@ https://www.continuum.io/downloads
 == 爬虫scrapy
 
 http://scrapy.org/
-
-== pure_pcapy 纯python的解释pcap文件的库
-
-[source,python]
-----
-import pure_pcapy as pcapy
-from impacket.ImpactPacket import TCP
-from impacket.ImpactDecoder import EthDecoder
-import struct
-
-cap = pcapy.open_offline(u'test.pcap')
-
-(header, payload) = cap.next()
-
-orders = list()
-reports = list()
-
-while header:
-    eth = EthDecoder().decode(payload)
-    ip = eth.child()
-
-    if ip.get_ip_p() != TCP.protocol:
-        continue
-
-    sec, us = header.getts()
-    packet_time = pd.to_datetime(sec * 1000000000 + us * 1000) + pd.Timedelta(hours=8)
-
-    tcp = ip.child()
-
-    data = tcp.get_data_as_string()
-    packet_no, body_len = struct.unpack(MSG_HEADER_FMT, data[:MSG_HEADER_SIZE])
-
-    ...
-
-    (header, payload) = cap.next()
-----
-
-== pcap解析工具
-
-=== scapy
-
-==== scapy-ssl_tls
-
-https://github.com/tintinweb/scapy-ssl_tls
-
-.requirements
-----
-pycryptodomex>=3.4
-scapy>=2.2.0,<2.3.3
-tinyec>=0.3.1
-----
-
-.指定7019端口使用SSL解析
-[source,python]
-----
-bind_layers(TCP, SSL, sport=7019)
-bind_layers(TCP, SSL, dport=7019)
-----
-
-=== PyShark
-
-利用tshark进行解包的工具。
-
-* http://kiminewt.github.io/pyshark/
-* https://github.com/KimiNewt/pyshark
 
 == Jupyter Notebook
 
@@ -3886,5 +3890,9 @@ http://dudu.zhihu.com/story/8831559
 Matplotlib Tutorial(译)::
 http://reverland.org/python/2012/09/07/matplotlib-tutorial/
 
+== pipenv
+
+在和pyenv一起使用时，遇到``TypeError: 'NoneType' object is not iterable``，可以``pyenv global <version>``设定一个版本号，避免使用系统python版本予以解决。
 
 // vim: set filetype=asciidoc fileencoding=utf-8 foldlevel=1:
+
