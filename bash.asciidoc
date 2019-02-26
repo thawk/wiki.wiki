@@ -1111,8 +1111,7 @@ shopt -q login_shell && echo 'Login shell' || echo 'Not login shell'
 [source,sh]
 ----
 V=${V:+${V}:}new_V
-____
-
+----
 
 === 脚本的追踪与调试
 
