@@ -542,7 +542,7 @@ git://gitorious.org/bashets/bashets.git
 http://git.gitorious.org/bashets/bashets.git
 ----
 
-== 在本地checkout pull
+== 在本地checkout pull request
 
 . 在++.git/config++的++[remote "origin"]++节中加入
 +
