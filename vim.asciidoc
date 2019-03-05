@@ -667,6 +667,12 @@ echo synIDattr(synstack(469,1)[0], "name")
 IFS=$'\n' vim $(find . | percol)
 ----
 
+=== 把markdown的符号列表的不同级别用不同符号
+
+```vim
+:%s/^\(  \(    \)*\)\* /\1- / | %s/^\(\(    \)*\)\- /\1* /
+```
+
 == 常用例程
 
 === 取当前script路径
