@@ -48,8 +48,10 @@
 
 ## 流式接口（Fluent interface）
 
-* <https://en.wikipedia.org/wiki/Fluent_interface>
-* <https://martinfowler.com/bliki/FluentInterface.html>
+* 参考文章
+  - [Fluent interface _at_ Wikipedia](https://en.wikipedia.org/wiki/Fluent_interface)
+  - [Fluent Interface _by_ Martin Fowler](https://martinfowler.com/bliki/FluentInterface.html)
+  - [Fluent Interface _at_ Java Design Patterns](https://java-design-patterns.com/patterns/fluentinterface/)
 * 软件工程中**面向对象**API的一种实现方式，以提供更为可读的源代码
 * 最早由Eric Evans与Martin Flowler与2005年提出
 * 事实上提供了一种DSL
@@ -68,6 +70,47 @@
       ```
   - C#: ``LINLQ``
   - Javascript: ``jQuery``
+* 优缺点
+  - 对用户友好，但对维护者不友好
+* 缺点
+  - [Fluent Interfaces Are Bad for Maintainability _by_ Yegor Bugayenko](https://www.yegor256.com/2018/03/13/fluent-interfaces.html)
+    * 会为对象引入大量方法，或者丑陋的解决方法（如反射）
+      - 替代方案
+        * 用小的decorator
+          
+          - 对维护者友好，但对用户不友好
+          - 符合[``OCP``](https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle)原则
+
+          - ```java
+            String html = new BodyOfResponse(
+              new ResponseAssertStatus(
+                new RequestWithMethod(
+                  new JdkRequest("https://www.google.com"),
+                  "GET"
+                ),
+                200
+              )
+            ).toString();
+            ```
+  - [Fluent Interfaces are Evil _by_ Marco Pivetta](https://ocramius.github.io/blog/fluent-interfaces-are-evil/)
+    * 破坏封装
+      - 不知道返回的是自身还是一个新对象（immutable对象）
+    * 破坏装饰器和组合
+      - decorator对底层返回的值，应该返回当前decorator，还是新建一个decorator？
+    * 很难mock
+      - 所有流式接口的方法都要mock
+      - 要知道实现的是流式接口还是新的immutable对象
+    * diffs很难阅读
+      - 在一串调用中，diff的上下文可能展示不了是哪个对象
+    * 可读性差
+      - 如果一串调用中间，有一个是更换了返回的对象，后面是针对新对象的流式调用，很难看出来
+    * 破坏向后兼容（？）
+      - 如果方法返回值一开始定义为void，后面改为其他值不影响已有代码
+      - 如果定义为返回自身的引用，则无法修改返回值而不影响已有代码
+    * 作者的观点：
+      - 流式接口在**部分**场景下很有用
+      - 不应在**所有**地方都使用流式接口
+      - 在应用前应认真评估，在有很好的理由时才引入流式接口
 
 ## Domain Object分类
 
