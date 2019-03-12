@@ -1195,6 +1195,16 @@ echo "$(printf '%*s' "10")"
 echo "$(printf '%*s' "10" | tr ' ' '=')"
 ----
 
+=== 检测子进程是否存活
+
+[source,sh]
+----
+local pid=$! # Process Id of the previous running command
+while kill -0 $pid 2> /dev/null; do
+    sleep 1s
+done
+----
+
 == 其它技巧
 
 === 脚本的追踪与调试
