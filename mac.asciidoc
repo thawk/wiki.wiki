@@ -6,6 +6,11 @@
 :toc-title: 目录
 :icons: font
 :data-uri:
+// enable for kdb macro
+:experimental:
+ 
+// Define unicode for Apple Command key.
+:commandkey: &#8984;
 
 toc::[]
 
@@ -64,6 +69,10 @@ Command+, 打开配置
 在右边的通知栏显示脚本执行结果。
 
 https://github.com/megabitsenmzq/Today-Scripts
+
+=== QQ双开/多开
+
+在QQ的登录画面按 kdb:[{command} + N] 或者 kdb:[Ctrl + N]
 
 == 键盘相关
 

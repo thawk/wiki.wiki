@@ -137,6 +137,31 @@ is rendered as:
 - Note 1.
 - Note 2.
 
+== 键盘宏
+
+需要打开``experimental``属性。
+
+[source,asciidoc]
+----
+// We must enable experimental attribute.
+:experimental:
+----
+ 
+可以定义自己的键名（如MacOS的Command键）
+
+[source,asciidoc]
+----
+// Define unicode for Apple Command key.
+:commandkey: &#8984;
+----
+
+使用
+
+[source,asciidoc]
+----
+Press kbd:[{commandkey} + 1] or kbd:[Ctrl + 1]
+----
+
 == BlockId
 
 在双重方括号中包含块的名字，用于以后进行引用。
