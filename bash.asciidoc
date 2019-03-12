@@ -1101,6 +1101,8 @@ shopt -q login_shell && echo 'Login shell' || echo 'Not login shell'
 
 ==== 工作指示
 
+* 工作指示+进度
++
 [source,sh]
 ----
 spinner()
@@ -1112,7 +1114,7 @@ spinner()
     spin="-\\|/"
     #spin="←↖↑↗→↘↓↙"
 
-    echo -ne "\r  $@"
+    echo -ne "\r $@"
 
     last_spinner=${last_spinner:-0}
     while kill -0 $pid 2> /dev/null; do
@@ -1125,9 +1127,10 @@ spinner()
 
         last_spinner=$((last_spinner+1))
     done
+    echo -ne "\r "
 }
 
-progress_str()
+get_progress_str()
 {
     local count=$1
     local total=$2
@@ -1141,45 +1144,13 @@ progress_str()
     printf "%3d.%1d%% %s%s %s" $(( $count * 100 / $total )) $(( ($count * 1000 / $total) % 10 )) "${pstr:0:$pd}" "${empty:$pd}" "$msg"
 }
 
-for ((i=1; i<=10; ++i)); do
-    sleep 1s &
-    spinner "$(progress_str $i 10 "Copying file $i")"
-done
-----
-
-==== 进度条
-
-* 能预测进度
-+
-[source,sh]
-----
 progress()
 {
-    local count=$1
-    local total=$2
-    local msg=$3
-
-    local width=30
-    local empty=$(printf '[%*s]' "$width")
-    local pstr=$(printf '[%*s]' "$width" | tr ' ' '=')
-
-    pd=$(( $count * $((width+2)) / $total ))
-    printf "\r%3d.%1d%% %s%s %s" $(( $count * 100 / $total )) $(( ($count * 1000 / $total) % 10 )) "${pstr:0:$pd}" "${empty:$pd}" "$msg"
+    printf "\r%s" "$(get_progress_str "$@")"
 }
-
-for ((i=1; i<=34; ++i)); do
-    progress $i 34 "filename-$i"
-    sleep 0.1
-done
-----
-+
-显示效果
-+
-----
- 14.7% [===                           ] filename-5
 ----
 
-* 能预计剩余时间
+* 能预计剩余时间的进度
 +
 [source,sh]
 ----
