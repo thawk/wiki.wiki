@@ -4,19 +4,26 @@
 
 <!-- vim-markdown-toc GFM -->
 
-- [RFC 3339 Date and Time on the Internet: Timestamps](#rfc-3339-date-and-time-on-the-internet-timestamps)
-- [方法链式调用（method chaining）](#方法链式调用method-chaining)
-- [方法瀑布调用（method cascading）](#方法瀑布调用method-cascading)
-- [流式接口（Fluent interface）](#流式接口fluent-interface)
-- [Domain Object分类](#domain-object分类)
+- [标准](#标准)
+  - [RFC 3339 Date and Time on the Internet: Timestamps](#rfc-3339-date-and-time-on-the-internet-timestamps)
+- [模式](#模式)
+  - [方法链式调用（method chaining）](#方法链式调用method-chaining)
+  - [方法瀑布调用（method cascading）](#方法瀑布调用method-cascading)
+  - [流式接口（Fluent interface）](#流式接口fluent-interface)
+  - [Domain Object分类](#domain-object分类)
+- [函数式编程](#函数式编程)
 
 <!-- vim-markdown-toc -->
 
-## RFC 3339 Date and Time on the Internet: Timestamps
+## 标准
+
+### RFC 3339 Date and Time on the Internet: Timestamps
 
 * <https://tools.ietf.org/html/rfc3339>
 
-## 方法链式调用（method chaining）
+## 模式
+
+### 方法链式调用（method chaining）
 
 * 一种语法糖（syntactic suger）
   - 可以少声明一个局部变量
@@ -28,7 +35,7 @@
     std::cout << X::create().setA(10).setB('Z') << std::endl;
     ```
 
-## 方法瀑布调用（method cascading）
+### 方法瀑布调用（method cascading）
 
 * 一种语法糖（syntactic suger）
 * 允许在同一个对象上调用多个方法
@@ -46,7 +53,7 @@
   - Visual Basic
     * ``With``语句
 
-## 流式接口（Fluent interface）
+### 流式接口（Fluent interface）
 
 * 参考文章
   - [Fluent interface _at_ Wikipedia](https://en.wikipedia.org/wiki/Fluent_interface)
@@ -112,7 +119,7 @@
       - 不应在**所有**地方都使用流式接口
       - 在应用前应认真评估，在有很好的理由时才引入流式接口
 
-## Domain Object分类
+### Domain Object分类
 
 * <https://martinfowler.com/bliki/EvansClassification.html>
 * 在Eric Evans的《Domain Driven Design》一书中，把domain object分为三类
@@ -136,4 +143,8 @@
       - 数据库连接、消息网关
     * 经常通过全局变量、类成语、单件来实现
       - 多个线程可能分别有自己的对象
+
+## 函数式编程
+
+* [What are the best languages for learning functional programming?](https://www.slant.co/topics/485/~best-languages-for-learning-functional-programming)
 
