@@ -76,7 +76,7 @@ http://www.infoq.com/cn/articles/devops-not-legend
 
 http://www.continuousdelivery.info/
 
-博主是翻译<<Continuous Delivery》的译者。网站中有不少持续交付的ppt，内容很不错。
+博主是翻译《Continuous Delivery》的译者。网站中有不少持续交付的ppt，内容很不错。
 
 博主以前在thoughtworks工作，目前在百度项目管理部高级架构师。
 

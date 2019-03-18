@@ -253,6 +253,10 @@ E887: Sorry, this command is disabled, the Python's site module could not be loa
 * 设置``PYTHONHOME``，指向Python目录，如``C:\Python27``
 * 把注册表中，``HKLM\Software\Python\PythonCore\2.7``改为``HKLM\Software\Python\PythonCore\2.7-32``
 
+=== neovim安装专用python
+
+参见 <<python#neovim>>
+
 == debug调试
 
 === 

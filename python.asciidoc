@@ -156,23 +156,48 @@ pyenv update
 ----
 rm -fr ~/.pyenv
 ----
-[[pyenv_neovim]]
+
+[[neovim]]
 ==== 安装neovim的环境
 
-[source,sh]
-----
-pyenv install 3.6.8
-pyenv virtualenv 3.6.8 neovim3
-pyenv activate neovim3
-pip install pynvim
-----
-
+* <https://github.com/deoplete-plugins/deoplete-jedi/wiki/Setting-up-Python-for-Neovim>
+* ``neovim``需要通过``pip``安装``neovim``包才能使用Python
+** python2
++
 [source,sh]
 ----
 pyenv install 2.7.15
 pyenv virtualenv 2.7.15 neovim2
 pyenv activate neovim2
-pip install pynvim
+pip install neovim
+pyenv which python  # Note the path
+----
+
+** python3
++
+[source,sh]
+----
+pyenv install 3.6.8
+pyenv virtualenv 3.6.8 neovim3
+pyenv activate neovim3
+pip install neovim
+pyenv which python  # Note the path
+
+# The following is optional, and the neovim3 env is still active
+# This allows flake8 to be available to linter plugins regardless
+# of what env is currently active.  Repeat this pattern for other
+# packages that provide cli programs that are used in Neovim.
+pip install flake8
+mkdir -p ~/bin
+ln -s `pyenv which flake8` ~/bin/flake8  # Assumes that $HOME/bin is in $PATH
+----
+
+** init.vim
++
+[source,vim]
+----
+let g:python_host_prog = '/full/path/to/neovim2/bin/python'
+let g:python3_host_prog = '/full/path/to/neovim3/bin/python'
 ----
 
 == 语法
