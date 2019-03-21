@@ -14,6 +14,7 @@
   - [类型](#类型)
 - [库Library](#库library)
   - [``Parsec``](#parsec)
+- [ghci](#ghci)
 
 <!-- vim-markdown-toc -->
 
@@ -146,6 +147,11 @@
   fromIntegral :: (Integral a, Num b) => a -> b
   ```
 
+* 组合多个``action``
+  - ``>>`` if the actions don't return a value
+  - ``>>=`` if you'll be immediately passing that value into the next action
+  - ``do``-notation otherwise.
+
 * ``do``块
   - 由多行组成
   - 每行有两种形式
@@ -180,22 +186,30 @@
 * 在一个两参数函数前后加上`` ` ``，可以变成中缀运算符
   - ``1 `mod` 2``
 
+* 用小括号``()``把二元运算符括起来，可以变成函数
+  - ``(+) 2 3``
+
 * 比较
-  - ``==``、``/=``、``<``、``>``、``<=``、``>=``
+  - ``==``、**``/=``**、``<``、``>``、``<=``、``>=``
+
+* ``not``
 
 ### 类型
 
 * 数值
   - 基本类型
-    - Int : 机器字长的整形。最小``2^29``
-    - Integer : 无限大的整形
-    - Double
+    * Int : 机器字长的整形。最小``2^29``
+    * Integer : 无限大的整形
+    * Double
 
   - ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
 
   - 不同类型不能混合运算，必须先进行转换
     * ``fromIntegral`` : 从整形（``Int``/``Integer``转换为其他数值类型）
     * ``round``, ``floor``, ``ceiling`` : 浮点转换为整形
+
+  - 负数一般要用括号括起来
+    * ``1 + (-2)``
 
 * ``Either`` 可容纳两种类型的数据
   - Left，很多时候用于返回错误
@@ -242,3 +256,12 @@
   - ``oneOf``
   - ``letter``
   - ``digit``
+
+## ghci
+
+* ``:module``
+* ``:info``
+  - 可以查看运算符的优先级和结合性
+    ```haskell
+    :info (+)
+    ```
