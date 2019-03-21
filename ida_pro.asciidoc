@@ -9,6 +9,8 @@
 
 toc::[]
 
+NSA开发的，代替IDA Pro的ghidra： https://ghidra-sre.org/
+
 == 自定义结构
 
 === 定义
