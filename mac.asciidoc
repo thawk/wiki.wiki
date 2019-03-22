@@ -361,6 +361,67 @@ Host *
 
 == brew
 
+=== 替换为国内源
+
+* [清华](https://mirror.tuna.tsinghua.edu.cn/help/homebrew/)
+
+** 更换源
+
+[source,sh]
+----
+cd "$(brew --repo)"
+git remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git
+
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core"
+git remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git
+
+brew update
+----
+
+** 更换二进制包下载地址
+
+[source,sh]
+----
+echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles' >> ~/.bash_profile
+source ~/.bash_profile
+----
+
+* [中科大](https://lug.ustc.edu.cn/wiki/mirrors/help/brew.git)
+
+** 更换源
+
+[source,sh]
+----
+cd "$(brew --repo)"
+git remote set-url origin https://mirrors.ustc.edu.cn/brew.git
+
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core"
+git remote set-url origin https://mirrors.ustc.edu.cn/homebrew-core.git
+
+brew update
+----
+
+** 更换二进制包下载地址
+
+[source,sh]
+----
+echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.ustc.edu.cn/homebrew-bottles' >> ~/.bash_profile
+source ~/.bash_profile
+----
+
+* 恢复官方源
+
+[source,sh]
+----
+cd "$(brew --repo)"
+git remote set-url origin https://github.com/Homebrew/brew.git
+
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core"
+git remote set-url origin https://github.com/Homebrew/homebrew-core.git
+----
+
+=== 查看软件包的依赖关系
+
 * vim依赖谁
 +
 [source,sh]
