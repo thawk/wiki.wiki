@@ -16,6 +16,18 @@ word :: XXXX Alt-X （十六进制）
 word :: Alt+033865。按下Alt键不放，输入0和某个字符的Unicode编码（十进制），再松开Alt键（不输入0好像也行）
 html :: ++&#21512;++
 
+== 音乐符号
+
+* http://xahlee.info/comp/unicode_music_symbols.html
+
+* ♯ : U+266F  升音
+* 𝄪 : U+1D12A 重升
+* ♭ : U+266D  降音
+* 𝄫 : U+1D12B 重降
+* ♮ : U+266E  Natural Sign
+
+𝄞 𝄡 𝄢
+
 == Tick/X 对钩及交叉
 
 * ✗ : U+2717     BALLOT X (cross)
