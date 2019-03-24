@@ -10,11 +10,25 @@
 - [安装](#安装)
 - [语言](#语言)
   - [基本概念](#基本概念)
+  - [命名规范](#命名规范)
+  - [语句](#语句)
+  - [参数多态](#参数多态)
   - [operator](#operator)
   - [类型](#类型)
+    - [基本数值](#基本数值)
+    - [列表（Lists）](#列表lists)
+    - [元组](#元组)
+  - [自定义类型](#自定义类型)
+  - [函数](#函数)
+    - [定义](#定义)
+    - [模式匹配](#模式匹配)
+  - [其他类型](#其他类型)
 - [库Library](#库library)
+  - [内置](#内置)
   - [``Parsec``](#parsec)
 - [ghci](#ghci)
+  - [命令](#命令)
+  - [技巧](#技巧)
 
 <!-- vim-markdown-toc -->
 
@@ -25,6 +39,8 @@
 * <http://cheatsheet.codeslower.com/>
 
 ### 参考书
+
+* [Real World Haskell中文版](http://cnhaskell.com/)
 
 * [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
 
@@ -143,22 +159,18 @@
 
 ### 基本概念
 
-* ```haskell
-  fromIntegral :: (Integral a, Num b) => a -> b
-  ```
+* Haskell语言的特点
+  - 强类型
+  - 静态类型
+  - 自动类型推导
+
+* Haskell非严格求值
+  - 大体上等同于惰性求值，在需要时才进行计算
 
 * 组合多个``action``
   - ``>>`` if the actions don't return a value
   - ``>>=`` if you'll be immediately passing that value into the next action
   - ``do``-notation otherwise.
-
-* ``do``块
-  - 由多行组成
-  - 每行有两种形式
-    * ``name <- action1``
-      - 把``action1``的结果绑定到``name``上
-    * ``action2``
-      - 执行``action2``
 
 * 以``_``作为函数参数，可以避免未使用变量的警告
 
@@ -173,6 +185,37 @@
        continue
     -}
     ```
+
+### 命名规范
+
+* 类型名字以大写开头
+* 变量名字以小写开头
+  - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
+
+### 语句
+
+* ``if``
+  - ``then``和``else``后的表达式类型必须一致
+  - 不能省略``else``
+
+* ``do``块
+  - 由多行组成
+  - 每行有两种形式
+    * ``name <- action1``
+      - 把``action1``的结果绑定到``name``上
+    * ``action2``
+      - 执行``action2``
+
+### 参数多态
+
+* 如
+  ```haskell
+  last :: [a] -> a
+  ```
+* 如果函数的类型签名里包含类型变量，那么就表示这个函数的某些参数可以是任意类型，我们称这些函数是多态的。
+* 参数化类型（parameterized type），表示代码并不在乎实际的类型是什么
+  - 没有办法知道参数化类型的实际类型是什么，也不能操作这种类型的值；
+  - 不能创建这种类型的值，也不能对这种类型的值进行探查（inspect）。
 
 ### operator
 
@@ -194,28 +237,89 @@
 
 * ``not``
 
+* ``::``
+  - 表示类型
+    ```haskell
+    fromIntegral :: (Integral a, Num b) => a -> b
+    ```
+  - 类型签名
+    ```haskell
+    'a' :: Char
+    ```
+
 ### 类型
 
-* 数值
-  - 基本类型
-    * Int : 机器字长的整形。最小``2^29``
-    * Integer : 无限大的整形
-    * Double
+#### 基本数值
 
-  - ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
+* 基本类型Number
+  - Int : 机器字长的整形。最小``2^29``
+  - Integer : 无限大的整形
+  - Double
 
-  - 不同类型不能混合运算，必须先进行转换
-    * ``fromIntegral`` : 从整形（``Int``/``Integer``转换为其他数值类型）
-    * ``round``, ``floor``, ``ceiling`` : 浮点转换为整形
+* ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
 
-  - 负数一般要用括号括起来
-    * ``1 + (-2)``
+* ``^``的指数部分只能是整数，`**`的指数部分可以是浮点
 
-* ``Either`` 可容纳两种类型的数据
-  - Left，很多时候用于返回错误
-  - Right
+* 不同类型不能混合运算，必须先进行转换
+  - ``fromIntegral`` : 从整形（``Int``/``Integer``转换为其他数值类型）
+  - ``round``, ``floor``, ``ceiling`` : 浮点转换为整形
 
+* 负数一般要用括号括起来
+  - ``1 + (-2)``
+
+* 区分字符（``'a'``）与字符串（``"abc"``）
+  - 字符串是字符的列表
+  - ``""``与``[]``等价
+
+#### 列表（Lists）
+
+* 列表元素必须是相同类型
+* 方括号括起，逗号分隔
+  - ``[1,2,3]``
+    * 实际上只是``(1:(2:(3:[])))``的一种简单的表示方式，其中``(:)``用于构造列表
+    * 也等于``1:2:3:[]``
+  - 空列表 ```[]```
+  - 可以用列举（``..``）
+    * ``[1..10]``：``[1,2,3,4,5,6,7,8,9,10]``
+    * 前两项控制间隔：
+      - ``[1,4..15]``：``[1,4,7,10,13]``
+      - ``[10,9..1]``：``[10,9,8,7,6,5,4,3,2,1]``
+    * 省略终点，可得到无穷数列
+      - ``[1..]``
+* 操作符
+  - ``++``：列表连接
+    * ``[1,2] ++ [3,4]``
+  - ``:``：``cons``，在头部加入
+    * ``1 : [2,3]``
+* 函数
+  - ``head :: [a] -> a``：返回第一个元素
+  - ``last :: [a] -> a``：返回最后一个元素
+  - ``tail :: [a] -> [a]``：返回除第一个元素的部分
+  - ``take :: Int -> [a] -> [a]``：返回列表前N项
+  - ``drop :: Int -> [a] -> [a]``：返回列表除前N项后的项目
+
+#### 元组
+
+* 各元素类型可以不同
+* 圆括号括起，逗号分隔
+  - ``(True, "hello")``
+* 函数
+  - ``fst :: (a, b) -> a``：返回二元组的第一个元素
+  - ``snd :: (a, b) -> b``：返回二元组的第二个元素
+
+### 自定义类型
+
+* ``type``类型别名
+  ```haskell
+  type CustomerID = Int
+  type ReviewBody = String
+  
+  data BetterReview = BetterReview BookInfo CustomerID ReviewBody
+  ```
+  
 * ``data`` 可容纳多种类型的数据
+
+  代数数据类型（algebraic data type）
 
   ```haskell
   data LispVal = Atom String
@@ -223,22 +327,91 @@
                | DottedList [LispVal] LispVal
                | Number Integer
                | String String
-               | Bool Bool### 内置action
+               | Bool Bool
   ```
 
-* ``getArgs`` 把命令行参数解析为字符串列表
+  - ``LispVal``是``类型构造器``，首字母大写
+  - ``Atom``/``List``等是``值构造器``，首字母大写
+  - 不同类的值构造器不能重名
+  - 可以有多个值构造器，使用``|``符号分割，读作“或者”
 
-* ``putStrLn`` 输出字符串
+  - 使用``记录语法``可以自动提供对每个成分的访问器
+    ```haskell
+    data Customer = Customer {
+          customerID      :: CustomerID
+        , customerName    :: String
+        , customerAddress :: Address
+        } deriving (Show)
+    ```
+    相当于
+    
+    ```haskell
+    data Customer = Customer Int String [String]
+    customerID (Customer id _ _) = id
+    customerName (Customer _ name _) = name
+    customerAddress (Customer _ _ address) = address
+    ```
+
+### 函数
+
+#### 定义
+
+```haskell
+add a b = a + b
+```
+
+#### 模式匹配
+
+```haskell
+sumList (x:xs) = x + sumList xs
+sumList []  = 0
+```
+
+```haskell
+data BookInfo = Book Int String [String]
+
+bookID      (Book id title authors) = id
+bookTitle   (Book id title authors) = title
+bookAuthors (Book id title authors) = authors
+
+-- 使用通配符
+nicerID      (Book id _     _      ) = id
+nicerTitle   (Book _  title _      ) = title
+nicerAuthors (Book _  _     authors) = authors
+```
+
+### 其他类型
+
+* ``Either`` 可容纳两种类型的数据
+  - ``Left``，很多时候用于返回错误
+  - ``Right``
+
+## 库Library
+
+### 内置
+
+* 不纯（impure）函数的类型签名以``IO``开头
+  ```haskell
+  readFile :: FilePath -> IO String
+  ```
+
+* ``getArgs``：把命令行参数解析为字符串列表
+
+* ``putStrLn``：输出字符串
   - 接受一个字符串
   - 创建一个把字符串写到控制台的action
 
-* ``read`` 将字符串转换为数字
+* ``read``：将字符串转换为数字
 
-* ``show`` 将数字等转换为字符串
+* ``show``：将数字等转换为字符串
 
-* ``readLine`` 从控制台读取一行，返回字符串
+* ``readLine``：从控制台读取一行，返回字符串
 
-## 库Library
+* ```haskell
+  fromIntegral :: (Integral a, Num b) => a -> b
+  ```
+
+* ``null :: [a] -> Bool``：判断列表是否为空
 
 ### ``Parsec``
 
@@ -252,16 +425,28 @@
   import Text.ParserCombinators.Parsec hiding (spaces)
   ```
 
-* \
+* predication
   - ``oneOf``
   - ``letter``
   - ``digit``
 
 ## ghci
 
-* ``:module``
-* ``:info``
-  - 可以查看运算符的优先级和结合性
+### 命令
+
+* ``:module``/``:m``：载入给定的模块
+
+* ``:info``/``:i``：可以查看运算符的优先级和结合性
     ```haskell
     :info (+)
     ```
+* ``:set``/``:unset``
+  - ``:set +t``：打印结果的类型
+
+* ``:type``/``:t``：打印值的类型
+    
+* ``:load``/``:l``：载入指定的文件
+
+### 技巧
+
+* ``it``：存放最后一次求值的结果
