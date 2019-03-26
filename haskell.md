@@ -67,6 +67,11 @@
   brew install ghc cabal-install
   ```
 
+* Windows
+  - 通过``stack``安装
+
+    <https://docs.haskellstack.org/en/stable/README/> 
+
 * cabal
 
   - 基本使用
@@ -119,6 +124,15 @@
      - name: Tsinghua
        download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
        http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
+    ```
+
+  - 基本使用
+    ```sh
+    stack new my-project
+    cd my-project
+    stack steup
+    stack build
+    stack exec my-project-exe
     ```
 
 * vim
