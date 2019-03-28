@@ -11,8 +11,8 @@
 - [语言](#语言)
   - [基本概念](#基本概念)
   - [命名规范](#命名规范)
-  - [语句](#语句)
-  - [参数多态](#参数多态)
+  - [缩进与空白](#缩进与空白)
+  - [表达式](#表达式)
   - [operator](#operator)
   - [类型](#类型)
     - [基本数值](#基本数值)
@@ -21,7 +21,9 @@
   - [自定义类型](#自定义类型)
   - [函数](#函数)
     - [定义](#定义)
+    - [参数多态](#参数多态)
     - [模式匹配](#模式匹配)
+    - [使用守卫实现条件求值](#使用守卫实现条件求值)
   - [其他类型](#其他类型)
 - [库Library](#库library)
   - [内置](#内置)
@@ -91,6 +93,9 @@
       ```
 
 * stack
+
+  <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
+
   - 安装
     ```sh
     curl -sSL https://get.haskellstack.org/ | sh
@@ -206,7 +211,31 @@
 * 变量名字以小写开头
   - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
 
-### 语句
+### 缩进与空白
+
+* 注释行视作空白行
+
+* 缩进
+  - 顶级声明（不算注释）
+    * 首行可以从任意列开始
+    * 后续**所有**顶级声明必须与首行保持相同缩进
+  - 续行（视为当前行的延续）
+    * 紧跟着的空白行
+    * 比当前行缩进更深的行
+    * ``let``与``where``区块
+      - 以第一个标记（token）的位置为准
+        * 空白行或更深缩进视作该token行的延续
+        * 与token相同缩进视作区块内新的一行
+
+* 显式语法（基本没人用）
+  - 大括号``{``/``}``包含，分号``;``分隔语句
+    ```haskell
+    foo = let { a = 1;  b = 2;
+            c = 3 }
+          in a + b + c
+    ```
+    
+### 表达式
 
 * ``if``
   - ``then``和``else``后的表达式类型必须一致
@@ -220,16 +249,39 @@
     * ``action2``
       - 执行``action2``
 
-### 参数多态
+* ``case``
+  - 支持模式匹配
+  - 从上到下，返回第一个匹配的结果
+  - 可以用通配符``_``作为最后一个被匹配的模式
+  - 样例
+    ```haskell
+    fromMaybe defval wrapped =
+        case wrapped of
+          Nothing     -> defval
+          Just value  -> value
+    ```
 
-* 如
-  ```haskell
-  last :: [a] -> a
-  ```
-* 如果函数的类型签名里包含类型变量，那么就表示这个函数的某些参数可以是任意类型，我们称这些函数是多态的。
-* 参数化类型（parameterized type），表示代码并不在乎实际的类型是什么
-  - 没有办法知道参数化类型的实际类型是什么，也不能操作这种类型的值；
-  - 不能创建这种类型的值，也不能对这种类型的值进行探查（inspect）。
+* ``let``/``in``：引入局部变量
+  - 局部变量绑定到**表达式**，用到的时候才求值
+  - 局部变量可以在``let``块或者在紧跟着的``in``表达式中使用
+  - 样例
+    ```haskell
+    lend amount balance = let reserve    = 100
+                              newBalance = balance - amount
+                          in if balance < reserve
+                             then Nothing
+                             else Just newBalance
+    ```
+
+* ``where``从句：定义在其所跟随的主句中生效的局部变量
+  - 样例
+    ```haskell
+    lend2 amount balance = if amount < reserve * 0.5
+                           then Just newBalance
+                           else Nothing
+        where reserve    = 100
+              newBalance = balance - amount
+    ```
 
 ### operator
 
@@ -374,6 +426,17 @@
 add a b = a + b
 ```
 
+#### 参数多态
+
+* 如
+  ```haskell
+  last :: [a] -> a
+  ```
+* 如果函数的类型签名里包含类型变量，那么就表示这个函数的某些参数可以是任意类型，我们称这些函数是多态的。
+* 参数化类型（parameterized type），表示代码并不在乎实际的类型是什么
+  - 没有办法知道参数化类型的实际类型是什么，也不能操作这种类型的值；
+  - 不能创建这种类型的值，也不能对这种类型的值进行探查（inspect）。
+
 #### 模式匹配
 
 ```haskell
@@ -394,7 +457,43 @@ nicerTitle   (Book _  title _      ) = title
 nicerAuthors (Book _  _     authors) = authors
 ```
 
+```haskell
+tidySecond :: [a] -> Maybe a
+
+-- 匹配至少两个元素的列表。后面的_可能是[]
+tidySecond (_:x:_) = Just x
+tidySecond _       = Nothing
+```
+
+#### 使用守卫实现条件求值
+
+```haskell
+niceDrop n xs | n <= 0 = xs
+niceDrop _ []          = []
+niceDrop n (_:xs)      = niceDrop (n - 1) xs
+```
+
+```haskell
+lend3 amount balance
+     | amount <= 0            = Nothing
+     | amount > reserve * 0.5 = Nothing
+     | otherwise              = Just newBalance
+    where reserve    = 100
+          newBalance = balance - amount
+```
+
+* 一个模式后面可以跟0到多个``Bool``类型的守卫
+  - 用``|``符号来标识守卫的使用
+  - 后面是守卫表达式
+  - 再来一个等号``=``
+  - 后面是守卫值为真时对应的函数体
+* ``otherwise``是一个值为``True``的普通变量，用于提高可读性
+
 ### 其他类型
+
+* ``Maybe``
+  - ``Just a``
+  - ``Nothing``
 
 * ``Either`` 可容纳两种类型的数据
   - ``Left``，很多时候用于返回错误
@@ -426,6 +525,8 @@ nicerAuthors (Book _  _     authors) = authors
   ```
 
 * ``null :: [a] -> Bool``：判断列表是否为空
+
+* ``error :: [Char] -> a``：报告错误，中止求值过程
 
 ### ``Parsec``
 
