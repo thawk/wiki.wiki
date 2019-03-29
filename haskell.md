@@ -7,7 +7,9 @@
   - [参考书](#参考书)
   - [教程](#教程)
   - [课程](#课程)
+  - [文档](#文档)
 - [安装](#安装)
+- [编译](#编译)
 - [语言](#语言)
   - [基本概念](#基本概念)
   - [命名规范](#命名规范)
@@ -16,6 +18,7 @@
   - [operator](#operator)
   - [类型](#类型)
     - [基本数值](#基本数值)
+    - [Prelude中的其他类型](#prelude中的其他类型)
     - [列表（Lists）](#列表lists)
     - [元组](#元组)
   - [自定义类型](#自定义类型)
@@ -23,14 +26,25 @@
     - [定义](#定义)
     - [参数多态](#参数多态)
     - [模式匹配](#模式匹配)
-    - [使用守卫实现条件求值](#使用守卫实现条件求值)
-  - [其他类型](#其他类型)
-- [库Library](#库library)
-  - [内置](#内置)
+    - [使用守卫guard实现条件求值](#使用守卫guard实现条件求值)
+- [标准库](#标准库)
+  - [字符串函数](#字符串函数)
+  - [数值函数](#数值函数)
+  - [列表函数](#列表函数)
+    - [内置](#内置)
+    - [``Data.List``](#datalist)
+  - [IO函数](#io函数)
+  - [其他函数](#其他函数)
+- [其他库](#其他库)
   - [``Parsec``](#parsec)
+  - [``hspec``](#hspec)
+    - [expectations](#expectations)
+    - [浮点数比较](#浮点数比较)
 - [ghci](#ghci)
   - [命令](#命令)
   - [技巧](#技巧)
+- [例程](#例程)
+  - [控制台交互框架](#控制台交互框架)
 
 <!-- vim-markdown-toc -->
 
@@ -60,6 +74,11 @@
 * [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
   - 使用一个在线编辑器
   - 图形化的例子，入门作业是直观的画图
+
+### 文档
+
+* <http://hoogle.haskell.org/>
+* <http://hackage.haskell.org/>
 
 ## 安装
 
@@ -174,6 +193,12 @@
     stack ./install.hs hie-8.6.4
     ```
 
+## 编译
+
+```sh
+ghc --make 程序名
+```
+
 ## 语言
 
 ### 基本概念
@@ -262,6 +287,7 @@
     ```
 
 * ``let``/``in``：引入局部变量
+  - 这是一个表达式，可以用在任何使用表达式的地方
   - 局部变量绑定到**表达式**，用到的时候才求值
   - 局部变量可以在``let``块或者在紧跟着的``in``表达式中使用
   - 样例
@@ -282,6 +308,8 @@
         where reserve    = 100
               newBalance = balance - amount
     ```
+
+[Let vs. Where - HaskellWiki](https://wiki.haskell.org/Let_vs._Where)：比较了``let``与``where``的异同。
 
 ### operator
 
@@ -317,10 +345,14 @@
 
 #### 基本数值
 
-* 基本类型Number
-  - Int : 机器字长的整形。最小``2^29``
-  - Integer : 无限大的整形
-  - Double
+* Num
+  - Real
+    * Integral
+      - Int : 机器字长的整形。最小``2^29``
+      - Integer : 无限大的整形
+    * Fractional
+      - Float
+      - Double
 
 * ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
 
@@ -337,6 +369,33 @@
   - 字符串是字符的列表
   - ``""``与``[]``等价
 
+#### Prelude中的其他类型
+
+* ``Bool``
+  - ``False``
+  - ``True``
+
+* ``Either``
+  - ``Left``：很多时候用于返回错误
+  - ``Right``
+
+* ``Maybe``
+  - ``Nothing``
+  - ``Just``
+
+* ``Ordering``
+  - ``LT``
+  - ``EQ``
+  - ``GT``
+
+* 其他Tag
+  - Eq
+  - Ord
+  - Enum
+  - Bounded
+  - Show
+  - Read
+
 #### 列表（Lists）
 
 * 列表元素必须是相同类型
@@ -352,17 +411,8 @@
       - ``[10,9..1]``：``[10,9,8,7,6,5,4,3,2,1]``
     * 省略终点，可得到无穷数列
       - ``[1..]``
-* 操作符
-  - ``++``：列表连接
-    * ``[1,2] ++ [3,4]``
-  - ``:``：``cons``，在头部加入
-    * ``1 : [2,3]``
-* 函数
-  - ``head :: [a] -> a``：返回第一个元素
-  - ``last :: [a] -> a``：返回最后一个元素
-  - ``tail :: [a] -> [a]``：返回除第一个元素的部分
-  - ``take :: Int -> [a] -> [a]``：返回列表前N项
-  - ``drop :: Int -> [a] -> [a]``：返回列表除前N项后的项目
+* ``:``：``cons``，在头部加入
+  - ``1 : [2,3]``
 
 #### 元组
 
@@ -465,7 +515,7 @@ tidySecond (_:x:_) = Just x
 tidySecond _       = Nothing
 ```
 
-#### 使用守卫实现条件求值
+#### 使用守卫guard实现条件求值
 
 ```haskell
 niceDrop n xs | n <= 0 = xs
@@ -489,19 +539,82 @@ lend3 amount balance
   - 后面是守卫值为真时对应的函数体
 * ``otherwise``是一个值为``True``的普通变量，用于提高可读性
 
-### 其他类型
+## 标准库
 
-* ``Maybe``
-  - ``Just a``
-  - ``Nothing``
+### 字符串函数
 
-* ``Either`` 可容纳两种类型的数据
-  - ``Left``，很多时候用于返回错误
-  - ``Right``
+* ``read``：将字符串转换为数字
 
-## 库Library
+* ``show``：将数字等转换为字符串
 
-### 内置
+* ``lines :: String -> [String]``：把字符串按``\n``拆开为列表
+
+* ``unlines :: [String] -> String``：把字符串列表每一项（包括最后一项）加上换行符拼成一个字符串
+
+* ``words :: String -> [String]``：把字符串按空白字符分隔（连续空格、换行等）
+* ``unwords :: [String] -> String``：把列表项用空格连接
+
+
+### 数值函数
+
+* ``fromIntegral :: (Integral a, Num b) => a -> b``：把整形转换为其他数值类型
+
+### 列表函数
+
+#### 内置
+
+* 基本操作
+  * ``length :: [a] -> Int``：返回列表长度，需要遍历列表，性能不佳
+  * ``null :: [a] -> Bool``：判断列表是否为空，可快速判断列表是否为空
+  * ``head :: [a] -> a``：返回第一个元素
+  * ``tail :: [a] -> [a]``：丢弃列表第一个元素
+  * ``init :: [a] -> [a]``：丢弃列表最后一个元素
+  * ``last :: [a] -> a``：返回最后一个元素
+
+* 产生子列表
+  * ``take :: Int -> [a] -> [a]``：返回列表前N项
+  * ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
+  * ``splitAt :: Int -> [a] -> ([a], [a])``：把前N项和剩余部分分开
+  * ``takeWhile :: (a -> Bool) -> [a] -> [a]``：提取判断第一次失败前的元素
+  * ``dropWhile :: (a -> Bool) -> [a] -> [a]``：丢弃判断第一次失败前的元素
+  * ``break :: (a -> Bool) -> [a] -> ([a], [a])``：提取列表中使谓词失败的元素组成二元组的首项
+    ```haskell
+    ghci> break odd [2,4,5,6,8]
+    ([2,4],[5,6,8])
+    ```
+  * ``span :: (a -> Bool) -> [a] -> ([a], [a])``： 提取列表中使谓词成功的元素组成二元组的首项
+    ```haskell
+    ghci> span even [2,4,5,6,8]
+    ([2,4],[5,6,8])
+    ```
+* 列表操作
+  * ``(++) :: [a] -> [a] -> [a]``：追加
+  * ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
+  * ``reverse :: [a] -> [a]``
+
+* 逻辑运算
+  * ``and :: [Bool] -> Bool``
+  * ``or :: [Bool] -> Bool``
+  * ``all :: (a -> Bool) -> [a] -> Bool``
+  * ``any :: (a -> Bool) -> [a] -> Bool``
+
+* 搜索列表
+  * ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
+  * ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
+  * ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
+  * ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
+
+* 多列表操作
+  * ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
+  * ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
+
+#### ``Data.List``
+
+* ``isPrefixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的前缀
+* ``isInfixOf  :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的一部分
+* ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
+
+### IO函数
 
 * 不纯（impure）函数的类型签名以``IO``开头
   ```haskell
@@ -514,28 +627,28 @@ lend3 amount balance
   - 接受一个字符串
   - 创建一个把字符串写到控制台的action
 
-* ``read``：将字符串转换为数字
-
-* ``show``：将数字等转换为字符串
-
 * ``readLine``：从控制台读取一行，返回字符串
 
-* ```haskell
-  fromIntegral :: (Integral a, Num b) => a -> b
-  ```
-
-* ``null :: [a] -> Bool``：判断列表是否为空
+### 其他函数
 
 * ``error :: [Char] -> a``：报告错误，中止求值过程
+
+* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
+
+* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
+
+## 其他库
 
 ### ``Parsec``
 
 * <https://hackage.haskell.org/package/parsec>
+
 * 安装
   ```sh
   cabal update
   cabal install parsec
   ```
+
 * ```haskell
   import Text.ParserCombinators.Parsec hiding (spaces)
   ```
@@ -544,6 +657,57 @@ lend3 amount balance
   - ``oneOf``
   - ``letter``
   - ``digit``
+
+### ``hspec``
+
+#### expectations
+
+<https://github.com/hspec/hspec-expectations>
+
+* expectationFailure :: HasCallStack => String -> Expectation 
+* shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation 
+* shouldSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation 
+* shouldStartWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
+* shouldEndWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
+* shouldContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
+* shouldMatchList :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
+* shouldReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation 
+* shouldNotBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation 
+* shouldNotSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation 
+* shouldNotContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
+* shouldNotReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation 
+
+#### 浮点数比较
+
+在Codewars上提供了用于浮点数比较的``shouldbeApprox/shouldBeApproxPrec``
+
+<https://github.com/Codewars/hspec-codewars/blob/master/src/Test/Hspec/Codewars.hs>
+
+```haskell
+-- | Create approximately equal expectation with margin.
+--
+-- > shouldBeApprox' = shouldBeApproxPrec 1e-9
+shouldBeApproxPrec :: (Fractional a, Ord a, Show a) => a -> a -> a -> Expectation
+shouldBeApproxPrec margin actual expected =
+  if abs (actual - expected) < abs margin * max 1 (abs expected)
+    then return ()
+    else expectationFailure message
+  where
+    message = concat [
+      "Test Failed\nexpected: ", show expected,
+      " within margin of ", show margin,
+      "\n but got: ", show actual]
+
+infix 1 `shouldBeApprox`
+
+-- | Predefined approximately equal expectation.
+-- @actual \`shouldBeApprox\` expected@ sets the expectation that @actual@ is
+-- approximately equal to @expected@ within the margin of @1e-6@.
+--
+-- > sqrt 2.0 `shouldBeApprox` (1.4142135 :: Double)
+shouldBeApprox :: (Fractional a, Ord a, Show a) => a -> a -> Expectation
+shouldBeApprox = shouldBeApproxPrec 1e-6
+```
 
 ## ghci
 
@@ -565,3 +729,25 @@ lend3 amount balance
 ### 技巧
 
 * ``it``：存放最后一次求值的结果
+
+## 例程
+
+### 控制台交互框架
+
+```haskell
+import System.Environment (getArgs)
+
+interactWith function inputFile outputFile = do
+  input <- readFile inputFile
+  writeFile outputFile (function input)
+
+main = mainWith myFunction
+  where mainWith function = do
+          args <- getArgs
+          case args of
+            [input,output] -> interactWith function input output
+            _ -> putStrLn "error: exactly two arguments needed"
+
+        -- replace "id" with the name of our function below
+        myFunction = id
+```
