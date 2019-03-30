@@ -29,17 +29,22 @@
     - [使用守卫guard实现条件求值](#使用守卫guard实现条件求值)
 - [标准库](#标准库)
   - [字符串函数](#字符串函数)
+    - [内置](#内置)
+    - [Data.Char](#datachar)
   - [数值函数](#数值函数)
   - [列表函数](#列表函数)
-    - [内置](#内置)
-    - [``Data.List``](#datalist)
+    - [内置](#内置-1)
+    - [Data.List](#datalist)
   - [IO函数](#io函数)
+  - [位操作](#位操作)
   - [其他函数](#其他函数)
 - [其他库](#其他库)
   - [``Parsec``](#parsec)
   - [``hspec``](#hspec)
     - [expectations](#expectations)
+    - [异常](#异常)
     - [浮点数比较](#浮点数比较)
+- [调试Debug](#调试debug)
 - [ghci](#ghci)
   - [命令](#命令)
   - [技巧](#技巧)
@@ -61,6 +66,8 @@
 * [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
 
   [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
+
+* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
 
 ### 教程
 
@@ -543,6 +550,8 @@ lend3 amount balance
 
 ### 字符串函数
 
+#### 内置
+
 * ``read``：将字符串转换为数字
 
 * ``show``：将数字等转换为字符串
@@ -554,10 +563,16 @@ lend3 amount balance
 * ``words :: String -> [String]``：把字符串按空白字符分隔（连续空格、换行等）
 * ``unwords :: [String] -> String``：把列表项用空格连接
 
+#### Data.Char
+
+* ``digitToInt :: Char -> Int``：把字符（0-9，a-f，A-F）转换为数字
+* ``toUpper :: Char -> Char``
 
 ### 数值函数
 
 * ``fromIntegral :: (Integral a, Num b) => a -> b``：把整形转换为其他数值类型
+* ``odd :: Integral a => a -> Bool``
+* ``even :: Integral a => a -> Bool``
 
 ### 列表函数
 
@@ -602,17 +617,27 @@ lend3 amount balance
   * ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
   * ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
   * ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
-  * ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
 
-* 多列表操作
+* 高阶操作
   * ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
   * ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
+  * ``map :: (a -> b) -> [a] -> [b]``
+  * ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
+  * ``foldl :: (a -> b -> a) -> a -> [b] -> a``：从左边开始进行折叠
+    - **不建议实际使用``foldl``**
+      - 由于惰性求值，在最终使用前，``foldl``会把左边一系列中间结果保存到一个个块中
+        * 性能低下
+        * 如果层次深还会耗尽栈空间
+    - 可以用``Data.List``中的``foldl'``来代替
+  * ``foldr :: (a -> b -> b) -> b -> [a] -> b``：从右边开始进行折叠
+    - 所有可以用``foldr``定义的函数，统称为**主递归（primitive recursive）**。很大一部分列表处理函数都是主递归函数。
 
-#### ``Data.List``
+#### Data.List
 
 * ``isPrefixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的前缀
 * ``isInfixOf  :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的一部分
 * ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
+* ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``
 
 ### IO函数
 
@@ -628,6 +653,35 @@ lend3 amount balance
   - 创建一个把字符串写到控制台的action
 
 * ``readLine``：从控制台读取一行，返回字符串
+
+### 位操作
+
+```haskell
+import Data.Bits
+```
+
+* ``bit :: Bits a => Int -> a``：返回只设置一个bit的数值
+* ``setBit :: Bits a => a -> Int -> a``：设置指定bit
+* ``clearBit :: Bits a => a -> Int -> a``
+* ``testBit :: Bits a => a -> Int -> Bool``
+* ``finiteBitSize :: b -> Int``：只用于有固定长度的类型，取位数
+* ``bitSizeMaybe :: a -> Maybe Int``：相当于``Just . finiteBitSize``
+* ``popCount :: a -> Int``：返回为``1``的位数（Hamming weight）
+
+* ``(.|.) :: Bits a => a -> a -> a``：位或
+* ``(.&.) :: Bits a => a -> a -> a``：位与
+* ``xor :: Bits a => a -> a -> a``：位异或
+* ``complement :: a -> a``：取反
+
+* ``shift :: a -> Int -> a``：根据数值左移（正数）或右移（负数）
+* ``shiftL :: a -> Int -> a``：左移
+* ``shiftR :: a -> Int -> a``：右移
+* ``rotate :: Bits a => a -> Int -> a``：循环
+* ``rotateL :: Bits a => a -> Int -> a``：向左循环
+* ``rotateR :: Bits a => a -> Int -> a``：向右循环
+
+* ``.&.``：位与
+* ``.|.``：位或
 
 ### 其他函数
 
@@ -677,6 +731,63 @@ lend3 amount balance
 * shouldNotContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
 * shouldNotReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation 
 
+#### 异常
+
+* ``shouldThrow :: Exception e => IO a -> Selector e -> Expectation``：期待捕捉异常
+
+* ``evaluate :: a -> IO a``可以用于从``pure code``期待异常
+
+  ```haskell
+  import Control.Exception (evaluate)
+
+  evaluate (head []) `shouldThrow` anyException
+  evaluate (head []) `shouldThrow` errorCall "Prelude.head: empty list"
+  ```
+
+  - ``evaluate``在遇到第一个``constructor``时就会停止求值，可以用**``force``**遍历整个列表
+    * 这样不会触发，在遇到``:``时就会停止求值
+      ```haskell
+      evaluate ('a' : undefined) `shouldThrow` anyErrorCall
+      ```
+    * 这样才行
+      ```haskell
+      import Control.DeepSeq (force)
+      evaluate ('a' : undefined) `shouldThrow` anyErrorCall
+      ```
+
+* ``Selector``是断言函数，``type Selector a = a -> Bool``
+
+  * 部分内置的``Selector``
+    - ``anyException      :: Selector SomeException``
+    - ``anyErrorCall      :: Selector ErrorCall``
+    - ``anyIOException    :: Selector IOException``
+    - ``anyArithException :: Selector ArithException``
+
+  * 可以使用模式匹配
+    ```haskell
+    launchMissiles `shouldThrow` (== ExitFailure 1)
+    ```
+
+  * ``error``和``undefined``都会抛出``ErrorCall``异常
+    - 由于``ErrorCall``没有实现``Eq``，所以不能通过模式匹配进行捕捉
+    - 可以使用``errorCall :: String -> Selector ErrorCall``进行捕捉
+      ```haskell
+      evaluate (head []) `shouldThrow` errorCall "Prelude.head: empty list"
+      ```
+    
+  * ``System.IO.Error``中暴露了一批用于判断是否特定异常的断言函数
+    - ``isAlreadyExistsError :: IOError -> Bool``
+    - ``isDoesNotExistError :: IOError -> Bool``
+    - ``isAlreadyInUseError :: IOError -> Bool``
+    - ``isFullError :: IOError -> Bool``
+    - ``isEOFError :: IOError -> Bool``
+    - ``isIllegalOperation :: IOError -> Bool``
+    - ``isPermissionError :: IOError -> Bool``
+    - ``isUserError :: IOError -> Bool``
+    ```haskell
+    launchMissiles `shouldThrow` isPermissionError
+    ```
+
 #### 浮点数比较
 
 在Codewars上提供了用于浮点数比较的``shouldbeApprox/shouldBeApproxPrec``
@@ -707,6 +818,16 @@ infix 1 `shouldBeApprox`
 -- > sqrt 2.0 `shouldBeApprox` (1.4142135 :: Double)
 shouldBeApprox :: (Fractional a, Ord a, Show a) => a -> a -> Expectation
 shouldBeApprox = shouldBeApproxPrec 1e-6
+```
+
+## 调试Debug
+
+```haskell
+import Debug.Trace (trace)
+
+trace ("calling f with x = " ++ show x) (f x)
+trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
+  where result = f x
 ```
 
 ## ghci
