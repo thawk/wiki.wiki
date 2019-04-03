@@ -54,6 +54,7 @@
 .调试工具
 
 * link:wiki/ida_pro[IDA Pro]
+* link:wiki/gdb[GDB]
 * link:wiki/windbg[Windows Debugger工具]
 * link:wiki/windows_debug[Windows调试知识]
 * link:wiki/windows_structures[Windows部分内部结构]
