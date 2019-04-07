@@ -12,6 +12,7 @@
 - [编译](#编译)
 - [语言](#语言)
   - [基本概念](#基本概念)
+  - [注释](#注释)
   - [命名规范](#命名规范)
   - [缩进与空白](#缩进与空白)
   - [表达式](#表达式)
@@ -29,11 +30,17 @@
     - [使用守卫guard实现条件求值](#使用守卫guard实现条件求值)
     - [匿名函数Lambda](#匿名函数lambda)
     - [部分函数应用和柯里化（Currying）](#部分函数应用和柯里化currying)
+    - [As-模式](#as-模式)
+    - [组合函数](#组合函数)
+    - [提高代码可读性](#提高代码可读性)
+    - [使用seq实现严格求值](#使用seq实现严格求值)
+  - [模块（Module）](#模块module)
 - [标准库](#标准库)
   - [字符串函数](#字符串函数)
     - [内置](#内置)
     - [Data.Char](#datachar)
   - [数值函数](#数值函数)
+    - [Numeric](#numeric)
   - [列表函数](#列表函数)
     - [内置](#内置-1)
     - [Data.List](#datalist)
@@ -50,6 +57,8 @@
 - [ghci](#ghci)
   - [命令](#命令)
   - [技巧](#技巧)
+- [包管理](#包管理)
+  - [ghc-pkg](#ghc-pkg)
 - [例程](#例程)
   - [控制台交互框架](#控制台交互框架)
 
@@ -227,18 +236,37 @@ ghc --make 程序名
 
 * 以``_``作为函数参数，可以避免未使用变量的警告
 
-* 注释
+### 注释
+
+* 单行
+  ```haskel
+  -- some comment
+  ```
+
+* 多行
+  ```haskel
+  {- some comment
+     continue
+  -}
+  ```
+
+* 注释文档
   - 单行
-    ```haskel
-    -- some comment
+    ```haskell
+    -- |The 'square' function squares an integer.
+    -- It takes one argument, of type 'Int'.
+    square :: Int -> Int
+    square x = x * x
     ```
   - 多行
-    ```haskel
-    {- some comment
-       continue
+    ```haskell
+    {-|
+      The 'square' function squares an integer.
+      It takes one argument, of type 'Int'.
     -}
+    square :: Int -> Int
+    square x = x * x
     ```
-
 ### 命名规范
 
 * 类型名字以大写开头
@@ -559,6 +587,110 @@ lend3 amount balance
 
 #### 部分函数应用和柯里化（Currying）
 
+* Haskell的函数最多只有一个参数，``->``左边是参数的类型，右边是返回值的类型
+
+* 传入参数的数量，少于函数所能接受参数的数量，这种情况被称为函数的部分应用（partial application of the function）
+
+* 部分函数应用被称为**柯里化（currying）**，以逻辑学家 Haskell Curry 命名（Haskell 语言的命名也是来源于他的名字）。
+
+* ``节（section）``
+  - 使用括号包围一个操作符，通过在括号里面提供左操作对象或者右操作对象，产生一个部分应用函数
+    ```haskell
+    Prelude> (2^) 3
+    8
+
+    Prelude> (^3) 2
+    8
+    ```
+  - 对于普通函数，可以用`` ` ``括起来，变成中序运算符后应用此技术
+    ```haskell
+    Prelude> (`elem` ['a' .. 'z']) 'f'
+    True
+    ```
+
+#### As-模式
+
+```haskell
+suffixes :: [a] -> [[a]]
+suffixes xs@(_:xs') = xs : suffixes xs'
+suffixes [] = []
+```
+
+* 如果输入值能匹配``@``符号右边的模式（这里是``(_:xs')``），那么就将这个值绑定到``@``符号左边的变量中（这里是``xs``）
+* 可以提升代码的可读性
+* 可以对输入数据进行共享，而不是复制它
+
+#### 组合函数
+
+```haskell
+(.) :: (b -> c) -> (a -> b) -> a -> c
+```
+
+```haskell
+f . g x = f (g x)
+```
+
+* 组合链的长度并没有限制
+* ``.`` 符号右边函数的输出值类型必须适用于``.``符号左边函数的输入值类型
+  ```haskell
+  -- 计算字符串中以大写字母开头的单词的个数
+  capCount = length . filter (isUpper . head) . words
+  ```
+* ``.``是右关联的
+  
+#### 提高代码可读性
+
+* 少用尾递归，多用库函数的组合
+  - 尾递归太通用，可以同时执行过滤、映射和其他操作，不如一次只完成一件事的库函数好理解
+
+* 用局部函数（通过``let``/``where``）代替匿名函数
+  - 有函数名，更具可读性
+
+* 为所有顶层（top-level）函数添加类型签名，让编译器及时发现错误
+
+#### 使用seq实现严格求值
+
+* <https://wiki.haskell.org/Seq>
+* 严格求值（``strict``）指非惰性求值
+* ``seq :: a -> t -> t``：强迫（force）求值传入的第一个参数，然后返回第二个参数
+  - ``foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
+	```haskell
+	foldl' _ zero [] = zero
+	foldl' step zero (x:xs) = 
+		let new = step zero x
+			in new `seq` foldl' step new xs
+	```
+* 正确使用``seq``的要点
+  - 表达式中被求值的第一个必须是``seq``
+    * ``seq``必须放在外层而不是内层
+  - ``seq``的第二个参数应该用到第一个参数
+    * 一般用let语句保存一个表达式，然后作为``seq``的第一个参数，也用到第二个参数中
+      ```haskell
+	  foldl' _ zero [] = zero
+	  foldl' step zero (x:xs) = 
+		  let new = step zero x
+			  in new `seq` foldl' step new xs
+	  ```
+
+### 模块（Module）
+
+* 必须放在其他定义之前
+* 模块名必须大写字母开头，必须和包含这个模块的文件的基础名（不包含后缀的文件名）一致
+  ```haskell
+  module ExportSomething (Class1, func1, func2) where
+  ```
+  ```haskell
+  module ExportEverything where
+  ```
+  ```haskell
+  module ExportNothing () where
+  ```
+* 导出名称中``JValue(..)``的``(..)``代表同时导出``JValue``的所有值构造器
+
+* 导入
+  ```haskell
+  import Prelude hiding (zip, (<>))
+  ```
 
 ## 标准库
 
@@ -577,74 +709,86 @@ lend3 amount balance
 * ``words :: String -> [String]``：把字符串按空白字符分隔（连续空格、换行等）
 * ``unwords :: [String] -> String``：把列表项用空格连接
 
+* ``lookup :: Eq a => a -> [(a, b)] -> Maybe b``：在一个键值对列表中查找指定的键
+
 #### Data.Char
 
 * ``digitToInt :: Char -> Int``：把字符（0-9，a-f，A-F）转换为数字
 * ``toUpper :: Char -> Char``
+* ``ord :: Char -> Int``
+* ``chr :: Int -> Char``
 
 ### 数值函数
 
 * ``fromIntegral :: (Integral a, Num b) => a -> b``：把整形转换为其他数值类型
 * ``odd :: Integral a => a -> Bool``
 * ``even :: Integral a => a -> Bool``
+* ``truncate :: Integral b => a -> b``：返回浮点数或者有理数的正数部分
+
+#### Numeric
+
+* ``showHex :: (Integral a, Show a) => a -> ShowS``
+* ``showIntAtBase :: (Integral a, Show a) => a -> (Int -> Char) -> a -> ShowS``
+* ``showOct :: (Integral a, Show a) => a -> ShowS``
 
 ### 列表函数
 
 #### 内置
 
 * 基本操作
-  * ``length :: [a] -> Int``：返回列表长度，需要遍历列表，性能不佳
-  * ``null :: [a] -> Bool``：判断列表是否为空，可快速判断列表是否为空
-  * ``head :: [a] -> a``：返回第一个元素
-  * ``tail :: [a] -> [a]``：丢弃列表第一个元素
-  * ``init :: [a] -> [a]``：丢弃列表最后一个元素
-  * ``last :: [a] -> a``：返回最后一个元素
+  - ``length :: [a] -> Int``：返回列表长度，需要遍历列表，性能不佳
+  - ``null :: [a] -> Bool``：判断列表是否为空，可快速判断列表是否为空
+  - ``head :: [a] -> a``：返回第一个元素
+  - ``tail :: [a] -> [a]``：丢弃列表第一个元素
+  - ``init :: [a] -> [a]``：丢弃列表最后一个元素
+  - ``last :: [a] -> a``：返回最后一个元素
 
 * 产生子列表
-  * ``take :: Int -> [a] -> [a]``：返回列表前N项
-  * ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
-  * ``splitAt :: Int -> [a] -> ([a], [a])``：把前N项和剩余部分分开
-  * ``takeWhile :: (a -> Bool) -> [a] -> [a]``：提取判断第一次失败前的元素
-  * ``dropWhile :: (a -> Bool) -> [a] -> [a]``：丢弃判断第一次失败前的元素
-  * ``break :: (a -> Bool) -> [a] -> ([a], [a])``：提取列表中使谓词失败的元素组成二元组的首项
+  - ``take :: Int -> [a] -> [a]``：返回列表前N项
+  - ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
+  - ``splitAt :: Int -> [a] -> ([a], [a])``：把前N项和剩余部分分开
+  - ``takeWhile :: (a -> Bool) -> [a] -> [a]``：提取判断第一次失败前的元素
+  - ``dropWhile :: (a -> Bool) -> [a] -> [a]``：丢弃判断第一次失败前的元素
+  - ``break :: (a -> Bool) -> [a] -> ([a], [a])``：提取列表中使谓词失败的元素组成二元组的首项
     ```haskell
     ghci> break odd [2,4,5,6,8]
     ([2,4],[5,6,8])
     ```
-  * ``span :: (a -> Bool) -> [a] -> ([a], [a])``： 提取列表中使谓词成功的元素组成二元组的首项
+  - ``span :: (a -> Bool) -> [a] -> ([a], [a])``： 提取列表中使谓词成功的元素组成二元组的首项
     ```haskell
     ghci> span even [2,4,5,6,8]
     ([2,4],[5,6,8])
     ```
 * 列表操作
-  * ``(++) :: [a] -> [a] -> [a]``：追加
-  * ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
-  * ``reverse :: [a] -> [a]``
+  - ``(++) :: [a] -> [a] -> [a]``：追加
+  - ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
+  - ``reverse :: [a] -> [a]``
+  - ``replicate :: Int -> a -> [a]``
 
 * 逻辑运算
-  * ``and :: [Bool] -> Bool``
-  * ``or :: [Bool] -> Bool``
-  * ``all :: (a -> Bool) -> [a] -> Bool``
-  * ``any :: (a -> Bool) -> [a] -> Bool``
+  - ``and :: [Bool] -> Bool``
+  - ``or :: [Bool] -> Bool``
+  - ``all :: (a -> Bool) -> [a] -> Bool``
+  - ``any :: (a -> Bool) -> [a] -> Bool``
 
 * 搜索列表
-  * ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
-  * ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
-  * ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
+  - ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
+  - ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
+  - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
 
 * 高阶操作
-  * ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
-  * ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
-  * ``map :: (a -> b) -> [a] -> [b]``
-  * ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
-  * ``foldl :: (a -> b -> a) -> a -> [b] -> a``：从左边开始进行折叠
-    - **不建议实际使用``foldl``**
+  - ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
+  - ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
+  - ``map :: (a -> b) -> [a] -> [b]``
+  - ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
+  - ``foldl :: (a -> b -> a) -> a -> [b] -> a``：从左边开始进行折叠
+    * **不建议实际使用``foldl``**
       - 由于惰性求值，在最终使用前，``foldl``会把左边一系列中间结果保存到一个个块中
         * 性能低下
         * 如果层次深还会耗尽栈空间
-    - 可以用``Data.List``中的``foldl'``来代替
-  * ``foldr :: (a -> b -> b) -> b -> [a] -> b``：从右边开始进行折叠
-    - 所有可以用``foldr``定义的函数，统称为**主递归（primitive recursive）**。很大一部分列表处理函数都是主递归函数。
+    * 可以用``Data.List``中的``foldl'``来代替
+  - ``foldr :: (a -> b -> b) -> b -> [a] -> b``：从右边开始进行折叠
+    * 所有可以用``foldr``定义的函数，统称为**主递归（primitive recursive）**。很大一部分列表处理函数都是主递归函数。
 
 #### Data.List
 
@@ -652,6 +796,23 @@ lend3 amount balance
 * ``isInfixOf  :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的一部分
 * ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
 * ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``
+* ``tails :: [a] -> [[a]]``：返回输入字符串的所有后缀，以及一个空列表
+  ```haskell
+  > tails "foobar"
+  ["foobar","oobar","obar","bar","ar","r",""]
+  > tails ""
+  [""]
+  ```
+* ``intersperse :: a -> [a] -> [a]``：把第一个参数插入到第二个参数的每个项目间
+  ```haskell
+  >>> intersperse ',' "abcde"
+  "a,b,c,d,e"
+  ```
+* ``intercalate :: [a] -> [[a]] -> [a]``：把第二个参数各项间插入第一个参数，并concat为一个列表。``intercalate xs xss``等价于``concat (intersperse xs xss)``
+  ```haskell
+  >>> intercalate ", " ["Lorem", "ipsum", "dolor"]
+  "Lorem, ipsum, dolor"
+  ```
 
 ### IO函数
 
@@ -771,33 +932,33 @@ import Data.Bits
 
 * ``Selector``是断言函数，``type Selector a = a -> Bool``
 
-  * 部分内置的``Selector``
-    - ``anyException      :: Selector SomeException``
-    - ``anyErrorCall      :: Selector ErrorCall``
-    - ``anyIOException    :: Selector IOException``
-    - ``anyArithException :: Selector ArithException``
+  - 部分内置的``Selector``
+    * ``anyException      :: Selector SomeException``
+    * ``anyErrorCall      :: Selector ErrorCall``
+    * ``anyIOException    :: Selector IOException``
+    * ``anyArithException :: Selector ArithException``
 
-  * 可以使用模式匹配
+  - 可以使用模式匹配
     ```haskell
     launchMissiles `shouldThrow` (== ExitFailure 1)
     ```
 
-  * ``error``和``undefined``都会抛出``ErrorCall``异常
-    - 由于``ErrorCall``没有实现``Eq``，所以不能通过模式匹配进行捕捉
-    - 可以使用``errorCall :: String -> Selector ErrorCall``进行捕捉
+  - ``error``和``undefined``都会抛出``ErrorCall``异常
+    * 由于``ErrorCall``没有实现``Eq``，所以不能通过模式匹配进行捕捉
+    * 可以使用``errorCall :: String -> Selector ErrorCall``进行捕捉
       ```haskell
       evaluate (head []) `shouldThrow` errorCall "Prelude.head: empty list"
       ```
     
-  * ``System.IO.Error``中暴露了一批用于判断是否特定异常的断言函数
-    - ``isAlreadyExistsError :: IOError -> Bool``
-    - ``isDoesNotExistError :: IOError -> Bool``
-    - ``isAlreadyInUseError :: IOError -> Bool``
-    - ``isFullError :: IOError -> Bool``
-    - ``isEOFError :: IOError -> Bool``
-    - ``isIllegalOperation :: IOError -> Bool``
-    - ``isPermissionError :: IOError -> Bool``
-    - ``isUserError :: IOError -> Bool``
+  - ``System.IO.Error``中暴露了一批用于判断是否特定异常的断言函数
+    * ``isAlreadyExistsError :: IOError -> Bool``
+    * ``isDoesNotExistError :: IOError -> Bool``
+    * ``isAlreadyInUseError :: IOError -> Bool``
+    * ``isFullError :: IOError -> Bool``
+    * ``isEOFError :: IOError -> Bool``
+    * ``isIllegalOperation :: IOError -> Bool``
+    * ``isPermissionError :: IOError -> Bool``
+    * ``isUserError :: IOError -> Bool``
     ```haskell
     launchMissiles `shouldThrow` isPermissionError
     ```
@@ -865,6 +1026,13 @@ trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
 
 * ``it``：存放最后一次求值的结果
 
+## 包管理
+
+### ghc-pkg 
+
+* ``ghc-pkg list``：列出已安装的包
+* ``ghc-pkg unregister``：告诉GHC我们不再用这个包了。我们需要手动删除已安装的文件。
+
 ## 例程
 
 ### 控制台交互框架
@@ -886,3 +1054,4 @@ main = mainWith myFunction
         -- replace "id" with the name of our function below
         myFunction = id
 ```
+
