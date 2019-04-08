@@ -34,7 +34,15 @@
     - [组合函数](#组合函数)
     - [提高代码可读性](#提高代码可读性)
     - [使用seq实现严格求值](#使用seq实现严格求值)
+  - [类型类（class)](#类型类class)
+    - [基本定义](#基本定义)
+    - [重要的类型类](#重要的类型类)
+      - [Eq - 相等比较](#eq---相等比较)
+      - [Show - 将值转换为字符串](#show---将值转换为字符串)
+      - [Read - 将字符串转换为指定类型的值](#read---将字符串转换为指定类型的值)
+    - [自动派生](#自动派生)
   - [模块（Module）](#模块module)
+  - [语言扩展](#语言扩展)
 - [标准库](#标准库)
   - [字符串函数](#字符串函数)
     - [内置](#内置)
@@ -406,6 +414,25 @@ ghc --make 程序名
   - 字符串是字符的列表
   - ``""``与``[]``等价
 
+* 主要数值类型
+
+  类型     | 介绍
+  :-       | :-
+  Double   | 双精度浮点数。表示浮点数的常见选择。
+  Float    | 单精度浮点数。通常在对接 C 程序时使用。
+  Int      | 固定精度带符号整数；最小范围在 -2^29 至 2^29-1 。相当常用。
+  Int8     | 8 位带符号整数
+  Int16    | 16 位带符号整数
+  Int32    | 32 位带符号整数
+  Int64    | 64 位带符号整数
+  Integer  | 任意精度带符号整数；范围由机器的内存限制。相当常用。
+  Rational | 任意精度有理数。保存为两个整数之比（ratio）。
+  Word     | 固定精度无符号整数。占用的内存大小和 Int 相同
+  Word8    | 8 位无符号整数
+  Word16   | 16 位无符号整数
+  Word32   | 32 位无符号整数
+  Word64   | 64 位无符号整数
+
 #### Prelude中的其他类型
 
 * ``Bool``
@@ -424,14 +451,6 @@ ghc --make 程序名
   - ``LT``
   - ``EQ``
   - ``GT``
-
-* 其他Tag
-  - Eq
-  - Ord
-  - Enum
-  - Bounded
-  - Show
-  - Read
 
 #### 列表（Lists）
 
@@ -616,7 +635,7 @@ suffixes xs@(_:xs') = xs : suffixes xs'
 suffixes [] = []
 ```
 
-* 如果输入值能匹配``@``符号右边的模式（这里是``(_:xs')``），那么就将这个值绑定到``@``符号左边的变量中（这里是``xs``）
+* 如果输入值能匹配``@``符号右边的模式，那么就将这个值绑定到``@``符号左边的变量中（这里是``xs``）
 * 可以提升代码的可读性
 * 可以对输入数据进行共享，而不是复制它
 
@@ -672,6 +691,69 @@ f . g x = f (g x)
 			  in new `seq` foldl' step new xs
 	  ```
 
+### 类型类（class)
+
+#### 基本定义
+
+```haskell
+class BasicEq a where
+  isEqual :: a -> a -> Bool
+```
+
+```haskell
+instance BasicEq Bool where
+  isEqual True  True  = True
+  isEqual False False = True
+  isEqual _     _     = False
+```
+
+#### 重要的类型类
+
+##### Eq - 相等比较
+
+```haskell
+class Eq a where
+  (==), (/=) :: a -> a -> Bool
+  -- 实例中至少定义其中一个方法
+  x /= y = not (x == y)
+  x == y = not (x /= y)
+```
+
+##### Show - 将值转换为字符串
+
+```haskell
+show :: Show a => a -> String
+```
+
+##### Read - 将字符串转换为指定类型的值
+
+```haskell
+read :: Read a => String -> a
+```
+
+必要时，显式指定要读入的类型：
+
+```haskell
+(read "3")::Int
+```
+
+最简实现只要实现一个``readPrec``（``readsPrec``也可，但效率较低，推荐实现``readPrec``）：
+
+```haskell
+instance Read T where
+  readPrec     = ...
+  readListPrec = readListPrecDefault
+```
+
+#### 自动派生
+
+对于许多简单的数据类型，Haskell编译器可以自动将类型派生（derivation）为``Read``、``Show``、``Bounded``、``Enum``、``Eq``和``Ord``的实例(instance)。
+
+```haskell
+data Color = Red | Green | Blue
+    deriving (Read, Show, Eq, Ord)
+```
+
 ### 模块（Module）
 
 * 必须放在其他定义之前
@@ -691,6 +773,15 @@ f . g x = f (g x)
   ```haskell
   import Prelude hiding (zip, (<>))
   ```
+
+### 语言扩展
+
+```haskell
+{-# LANGUAGE 语言扩展 #-}
+```
+
+``{-# LANGUAGE TypeSynonymInstances #-}``：允许``instance JSON String where``
+``{-# LANGUAGE FlexibleInstances #-}``：允许``instance JSON [Char] where``
 
 ## 标准库
 
