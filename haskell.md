@@ -40,6 +40,7 @@
       - [Eq - 相等比较](#eq---相等比较)
       - [Show - 将值转换为字符串](#show---将值转换为字符串)
       - [Read - 将字符串转换为指定类型的值](#read---将字符串转换为指定类型的值)
+      - [Ord - 比较顺序](#ord---比较顺序)
     - [自动派生](#自动派生)
   - [模块（Module）](#模块module)
   - [语言扩展](#语言扩展)
@@ -481,6 +482,11 @@ ghc --make 程序名
 
 ### 自定义类型
 
+* 三种方式的异同：
+  - ``data``关键字提出（introduce）一个真正的代数（albegraic）数据类型。
+  - ``type``关键字给我们一个别名（synonym）去用，为一个存在着的（existing）类型。 我们可以交换地（interchangeably）使用这个类型和他的别名,
+  - ``newtype``关键字给予一个存在着的类型以一个独特的身份（distinct identity）。 这个原类型和这个新类型是不可交换的（interchangeable）。
+
 * ``type``类型别名
   ```haskell
   type CustomerID = Int
@@ -523,6 +529,10 @@ ghc --make 程序名
     customerName (Customer _ name _) = name
     customerAddress (Customer _ _ address) = address
     ```
+
+* ``newtype``
+  - 给现有类型以一个新的身份
+  - 只能有一个值构造器，并且那个构造器须恰有一个字段(field)
 
 ### 函数
 
@@ -713,11 +723,12 @@ instance BasicEq Bool where
 
 ```haskell
 class Eq a where
-  (==), (/=) :: a -> a -> Bool
-  -- 实例中至少定义其中一个方法
-  x /= y = not (x == y)
-  x == y = not (x /= y)
+  (==) :: a -> a -> Bool
+  (/=) :: a -> a -> Bool
+  {-# MINIMAL (==) | (/=) #-}
 ```
+
+实例中至少定义其中一个方法
 
 ##### Show - 将值转换为字符串
 
@@ -745,6 +756,22 @@ instance Read T where
   readListPrec = readListPrecDefault
 ```
 
+##### Ord - 比较顺序
+
+所有``Ord``实例都可以使用``Data.List.sort``来排序。
+
+```haskell
+class Eq a => Ord a where
+  compare :: a -> a -> Ordering
+  (<) :: a -> a -> Bool
+  (<=) :: a -> a -> Bool
+  (>) :: a -> a -> Bool
+  (>=) :: a -> a -> Bool
+  max :: a -> a -> a
+  min :: a -> a -> a
+  {-# MINIMAL compare | (<=) #-}
+```
+ 
 #### 自动派生
 
 对于许多简单的数据类型，Haskell编译器可以自动将类型派生（derivation）为``Read``、``Show``、``Bounded``、``Enum``、``Eq``和``Ord``的实例(instance)。
