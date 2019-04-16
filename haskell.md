@@ -1006,10 +1006,16 @@ import Data.Bits
 ### 其他函数
 
 * ``error :: [Char] -> a``：报告错误，中止求值过程
-
 * ``id :: a -> a``：接受一个值，并原封不动地返回这个值
-
 * ``max :: Ord a => a -> a -> a``：取两个值中的最大值
+* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
+* ``flip :: (a -> b -> c) -> b -> a -> c``：把一个双参数函数的参数顺序交换顺序
+
+``Data.Function``中的：
+
+* ``on :: (b -> b -> c) -> (a -> b) -> a -> a -> c``：``on b u x y``等于``b (u x) (u y)``
+  - ``sortBy (compare `on` fst)``
+
 
 ## 其他库
 
