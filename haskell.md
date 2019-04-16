@@ -31,7 +31,6 @@
     - [匿名函数Lambda](#匿名函数lambda)
     - [部分函数应用和柯里化（Currying）](#部分函数应用和柯里化currying)
     - [As-模式](#as-模式)
-    - [组合函数](#组合函数)
     - [提高代码可读性](#提高代码可读性)
     - [使用seq实现严格求值](#使用seq实现严格求值)
   - [类型类（class)](#类型类class)
@@ -55,6 +54,7 @@
     - [Data.List](#datalist)
   - [IO函数](#io函数)
   - [位操作](#位操作)
+  - [对函数的操纵（元函数？）](#对函数的操纵元函数)
   - [其他函数](#其他函数)
 - [其他库](#其他库)
   - [``Parsec``](#parsec)
@@ -676,24 +676,6 @@ suffixes [] = []
 * 可以提升代码的可读性
 * 可以对输入数据进行共享，而不是复制它
 
-#### 组合函数
-
-```haskell
-(.) :: (b -> c) -> (a -> b) -> a -> c
-```
-
-```haskell
-f . g x = f (g x)
-```
-
-* 组合链的长度并没有限制
-* ``.`` 符号右边函数的输出值类型必须适用于``.``符号左边函数的输入值类型
-  ```haskell
-  -- 计算字符串中以大写字母开头的单词的个数
-  capCount = length . filter (isUpper . head) . words
-  ```
-* ``.``是右关联的
-  
 #### 提高代码可读性
 
 * 少用尾递归，多用库函数的组合
@@ -908,7 +890,6 @@ data Color = Red | Green | Blue
   - ``(++) :: [a] -> [a] -> [a]``：追加
   - ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
   - ``reverse :: [a] -> [a]``
-  - ``replicate :: Int -> a -> [a]``
 
 * 逻辑运算
   - ``and :: [Bool] -> Bool``
@@ -921,6 +902,13 @@ data Color = Red | Green | Blue
   - ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
   - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
 
+* 构造列表
+  - ``iterate :: (a -> a) -> a -> [a]``：返回对``a``调用``f``0次、1次、2次。。。的结果
+    * 如``f``是next，每次取一项
+  - ``repeat :: a -> [a]``
+  - ``replicate :: Int -> a -> [a]``
+  - ``cycle :: [a] -> [a]``：把有限列表转换为无限循环列表
+  
 * 高阶操作
   - ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
   - ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
@@ -1003,12 +991,8 @@ import Data.Bits
 * ``.&.``：位与
 * ``.|.``：位或
 
-### 其他函数
+### 对函数的操纵（元函数？）
 
-* ``error :: [Char] -> a``：报告错误，中止求值过程
-* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
-* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
-* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
 * ``flip :: (a -> b -> c) -> b -> a -> c``：把一个双参数函数的参数顺序交换顺序
 
 ``Data.Function``中的：
@@ -1016,6 +1000,55 @@ import Data.Bits
 * ``on :: (b -> b -> c) -> (a -> b) -> a -> a -> c``：``on b u x y``等于``b (u x) (u y)``
   - ``sortBy (compare `on` fst)``
 
+* ``fix :: (a -> a) -> a``：``fix f``是``f``的最小不动点（least fixed point）
+  - ``fix f = let {x = f x} in x``：<https://en.wikibooks.org/wiki/Haskell/Fix_and_recursion>
+  - 也可以通过``Control.Monad.Fix``模块导入
+  - 支持在lambda中使用递归
+  - 例子
+    * 生成一个常量
+      ```haskell
+        fix (const "hello")
+      = let {x = const "hello" x} in x 
+      = "hello"
+      ```
+    * 生成无穷列表
+      ```haskell
+        fix (1:)
+      = let {x = 1 : x} in x 
+      = let {x = 1 : x} in 1 : x 
+      ```
+
+* ``(.) :: (b -> c) -> (a -> b) -> a -> c``：组合函数``f . g x = f (g x)``
+  - 组合链的长度并没有限制
+  - ``.`` 符号右边函数的输出值类型必须适用于``.``符号左边函数的输入值类型
+    ```haskell
+    -- 计算字符串中以大写字母开头的单词的个数
+    capCount = length . filter (isUpper . head) . words
+    ```
+  - ``(.)``是右关联的
+  
+* ``($) :: forall r a (b :: TYPE r). (a -> b) -> a -> b``：application operator
+  - ``(f $ x)``等价于``(f x)``，但``$``是right-associative binding precedence，有助于省略一些括号
+    ```haskell
+    f $ g $ h x  =  f (g (h x))
+    ```
+
+  - 也可以应用于其他场合，如
+    * ``map ($ 0) xs``
+    * ``zipWith ($) fs xs``
+
+* ``(&) :: a -> (a -> b) -> b``：reverse application operator，优先级比``($)``高一点
+  - ```
+    >>> 5 & (+1) & show
+    "6"
+    ```
+
+### 其他函数
+
+* ``error :: [Char] -> a``：报告错误，中止求值过程
+* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
+* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
+* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
 
 ## 其他库
 
