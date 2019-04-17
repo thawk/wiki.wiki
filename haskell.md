@@ -33,6 +33,7 @@
     - [As-模式](#as-模式)
     - [提高代码可读性](#提高代码可读性)
     - [使用seq实现严格求值](#使用seq实现严格求值)
+    - [IO](#io)
   - [类型类（class)](#类型类class)
     - [基本定义](#基本定义)
     - [重要的类型类](#重要的类型类)
@@ -710,6 +711,17 @@ suffixes [] = []
 			  in new `seq` foldl' step new xs
 	  ```
 
+#### IO
+
+* 不纯（impure）函数的类型签名以``IO``开头
+  ```haskell
+  readFile :: FilePath -> IO String
+  ```
+
+* 保存一个IO操作时，不会马上执行
+  - ``writefoo = putStrLn "foo"``时，什么都不会发生
+  - 在别的IO操作中使用``writefoo``，则会执行对应的操作
+
 ### 类型类（class)
 
 #### 基本定义
@@ -949,12 +961,10 @@ data Color = Red | Green | Blue
 
 ### IO函数
 
-* 不纯（impure）函数的类型签名以``IO``开头
-  ```haskell
-  readFile :: FilePath -> IO String
-  ```
-
 * ``getArgs``：把命令行参数解析为字符串列表
+  ```haskell
+  inpStr <- getLine
+  ```
 
 * ``putStrLn``：输出字符串
   - 接受一个字符串
