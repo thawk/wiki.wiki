@@ -54,8 +54,15 @@
     - [内置](#内置-1)
     - [Data.List](#datalist)
   - [IO函数](#io函数)
+    - [命令行处理](#命令行处理)
+    - [标准句柄](#标准句柄)
+    - [输入/输出](#输入输出)
+    - [文件IO](#文件io)
+    - [System.Directory](#systemdirectory)
+    - [临时文件](#临时文件)
   - [位操作](#位操作)
   - [对函数的操纵（元函数？）](#对函数的操纵元函数)
+  - [错误、异常处理](#错误异常处理)
   - [其他函数](#其他函数)
 - [其他库](#其他库)
   - [``Parsec``](#parsec)
@@ -387,6 +394,9 @@ ghc --make 程序名
     ```haskell
     'a' :: Char
     ```
+
+* ``<-``
+  - 从运行I/O动作中抽出结果，并且保存到一个变量中
 
 ### 类型
 
@@ -722,6 +732,8 @@ suffixes [] = []
   - ``writefoo = putStrLn "foo"``时，什么都不会发生
   - 在别的IO操作中使用``writefoo``，则会执行对应的操作
 
+* IO函数可以调用纯函数，但纯函数不能调用IO函数
+
 ### 类型类（class)
 
 #### 基本定义
@@ -961,16 +973,71 @@ data Color = Red | Green | Blue
 
 ### IO函数
 
+```haskell
+import System.IO
+```
+
+#### 命令行处理
+
 * ``getArgs``：把命令行参数解析为字符串列表
   ```haskell
   inpStr <- getLine
   ```
 
+#### 标准句柄
+
+* ``stdin``
+* ``stdout``
+* ``stderr``
+
+#### 输入/输出
+
+每个不带句柄的函数都有带h的对应函数
+
 * ``putStrLn``：输出字符串
   - 接受一个字符串
   - 创建一个把字符串写到控制台的action
 
+* ``hPutStrLn :: Handle -> String -> IO ()``
+
+* ``print :: Show a => a -> IO ()``
+
+* ``hPrint :: Show a => Handle -> a -> IO ()``
+
 * ``readLine``：从控制台读取一行，返回字符串
+
+#### 文件IO
+
+* ``openFile :: FilePath -> IOMode -> IO Handle``
+  - ``data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode``
+
+* ``hClose :: Handle -> IO ()``
+
+* ``hTell :: Handle -> IO Integer``
+
+* ``hIsSeekable :: Handle -> IO Bool``
+
+* ``hSeek :: Handle -> SeekMode -> Integer -> IO ()``
+  - ``data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd<Paste>``
+
+#### System.Directory 
+
+* ``removeFile :: FilePath -> IO ()``
+* ``renameFile :: FilePath -> FilePath -> IO ()``
+
+#### 临时文件
+
+* ``System.IO.openTempFile :: FilePath -> String -> IO (FilePath, Handle)``
+  - 参数
+	* 第一个参数是创建文件的目录，如``.``或``getTemporaryDirectory``
+	* 第二个参数是命名模板，会添加一些随机字符保证文件名唯一
+  - 返回值
+    * 文件路径
+    * 以``ReadWriteMode``打开的文件句柄
+  - 使用完毕，需要``hClose``文件并``removeFile``删除文件
+    
+* ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
+* ``System.Directory.getTemporaryDirectory :: IO FilePath``
 
 ### 位操作
 
@@ -1053,9 +1120,19 @@ import Data.Bits
     "6"
     ```
 
-### 其他函数
+### 错误、异常处理
 
 * ``error :: [Char] -> a``：报告错误，中止求值过程
+* ``System.IO.Error.catchIOError :: IO a -> (IOError -> IO a) -> IO a``
+  - 在遇到``IOError``时使用指定处理函数的值
+  - ```haskell
+    tempdir <- catchIOError (getTemporaryDirectory) (\_ -> return ".")
+    ```
+* ``Control.Exception.finally :: IO a -> IO b -> IO a``
+  - 无论第一个函数是否抛出异常，都会执行第二个函数
+
+### 其他函数
+
 * ``id :: a -> a``：接受一个值，并原封不动地返回这个值
 * ``max :: Ord a => a -> a -> a``：取两个值中的最大值
 * ``const :: a -> b -> a``：对于任何参数，都返回指定常量
