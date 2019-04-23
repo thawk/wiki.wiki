@@ -9,6 +9,8 @@
   - [指定动态库的加载路径](#指定动态库的加载路径)
   - [查看结构](#查看结构)
   - [地址](#地址)
+- [gdbinit](#gdbinit)
+  - [利用Python代码进行环境相关设置](#利用python代码进行环境相关设置)
 - [调用约定（calling conventions）](#调用约定calling-conventions)
   - [x86_64](#x86_64)
 - [参考资料](#参考资料)
@@ -96,6 +98,28 @@ set disassembly-flavor att
 info symbol <地址>
 ```
 
+## gdbinit
+
+### 利用Python代码进行环境相关设置
+
+* ~/.gdbinit
+  ```
+  source ~/.gdbinit.py
+  ```
+
+* ~/.gdbinit.py
+  ```python
+  import os
+  
+  h = os.getenv("MY_ENV_VAR")
+  if h:
+    print "MY_ENV_VAR =", h
+    gdb.execute("set history size 100")
+    # Put other settings here ...
+  else:
+    print "MY_ENV_VAR is unset"
+  ```
+
 ## 调用约定（calling conventions）
 
 ### x86_64
@@ -120,6 +144,7 @@ info symbol <地址>
 ## 参考资料
 
 * https://en.wikibooks.org/wiki/Linux_Applications_Debugging_Techniques
+* http://apoorvaj.io/hitchhikers-guide-to-the-gdb.html
 
 * Python扩展命令
   - 死锁检测
