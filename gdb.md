@@ -11,6 +11,7 @@
   - [地址](#地址)
 - [调用约定（calling conventions）](#调用约定calling-conventions)
   - [x86_64](#x86_64)
+- [参考资料](#参考资料)
 
 <!-- vim-markdown-toc -->
 
@@ -115,3 +116,18 @@ info symbol <地址>
   * 调用方保存：其他寄存器
 * stack align：16字节
 * The kernel interface uses ``RDI``, ``RSI``, ``RDX``, ``R10``, ``R8`` and ``R9``
+
+## 参考资料
+
+* https://en.wikibooks.org/wiki/Linux_Applications_Debugging_Techniques
+
+* Python扩展命令
+  - 死锁检测
+    * https://github.com/xmementoit/gdb-automatic-deadlock-detector
+  - GDB Enhanced Features for exploit devs & reversers
+    * https://github.com/hugsy/gef
+  - Heap Analyzer for Python
+    * https://github.com/rogerhu/gdb-heap
+  - Colourify backtrace output in GDB
+    * https://github.com/daskol/gdb-colour-filter
+
