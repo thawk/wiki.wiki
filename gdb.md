@@ -5,13 +5,31 @@
 <!-- vim-markdown-toc GFM -->
 
 - [命令](#命令)
+  - [指定反汇编的风格](#指定反汇编的风格)
+  - [指定动态库的加载路径](#指定动态库的加载路径)
   - [查看结构](#查看结构)
+  - [地址](#地址)
 - [调用约定（calling conventions）](#调用约定calling-conventions)
   - [x86_64](#x86_64)
 
 <!-- vim-markdown-toc -->
 
 ## 命令
+
+### 指定反汇编的风格
+
+```
+# 类似Windows风格，mov eax, DWORD PTR [ebp+0xc]
+set disassembly-flavor intel
+# Linux缺省风格，mov 0xc(%ebp),%eax)
+set disassembly-flavor att
+```
+
+### 指定动态库的加载路径
+
+很多时候coredump的服务器上的操作系统版本与开发机不一致，动态库对应不上，影响调试。
+
+此时，应从服务器上把用到的so库下载下来，通过``set solib-absolute-prefix .``，把文件系统根目录``/``设置为当前目录，以当前目录为基础查找so文件。
 
 ### 查看结构
 
@@ -70,6 +88,12 @@
           c => 6
       }
       ```
+
+### 地址
+
+```
+info symbol <地址>
+```
 
 ## 调用约定（calling conventions）
 
