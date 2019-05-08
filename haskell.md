@@ -53,17 +53,20 @@
   - [列表函数](#列表函数)
     - [内置](#内置-1)
     - [Data.List](#datalist)
+  - [位操作](#位操作)
+  - [对函数的操纵（元函数？）](#对函数的操纵元函数)
+  - [错误、异常处理](#错误异常处理)
+  - [其他函数](#其他函数)
+- [IO](#io-1)
+  - [基本](#基本)
   - [IO函数](#io函数)
+    - [普通变换](#普通变换)
     - [命令行处理](#命令行处理)
     - [标准句柄](#标准句柄)
     - [输入/输出](#输入输出)
     - [文件IO](#文件io)
     - [System.Directory](#systemdirectory)
     - [临时文件](#临时文件)
-  - [位操作](#位操作)
-  - [对函数的操纵（元函数？）](#对函数的操纵元函数)
-  - [错误、异常处理](#错误异常处理)
-  - [其他函数](#其他函数)
 - [其他库](#其他库)
   - [``Parsec``](#parsec)
   - [``hspec``](#hspec)
@@ -246,11 +249,6 @@ ghc --make 程序名
 * Haskell非严格求值
   - 大体上等同于惰性求值，在需要时才进行计算
 
-* 组合多个``action``
-  - ``>>`` if the actions don't return a value
-  - ``>>=`` if you'll be immediately passing that value into the next action
-  - ``do``-notation otherwise.
-
 * 以``_``作为函数参数，可以避免未使用变量的警告
 
 ### 注释
@@ -290,6 +288,13 @@ ghc --make 程序名
 * 变量名字以小写开头
   - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
 
+内置函数
+
+* “M”结尾代表``Monad``，也可以想成``IO``
+  - 如``mapM``
+* 以下划线结尾的函数一般不管它们的返回值
+  - 如``mapM_``
+
 ### 缩进与空白
 
 * 注释行视作空白行
@@ -319,14 +324,6 @@ ghc --make 程序名
 * ``if``
   - ``then``和``else``后的表达式类型必须一致
   - 不能省略``else``
-
-* ``do``块
-  - 由多行组成
-  - 每行有两种形式
-    * ``name <- action1``
-      - 把``action1``的结果绑定到``name``上
-    * ``action2``
-      - 执行``action2``
 
 * ``case``
   - 支持模式匹配
@@ -850,16 +847,11 @@ data Color = Red | Green | Blue
 #### 内置
 
 * ``read``：将字符串转换为数字
-
 * ``show``：将数字等转换为字符串
-
 * ``lines :: String -> [String]``：把字符串按``\n``拆开为列表
-
 * ``unlines :: [String] -> String``：把字符串列表每一项（包括最后一项）加上换行符拼成一个字符串
-
 * ``words :: String -> [String]``：把字符串按空白字符分隔（连续空格、换行等）
 * ``unwords :: [String] -> String``：把列表项用空格连接
-
 * ``lookup :: Eq a => a -> [(a, b)] -> Maybe b``：在一个键值对列表中查找指定的键
 
 #### Data.Char
@@ -971,74 +963,6 @@ data Color = Red | Green | Blue
   "Lorem, ipsum, dolor"
   ```
 
-### IO函数
-
-```haskell
-import System.IO
-```
-
-#### 命令行处理
-
-* ``getArgs``：把命令行参数解析为字符串列表
-  ```haskell
-  inpStr <- getLine
-  ```
-
-#### 标准句柄
-
-* ``stdin``
-* ``stdout``
-* ``stderr``
-
-#### 输入/输出
-
-每个不带句柄的函数都有带h的对应函数
-
-* ``putStrLn``：输出字符串
-  - 接受一个字符串
-  - 创建一个把字符串写到控制台的action
-
-* ``hPutStrLn :: Handle -> String -> IO ()``
-
-* ``print :: Show a => a -> IO ()``
-
-* ``hPrint :: Show a => Handle -> a -> IO ()``
-
-* ``readLine``：从控制台读取一行，返回字符串
-
-#### 文件IO
-
-* ``openFile :: FilePath -> IOMode -> IO Handle``
-  - ``data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode``
-
-* ``hClose :: Handle -> IO ()``
-
-* ``hTell :: Handle -> IO Integer``
-
-* ``hIsSeekable :: Handle -> IO Bool``
-
-* ``hSeek :: Handle -> SeekMode -> Integer -> IO ()``
-  - ``data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd<Paste>``
-
-#### System.Directory 
-
-* ``removeFile :: FilePath -> IO ()``
-* ``renameFile :: FilePath -> FilePath -> IO ()``
-
-#### 临时文件
-
-* ``System.IO.openTempFile :: FilePath -> String -> IO (FilePath, Handle)``
-  - 参数
-	* 第一个参数是创建文件的目录，如``.``或``getTemporaryDirectory``
-	* 第二个参数是命名模板，会添加一些随机字符保证文件名唯一
-  - 返回值
-    * 文件路径
-    * 以``ReadWriteMode``打开的文件句柄
-  - 使用完毕，需要``hClose``文件并``removeFile``删除文件
-    
-* ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
-* ``System.Directory.getTemporaryDirectory :: IO FilePath``
-
 ### 位操作
 
 ```haskell
@@ -1136,6 +1060,123 @@ import Data.Bits
 * ``id :: a -> a``：接受一个值，并原封不动地返回这个值
 * ``max :: Ord a => a -> a -> a``：取两个值中的最大值
 * ``const :: a -> b -> a``：对于任何参数，都返回指定常量
+
+## IO
+
+### 基本
+
+* ``<-``：从Action中提取Pure值
+
+* 组合多个``action``
+  - ``(>>) :: (Monad m) => m a -> m b -> m b``
+    * 把两个操作串联在一起：第一个操作先运行，然后是第二个
+    * 丢弃第一个``action``的结果，返回第二个``action``的结果
+	```haskell
+	putStrLn "line 1" >> putStrLn "line 2"
+	```
+
+  - ``(>>=) :: (Monad m) => m a -> (a -> m b) -> m b``
+    * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
+    ```haskell
+	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
+	```
+
+  - ``do`` notation otherwise.
+	* ``do``块
+	  - 由多行组成
+	  - 每行有两种形式
+		* ``name <- action``
+		  - 把``action``的结果绑定到``name``上
+		  - 从``IO``中提取``Pure``的值
+		* ``action``
+		  - 执行``action``
+
+* ``return :: Monad m => a -> m a``：把Pure值变成一个动作（Action）
+
+### IO函数
+
+```haskell
+import System.IO
+```
+
+#### 普通变换
+
+* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
+* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果
+
+#### 命令行处理
+
+* ``getArgs``：把命令行参数解析为字符串列表
+  ```haskell
+  inpStr <- getLine
+  ```
+
+#### 标准句柄
+
+* ``stdin``
+* ``stdout``
+* ``stderr``
+
+#### 输入/输出
+
+每个不带句柄的函数都有带h的对应函数
+
+* ``putStrLn``：输出字符串
+  - 接受一个字符串
+  - 创建一个把字符串写到控制台的action
+
+* ``hPutStrLn :: Handle -> String -> IO ()``
+
+* ``print :: Show a => a -> IO ()``
+
+* ``hPrint :: Show a => Handle -> a -> IO ()``
+
+* ``readLine``：从控制台读取一行，返回字符串
+
+* ``hGetLine :: Handle -> IO String``
+
+* ``hGetContents :: Handle -> IO String``：读入整个文件。惰性求值，因此用于大文件也没有问题
+
+* ``interact :: (String -> String) -> IO ()``：从标准输入读取内容，变换后输出到标准输出
+
+#### 文件IO
+
+* ``openFile :: FilePath -> IOMode -> IO Handle``
+  - ``data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode``
+
+* ``hClose :: Handle -> IO ()``
+
+* ``hTell :: Handle -> IO Integer``
+
+* ``hIsSeekable :: Handle -> IO Bool``
+
+* ``hSeek :: Handle -> SeekMode -> Integer -> IO ()``
+  - ``data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd<Paste>``
+
+* ``hIsEOF :: Handle -> IO Bool``
+
+* ``readFile :: FilePath -> IO String``：读取文件的内容
+
+* ``writeFile :: FilePath -> String -> IO ()``：把字符串写入文件
+
+#### System.Directory 
+
+* ``removeFile :: FilePath -> IO ()``
+* ``renameFile :: FilePath -> FilePath -> IO ()``
+
+#### 临时文件
+
+* ``System.IO.openTempFile :: FilePath -> String -> IO (FilePath, Handle)``
+  - 参数
+	* 第一个参数是创建文件的目录，如``.``或``getTemporaryDirectory``
+	* 第二个参数是命名模板，会添加一些随机字符保证文件名唯一
+  - 返回值
+    * 文件路径
+    * 以``ReadWriteMode``打开的文件句柄
+  - 使用完毕，需要``hClose``文件并``removeFile``删除文件
+    
+* ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
+* ``System.Directory.getTemporaryDirectory :: IO FilePath``
 
 ## 其他库
 

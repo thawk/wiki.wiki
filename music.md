@@ -146,6 +146,23 @@ a2 \tuplet 3/2 { b4 b b }
 \numericTimeSignature
 ```
 
+可以指定节奏型：
+
+```lilypond
+\score {
+  \new Staff {
+    \relative {
+      \time 2,2,3 7/8
+      \repeat unfold 7 { c'8 } |
+      \time 3,2,2 7/8
+      \repeat unfold 7 { c8 } |
+    }
+  }
+}
+```
+
+![](images/music/lilypond/time_beat_structure.png)
+
 ### 检查
 
 * 八度检查（Octave checks）

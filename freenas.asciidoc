@@ -336,19 +336,43 @@ sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -a  $d; d
 
 * https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
 
-. 运行一个完整的SMART测试，可能需要几个小时
+. 查找出错位置
+
+.. 运行一个完整的SMART测试，可能需要几个小时
 +
 [source,sh]
 ----
 smartctl -t long /dev/ada2
 ----
 
-. 测试完成后，查看结果
+.. 测试完成后，查看结果
 +
 [source,sh]
 ----
 smartctl -a /dev/ada2
 ----
+
+*** 扇区大小
++
+----
+Sector Sizes:     512 bytes logical, 4096 bytes physical
+----
+
+*** 出错的第一个扇区
++
+----
+Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
+# 1  Short offline       Completed: read failure       90%     24761         33938608
+----
+
+.. 直接覆盖出错的扇区，强迫进行重分配
++
+----
+sysctl kern.geom.debugflags=16
+dd if=/dev/zero of=/dev/ada2 bs=4096 count=1 seek=X conv=noerror,sync
+----
++
+``4096``是扇区大小，``X``是``LBA_of_first_error``的值
 
 === 用命令行管理Samba
 
