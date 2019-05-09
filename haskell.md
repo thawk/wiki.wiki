@@ -1,9 +1,41 @@
 # Haskell技巧
 
+## 学习教程
+
+### CheatSheet
+
+* <http://cheatsheet.codeslower.com/>
+
+### 参考书
+
+* [Real World Haskell中文版](http://cnhaskell.com/)
+
+* [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
+
+  [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
+
+* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
+
+### 教程
+
+* [Write Yourself a Scheme in 48 Hours](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours)
+* [Write You A Scheme, Version 2](https://wespiser.com/writings/wyas/home.html)
+* [Learning Haskell](http://learn.hfm.io/)
+* [A Gentle Introduction To Haskell, version 98](https://www.haskell.org/tutorial/)
+
+### 课程
+
+* [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
+  - 使用一个在线编辑器
+  - 图形化的例子，入门作业是直观的画图
+
+### 文档
+
+* <http://hoogle.haskell.org/>
+* <http://hackage.haskell.org/>
+
 <!-- vim-markdown-toc GFM -->
 
-- [学习教程](#学习教程)
-  - [CheatSheet](#cheatsheet)
   - [参考书](#参考书)
   - [教程](#教程)
   - [课程](#课程)
@@ -65,10 +97,15 @@
     - [标准句柄](#标准句柄)
     - [输入/输出](#输入输出)
     - [文件IO](#文件io)
-    - [System.Directory](#systemdirectory)
+    - [缓冲区](#缓冲区)
+    - [命令行参数](#命令行参数)
+    - [环境变量](#环境变量)
+    - [目录操作](#目录操作)
     - [临时文件](#临时文件)
+- [二进制和高效文件处理](#二进制和高效文件处理)
 - [其他库](#其他库)
   - [``Parsec``](#parsec)
+  - [``regex-posix``正则表达式](#regex-posix正则表达式)
   - [``hspec``](#hspec)
     - [expectations](#expectations)
     - [异常](#异常)
@@ -83,41 +120,6 @@
   - [控制台交互框架](#控制台交互框架)
 
 <!-- vim-markdown-toc -->
-
-## 学习教程
-
-### CheatSheet
-
-* <http://cheatsheet.codeslower.com/>
-
-### 参考书
-
-* [Real World Haskell中文版](http://cnhaskell.com/)
-
-* [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
-
-  [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
-
-* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
-
-### 教程
-
-* [Write Yourself a Scheme in 48 Hours](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours)
-* [Write You A Scheme, Version 2](https://wespiser.com/writings/wyas/home.html)
-* [Learning Haskell](http://learn.hfm.io/)
-* [A Gentle Introduction To Haskell, version 98](https://www.haskell.org/tutorial/)
-
-### 课程
-
-* [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
-  - 使用一个在线编辑器
-  - 图形化的例子，入门作业是直观的画图
-
-### 文档
-
-* <http://hoogle.haskell.org/>
-* <http://hackage.haskell.org/>
-
 ## 安装
 
 * MacOS
@@ -144,6 +146,7 @@
   - 配置国内源
     * 执行``cabal update``，待生成``~/.cabal/config``后打断
     * 在``~/.cabal/config``中加入：
+
       ```
       repository mirrors.tuna.tsinghua.edu.cn
         url: http://mirrors.tuna.tsinghua.edu.cn/hackage
@@ -154,10 +157,13 @@
   <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
 
   - 安装
+
     ```sh
     curl -sSL https://get.haskellstack.org/ | sh
     ```
+
     或者
+
     ```sh
     cabal install stack
     ```
@@ -189,6 +195,7 @@
     ```
 
   - 基本使用
+
     ```sh
     stack new my-project
     cd my-project
@@ -199,6 +206,7 @@
 
 * vim
   - makeprg
+
     ```vim
     au FileType haskell setlocal makeprg=ghc\ -e\ :q\ %
     au FileType haskell setlocal errorformat=
@@ -211,22 +219,28 @@
                     \%W%>%f:%l:%c:,
                     \%+C\ \ %#%tarning:\ %m,
     ```
+
   - [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
 
 * haskell-ide-engine (lsp server)
   - 克隆源码
+
     ```sh
     git clone https://github.com/haskell/haskell-ide-engine --recurse-submodules
     cd haskell-ide-engine
     ```
+
   - 命令
+
     ```sh
     # 查看帮助
     stack install.hs help
     # 查看有哪些ghc版本
     stack install.hs cabal-ghcs
     ```
+
   - 安装
+
     ```sh
     stack ./install.hs hie-8.6.4
     ```
@@ -254,11 +268,13 @@ ghc --make 程序名
 ### 注释
 
 * 单行
+
   ```haskel
   -- some comment
   ```
 
 * 多行
+
   ```haskel
   {- some comment
      continue
@@ -267,13 +283,16 @@ ghc --make 程序名
 
 * 注释文档
   - 单行
+
     ```haskell
     -- |The 'square' function squares an integer.
     -- It takes one argument, of type 'Int'.
     square :: Int -> Int
     square x = x * x
     ```
+
   - 多行
+
     ```haskell
     {-|
       The 'square' function squares an integer.
@@ -282,6 +301,7 @@ ghc --make 程序名
     square :: Int -> Int
     square x = x * x
     ```
+
 ### 命名规范
 
 * 类型名字以大写开头
@@ -313,6 +333,7 @@ ghc --make 程序名
 
 * 显式语法（基本没人用）
   - 大括号``{``/``}``包含，分号``;``分隔语句
+
     ```haskell
     foo = let { a = 1;  b = 2;
             c = 3 }
@@ -330,6 +351,7 @@ ghc --make 程序名
   - 从上到下，返回第一个匹配的结果
   - 可以用通配符``_``作为最后一个被匹配的模式
   - 样例
+
     ```haskell
     fromMaybe defval wrapped =
         case wrapped of
@@ -342,6 +364,7 @@ ghc --make 程序名
   - 局部变量绑定到**表达式**，用到的时候才求值
   - 局部变量可以在``let``块或者在紧跟着的``in``表达式中使用
   - 样例
+
     ```haskell
     lend amount balance = let reserve    = 100
                               newBalance = balance - amount
@@ -352,6 +375,7 @@ ghc --make 程序名
 
 * ``where``从句：定义在其所跟随的主句中生效的局部变量
   - 样例
+
     ```haskell
     lend2 amount balance = if amount < reserve * 0.5
                            then Just newBalance
@@ -384,10 +408,13 @@ ghc --make 程序名
 
 * ``::``
   - 表示类型
+
     ```haskell
     fromIntegral :: (Integral a, Num b) => a -> b
     ```
+
   - 类型签名
+
     ```haskell
     'a' :: Char
     ```
@@ -425,22 +452,22 @@ ghc --make 程序名
 
 * 主要数值类型
 
-  类型     | 介绍
-  :-       | :-
-  Double   | 双精度浮点数。表示浮点数的常见选择。
-  Float    | 单精度浮点数。通常在对接 C 程序时使用。
-  Int      | 固定精度带符号整数；最小范围在 -2^29 至 2^29-1 。相当常用。
-  Int8     | 8 位带符号整数
-  Int16    | 16 位带符号整数
-  Int32    | 32 位带符号整数
-  Int64    | 64 位带符号整数
-  Integer  | 任意精度带符号整数；范围由机器的内存限制。相当常用。
-  Rational | 任意精度有理数。保存为两个整数之比（ratio）。
-  Word     | 固定精度无符号整数。占用的内存大小和 Int 相同
-  Word8    | 8 位无符号整数
-  Word16   | 16 位无符号整数
-  Word32   | 32 位无符号整数
-  Word64   | 64 位无符号整数
+  | 类型             | 介绍                                                        |
+  | :-               | :-                                                          |
+  | Double           | 双精度浮点数。表示浮点数的常见选择。                        |
+  | Float            | 单精度浮点数。通常在对接 C 程序时使用。                     |
+  | Int              | 固定精度带符号整数；最小范围在 -2^29 至 2^29-1 。相当常用。 |
+  | Int8             | 8 位带符号整数                                              |
+  | Int16            | 16 位带符号整数                                             |
+  | Int32            | 32 位带符号整数                                             |
+  | Int64            | 64 位带符号整数                                             |
+  | Integer          | 任意精度带符号整数；范围由机器的内存限制。相当常用。        |
+  | Rational         | 任意精度有理数。保存为两个整数之比（ratio）。               |
+  | Word             | 固定精度无符号整数。占用的内存大小和 Int 相同               |
+  | Data.Word.Word8  | 8 位无符号整数，字节                                        |
+  | Data.Word.Word16 | 16 位无符号整数                                             |
+  | Data.Word.Word32 | 32 位无符号整数                                             |
+  | Data.Word.Word64 | 64 位无符号整数                                             |
 
 #### Prelude中的其他类型
 
@@ -496,6 +523,7 @@ ghc --make 程序名
   - ``newtype``关键字给予一个存在着的类型以一个独特的身份（distinct identity）。 这个原类型和这个新类型是不可交换的（interchangeable）。
 
 * ``type``类型别名
+
   ```haskell
   type CustomerID = Int
   type ReviewBody = String
@@ -522,6 +550,7 @@ ghc --make 程序名
   - 可以有多个值构造器，使用``|``符号分割，读作“或者”
 
   - 使用``记录语法``可以自动提供对每个成分的访问器
+
     ```haskell
     data Customer = Customer {
           customerID      :: CustomerID
@@ -529,6 +558,7 @@ ghc --make 程序名
         , customerAddress :: Address
         } deriving (Show)
     ```
+
     相当于
     
     ```haskell
@@ -580,9 +610,11 @@ add a b = a + b
 #### 参数多态
 
 * 如
+
   ```haskell
   last :: [a] -> a
   ```
+
 * 如果函数的类型签名里包含类型变量，那么就表示这个函数的某些参数可以是任意类型，我们称这些函数是多态的。
 * 参数化类型（parameterized type），表示代码并不在乎实际的类型是什么
   - 没有办法知道参数化类型的实际类型是什么，也不能操作这种类型的值；
@@ -659,6 +691,7 @@ lend3 amount balance
 
 * ``节（section）``
   - 使用括号包围一个操作符，通过在括号里面提供左操作对象或者右操作对象，产生一个部分应用函数
+
     ```haskell
     Prelude> (2^) 3
     8
@@ -666,7 +699,9 @@ lend3 amount balance
     Prelude> (^3) 2
     8
     ```
+
   - 对于普通函数，可以用`` ` ``括起来，变成中序运算符后应用此技术
+
     ```haskell
     Prelude> (`elem` ['a' .. 'z']) 'f'
     True
@@ -700,17 +735,20 @@ suffixes [] = []
 * 严格求值（``strict``）指非惰性求值
 * ``seq :: a -> t -> t``：强迫（force）求值传入的第一个参数，然后返回第二个参数
   - ``foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
+
 	```haskell
 	foldl' _ zero [] = zero
 	foldl' step zero (x:xs) = 
 		let new = step zero x
 			in new `seq` foldl' step new xs
 	```
+
 * 正确使用``seq``的要点
   - 表达式中被求值的第一个必须是``seq``
     * ``seq``必须放在外层而不是内层
   - ``seq``的第二个参数应该用到第一个参数
     * 一般用let语句保存一个表达式，然后作为``seq``的第一个参数，也用到第二个参数中
+
       ```haskell
 	  foldl' _ zero [] = zero
 	  foldl' step zero (x:xs) = 
@@ -721,6 +759,7 @@ suffixes [] = []
 #### IO
 
 * 不纯（impure）函数的类型签名以``IO``开头
+
   ```haskell
   readFile :: FilePath -> IO String
   ```
@@ -815,20 +854,29 @@ data Color = Red | Green | Blue
 
 * 必须放在其他定义之前
 * 模块名必须大写字母开头，必须和包含这个模块的文件的基础名（不包含后缀的文件名）一致
+
   ```haskell
   module ExportSomething (Class1, func1, func2) where
   ```
+
   ```haskell
   module ExportEverything where
   ```
+
   ```haskell
   module ExportNothing () where
   ```
+
 * 导出名称中``JValue(..)``的``(..)``代表同时导出``JValue``的所有值构造器
 
 * 导入
+
   ```haskell
   import Prelude hiding (zip, (<>))
+  ```
+
+  ```haskell
+  import qualified Data.ByteString.Lazy as L
   ```
 
 ### 语言扩展
@@ -893,15 +941,19 @@ data Color = Red | Green | Blue
   - ``takeWhile :: (a -> Bool) -> [a] -> [a]``：提取判断第一次失败前的元素
   - ``dropWhile :: (a -> Bool) -> [a] -> [a]``：丢弃判断第一次失败前的元素
   - ``break :: (a -> Bool) -> [a] -> ([a], [a])``：提取列表中使谓词失败的元素组成二元组的首项
+
     ```haskell
     ghci> break odd [2,4,5,6,8]
     ([2,4],[5,6,8])
     ```
+
   - ``span :: (a -> Bool) -> [a] -> ([a], [a])``： 提取列表中使谓词成功的元素组成二元组的首项
+
     ```haskell
     ghci> span even [2,4,5,6,8]
     ([2,4],[5,6,8])
     ```
+
 * 列表操作
   - ``(++) :: [a] -> [a] -> [a]``：追加
   - ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
@@ -917,6 +969,7 @@ data Color = Red | Green | Blue
   - ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
   - ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
   - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
+  - ``(!!) :: [a] -> Int -> a``：从列表中取出指定项。下标从0开始
 
 * 构造列表
   - ``iterate :: (a -> a) -> a -> [a]``：返回对``a``调用``f``0次、1次、2次。。。的结果
@@ -946,18 +999,23 @@ data Color = Red | Green | Blue
 * ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
 * ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``
 * ``tails :: [a] -> [[a]]``：返回输入字符串的所有后缀，以及一个空列表
+
   ```haskell
   > tails "foobar"
   ["foobar","oobar","obar","bar","ar","r",""]
   > tails ""
   [""]
   ```
+
 * ``intersperse :: a -> [a] -> [a]``：把第一个参数插入到第二个参数的每个项目间
+
   ```haskell
   >>> intersperse ',' "abcde"
   "a,b,c,d,e"
   ```
+
 * ``intercalate :: [a] -> [[a]] -> [a]``：把第二个参数各项间插入第一个参数，并concat为一个列表。``intercalate xs xss``等价于``concat (intersperse xs xss)``
+
   ```haskell
   >>> intercalate ", " ["Lorem", "ipsum", "dolor"]
   "Lorem, ipsum, dolor"
@@ -1007,12 +1065,15 @@ import Data.Bits
   - 支持在lambda中使用递归
   - 例子
     * 生成一个常量
+
       ```haskell
         fix (const "hello")
       = let {x = const "hello" x} in x 
       = "hello"
       ```
+
     * 生成无穷列表
+
       ```haskell
         fix (1:)
       = let {x = 1 : x} in x 
@@ -1022,14 +1083,17 @@ import Data.Bits
 * ``(.) :: (b -> c) -> (a -> b) -> a -> c``：组合函数``f . g x = f (g x)``
   - 组合链的长度并没有限制
   - ``.`` 符号右边函数的输出值类型必须适用于``.``符号左边函数的输入值类型
+
     ```haskell
     -- 计算字符串中以大写字母开头的单词的个数
     capCount = length . filter (isUpper . head) . words
     ```
+
   - ``(.)``是右关联的
   
 * ``($) :: forall r a (b :: TYPE r). (a -> b) -> a -> b``：application operator
   - ``(f $ x)``等价于``(f x)``，但``$``是right-associative binding precedence，有助于省略一些括号
+
     ```haskell
     f $ g $ h x  =  f (g (h x))
     ```
@@ -1039,19 +1103,22 @@ import Data.Bits
     * ``zipWith ($) fs xs``
 
 * ``(&) :: a -> (a -> b) -> b``：reverse application operator，优先级比``($)``高一点
-  - ```
-    >>> 5 & (+1) & show
-    "6"
-    ```
+
+  ```
+  >>> 5 & (+1) & show
+  "6"
+  ```
 
 ### 错误、异常处理
 
 * ``error :: [Char] -> a``：报告错误，中止求值过程
 * ``System.IO.Error.catchIOError :: IO a -> (IOError -> IO a) -> IO a``
   - 在遇到``IOError``时使用指定处理函数的值
-  - ```haskell
-    tempdir <- catchIOError (getTemporaryDirectory) (\_ -> return ".")
-    ```
+
+  ```haskell
+  tempdir <- catchIOError (getTemporaryDirectory) (\_ -> return ".")
+  ```
+
 * ``Control.Exception.finally :: IO a -> IO b -> IO a``
   - 无论第一个函数是否抛出异常，都会执行第二个函数
 
@@ -1071,12 +1138,14 @@ import Data.Bits
   - ``(>>) :: (Monad m) => m a -> m b -> m b``
     * 把两个操作串联在一起：第一个操作先运行，然后是第二个
     * 丢弃第一个``action``的结果，返回第二个``action``的结果
+
 	```haskell
 	putStrLn "line 1" >> putStrLn "line 2"
 	```
 
   - ``(>>=) :: (Monad m) => m a -> (a -> m b) -> m b``
     * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
+
     ```haskell
 	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
 	```
@@ -1107,6 +1176,7 @@ import System.IO
 #### 命令行处理
 
 * ``getArgs``：把命令行参数解析为字符串列表
+
   ```haskell
   inpStr <- getLine
   ```
@@ -1159,10 +1229,59 @@ import System.IO
 
 * ``writeFile :: FilePath -> String -> IO ()``：把字符串写入文件
 
-#### System.Directory 
+#### 缓冲区
 
-* ``removeFile :: FilePath -> IO ()``
-* ``renameFile :: FilePath -> FilePath -> IO ()``
+Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
+
+* ``NoBuffering``
+  - 没有缓冲区
+  - 通常性能很差，不适用于一般目的的使用
+
+* ``LineBuffering``
+  - 当换行符输出的时候会让输出缓冲区写入，或者当缓冲区太大的时候
+  - 在输入上，它通常试图去读取块上所有可用的字符，直到它首次遇到换行符
+  - 当从终端读取的时候，每次按下回车之后它会立即返回数据
+  - 这个模式经常是默认模式
+
+* ``BlockBuffering``
+  - 在可能的时候以一个固定的块大小读取或者写入数据
+  - 在批处理大量数据的时候是性能最好的，就算数据是以行存储的也是一样
+  - 对于交互程序不能用，因为它会阻塞输入直到一整块数据被读取
+  - ``BlockBuffering``接受一个``Maybe``类型的参数
+    * 如果是``Nothing`` ， 它会使用一个自定的缓冲区大小
+    * 可以使用一个像``Just 4096``的设定，设置缓冲区大小为4096个字节
+
+设置
+
+* ``hSetBuffering :: Handle -> BufferMode -> IO ()``
+* ``hGetBuffering :: Handle -> IO BufferMode``
+
+可以强制刷新
+
+* ``hFlush :: Handle -> IO ()``
+
+#### 命令行参数
+
+取命令行参数
+
+* ``System.Environment.getProgName :: IO String``
+* ``System.Environment.getArgs :: IO [String]``
+
+``System.Console.GetOpt``
+
+#### 环境变量
+
+获取
+
+* ``System.Environment.getEnv :: String -> IO String``：取特定环境变量，不存在则抛出异常
+* ``System.Environment.getEnvironment :: IO [(String, String)]``：返回所有环境变量
+
+设置环境变量没有采用跨平台的方式。在像Linux这样的POSIX平台上，你可以使用``System.Posix.Env``模块中的``putEnv``或者``setEnv``。环境设置在Windows下面没有定义。
+
+#### 目录操作
+
+* ``System.Directory.removeFile :: FilePath -> IO ()``
+* ``System.Directory.renameFile :: FilePath -> FilePath -> IO ()``
 
 #### 临时文件
 
@@ -1178,6 +1297,27 @@ import System.IO
 * ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
 * ``System.Directory.getTemporaryDirectory :: IO FilePath``
 
+## 二进制和高效文件处理
+
+* ``Data.ByteString.ByteString``：将文本或二进制数据用数组表示
+  - 适用于不在意内存占用而且需要随机访问的数据
+* ``Data.ByteString.Lazy.ByteString``：将文本或二进制数据用64K块的列表表示
+  - 适用于大体积的文件流（几百MB至几TB）
+
+这两个模块中都定义了``take``/``readFile``之类的函数。
+
+* ``pack :: [Word8] -> ByteString``
+
+  ```haskell
+  import qualified Data.ByteString.Lazy as L
+
+  hasElfMagic :: L.ByteString -> Bool
+  hasElfMagic content = L.take 4 content == elfMagic
+      where elfMagic = L.pack [0x7f, 0x45, 0x4c, 0x46]
+  ```
+
+* ``pack :: ByteString -> [Word8]``
+
 ## 其他库
 
 ### ``Parsec``
@@ -1185,6 +1325,7 @@ import System.IO
 * <https://hackage.haskell.org/package/parsec>
 
 * 安装
+
   ```sh
   cabal update
   cabal install parsec
@@ -1198,6 +1339,51 @@ import System.IO
   - ``oneOf``
   - ``letter``
   - ``digit``
+
+### ``regex-posix``正则表达式
+
+* 安装
+
+  ```sh
+  cabal new-install regex-posix
+  ```
+
+  ```sh
+  stack install regex-posix
+  ```
+  
+* ``haskell
+  Text.Regex.Posix
+  ```
+
+* ``=~``
+  
+  - ``=~``操作符的参数和返回值都使用了类型类
+
+  - 参数
+
+    对每个参数我们都可以使用 String 或者 ByteString
+
+    * 第一个参数是要被匹配的文本
+    * 第二个参数是准备匹配的正则表达式
+
+  - 返回值
+
+    返回类型是多态的``RegexContent``，支持多种类型，具体看``Text.Regex.Base.Context``的文档。不限于：
+
+    * ``Bool``：是否匹配
+    * ``Int``：匹配了多少次
+    * ``String``：返回第一个匹配的子串，或者表示无匹配的空字符串
+    * ``[[String]]``：返回由所有匹配的的字符串组成的列表
+    * ``(String,String,String)``：获取字符串中首次匹配之前的部分，首次匹配的子串，和首次匹配之后的部分
+      - 若匹配失败，整个字符串会作为 “首次匹配之前” 的部分返回，元组的其他两个元素将为空字符串。
+    * ``(String,String,String,[String])``：前三项与三元组一样，第四项是所有分组的列表
+    * ``(Int,Int)``：首次匹配在字符串中的偏移，以及匹配结果的长度。首元素为-1表示匹配失败
+    * ``[(Int,Int)]``：所有匹配在字符串中的偏移，以及匹配结果的长度。空列表表示匹配失败
+
+      ```haskell
+      getAllMatches  ("i foobarbar a quux" =~ pat) :: [(Int,Int)]
+      ```
 
 ### ``hspec``
 
@@ -1233,10 +1419,13 @@ import System.IO
 
   - ``evaluate``在遇到第一个``constructor``时就会停止求值，可以用**``force``**遍历整个列表
     * 这样不会触发，在遇到``:``时就会停止求值
+
       ```haskell
       evaluate ('a' : undefined) `shouldThrow` anyErrorCall
       ```
+
     * 这样才行
+
       ```haskell
       import Control.DeepSeq (force)
       evaluate ('a' : undefined) `shouldThrow` anyErrorCall
@@ -1251,6 +1440,7 @@ import System.IO
     * ``anyArithException :: Selector ArithException``
 
   - 可以使用模式匹配
+
     ```haskell
     launchMissiles `shouldThrow` (== ExitFailure 1)
     ```
@@ -1258,6 +1448,7 @@ import System.IO
   - ``error``和``undefined``都会抛出``ErrorCall``异常
     * 由于``ErrorCall``没有实现``Eq``，所以不能通过模式匹配进行捕捉
     * 可以使用``errorCall :: String -> Selector ErrorCall``进行捕捉
+
       ```haskell
       evaluate (head []) `shouldThrow` errorCall "Prelude.head: empty list"
       ```
@@ -1271,13 +1462,14 @@ import System.IO
     * ``isIllegalOperation :: IOError -> Bool``
     * ``isPermissionError :: IOError -> Bool``
     * ``isUserError :: IOError -> Bool``
+
     ```haskell
     launchMissiles `shouldThrow` isPermissionError
     ```
 
 #### 浮点数比较
 
-在Codewars上提供了用于浮点数比较的``shouldbeApprox/shouldBeApproxPrec``
+在Codewars上提供了用于浮点数比较的``shouldbeApprox``/``shouldBeApproxPrec``
 
 <https://github.com/Codewars/hspec-codewars/blob/master/src/Test/Hspec/Codewars.hs>
 
@@ -1324,15 +1516,19 @@ trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
 * ``:module``/``:m``：载入给定的模块
 
 * ``:info``/``:i``：可以查看运算符的优先级和结合性
+
     ```haskell
     :info (+)
     ```
+
 * ``:set``/``:unset``
   - ``:set +t``：打印结果的类型
 
 * ``:type``/``:t``：打印值的类型
     
 * ``:load``/``:l``：载入指定的文件
+
+* ``:browse``：浏览指定模块的内容
 
 ### 技巧
 
