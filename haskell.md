@@ -1,41 +1,13 @@
 # Haskell技巧
 
-## 学习教程
+## 目录
 
-### CheatSheet
-
-* <http://cheatsheet.codeslower.com/>
-
-### 参考书
-
-* [Real World Haskell中文版](http://cnhaskell.com/)
-
-* [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
-
-  [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
-
-* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
-
-### 教程
-
-* [Write Yourself a Scheme in 48 Hours](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours)
-* [Write You A Scheme, Version 2](https://wespiser.com/writings/wyas/home.html)
-* [Learning Haskell](http://learn.hfm.io/)
-* [A Gentle Introduction To Haskell, version 98](https://www.haskell.org/tutorial/)
-
-### 课程
-
-* [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
-  - 使用一个在线编辑器
-  - 图形化的例子，入门作业是直观的画图
-
-### 文档
-
-* <http://hoogle.haskell.org/>
-* <http://hackage.haskell.org/>
-
+<details>
+<summary></summary>
 <!-- vim-markdown-toc GFM -->
 
+- [学习教程](#学习教程)
+  - [CheatSheet](#cheatsheet)
   - [参考书](#参考书)
   - [教程](#教程)
   - [课程](#课程)
@@ -120,6 +92,42 @@
   - [控制台交互框架](#控制台交互框架)
 
 <!-- vim-markdown-toc -->
+</details>
+
+## 学习教程
+
+### CheatSheet
+
+* <http://cheatsheet.codeslower.com/>
+
+### 参考书
+
+* [Real World Haskell中文版](http://cnhaskell.com/)
+
+* [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
+
+  [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
+
+* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
+
+### 教程
+
+* [Write Yourself a Scheme in 48 Hours](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours)
+* [Write You A Scheme, Version 2](https://wespiser.com/writings/wyas/home.html)
+* [Learning Haskell](http://learn.hfm.io/)
+* [A Gentle Introduction To Haskell, version 98](https://www.haskell.org/tutorial/)
+
+### 课程
+
+* [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
+  - 使用一个在线编辑器
+  - 图形化的例子，入门作业是直观的画图
+
+### 文档
+
+* <http://hoogle.haskell.org/>
+* <http://hackage.haskell.org/>
+
 ## 安装
 
 * MacOS
@@ -495,7 +503,7 @@ ghc --make 程序名
   - ``[1,2,3]``
     * 实际上只是``(1:(2:(3:[])))``的一种简单的表示方式，其中``(:)``用于构造列表
     * 也等于``1:2:3:[]``
-  - 空列表 ```[]```
+  - 空列表 ``[]``
   - 可以用列举（``..``）
     * ``[1..10]``：``[1,2,3,4,5,6,7,8,9,10]``
     * 前两项控制间隔：
@@ -1341,6 +1349,8 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
   - ``digit``
 
 ### ``regex-posix``正则表达式
+
+其中一种正则表达式实现。其他实现也暴露相同的接口。
 
 * 安装
 
