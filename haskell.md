@@ -73,6 +73,7 @@
     - [命令行参数](#命令行参数)
     - [环境变量](#环境变量)
     - [目录操作](#目录操作)
+    - [System.FilePath（路径运算，非IO函数）](#systemfilepath路径运算非io函数)
     - [临时文件](#临时文件)
 - [二进制和高效文件处理](#二进制和高效文件处理)
 - [其他库](#其他库)
@@ -1290,6 +1291,17 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 
 * ``System.Directory.removeFile :: FilePath -> IO ()``
 * ``System.Directory.renameFile :: FilePath -> FilePath -> IO ()``
+* ``System.Directory.doesDirectoryExist :: FilePath -> IO Bool``
+* ``System.Directory.doesFileExist :: FilePath -> IO Bool``
+* ``System.Directory.getCurrentDirectory :: IO FilePath``
+* ``System.Directory.getDirectoryContents :: FilePath -> IO [FilePath]``
+
+#### System.FilePath（路径运算，非IO函数）
+
+* ``(</>) :: FilePath -> FilePath -> FilePath``：组合两个路径
+* ``dropTrailingPathSeparator :: FilePath -> FilePath``：去掉路径末尾的分隔符
+* ``splitFileName :: FilePath -> (String, String)``：把路径从最后一个分隔符分为两部分（目录、文件名)
+
 
 #### 临时文件
 
@@ -1401,24 +1413,24 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 
 <https://github.com/hspec/hspec-expectations>
 
-* expectationFailure :: HasCallStack => String -> Expectation 
-* shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation 
-* shouldSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation 
-* shouldStartWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
-* shouldEndWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
-* shouldContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
-* shouldMatchList :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
-* shouldReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation 
-* shouldNotBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation 
-* shouldNotSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation 
-* shouldNotContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation 
-* shouldNotReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation 
+* expectationFailure :: HasCallStack                 => String -> Expectation
+* shouldBe           :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+* shouldSatisfy      :: (HasCallStack, Show a)       => a -> (a -> Bool) -> Expectation
+* shouldStartWith    :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+* shouldEndWith      :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+* shouldContain      :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+* shouldMatchList    :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+* shouldReturn       :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
+* shouldNotBe        :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+* shouldNotSatisfy   :: (HasCallStack, Show a)       => a -> (a -> Bool) -> Expectation
+* shouldNotContain   :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
+* shouldNotReturn    :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
 
 #### 异常
 
 * ``shouldThrow :: Exception e => IO a -> Selector e -> Expectation``：期待捕捉异常
 
-* ``evaluate :: a -> IO a``可以用于从``pure code``期待异常
+* ``Control.Exception.evaluate :: a -> IO a``可以用于从``pure code``期待异常
 
   ```haskell
   import Control.Exception (evaluate)
@@ -1438,7 +1450,7 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 
       ```haskell
       import Control.DeepSeq (force)
-      evaluate ('a' : undefined) `shouldThrow` anyErrorCall
+      (evaluate . force) ('a' : undefined) `shouldThrow` anyErrorCall
       ```
 
 * ``Selector``是断言函数，``type Selector a = a -> Bool``

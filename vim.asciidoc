@@ -150,7 +150,7 @@ zK :: 移动到上个折叠的结束处，打开该折叠，关闭其它折叠
 
 === snippets
 
-输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，用<C-K>在字段间进行跳转：
+输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，用<C-K>在字段间进行跳转: 
 
 fc :: 生成文件头的Doxygen注释
 once :: 生成include guard
@@ -158,7 +158,7 @@ unittest :: 生成Boost.Test单元测试框架
 
 === 缩写（abbr）
 
-输入下列序列后，会自动展开：
+输入下列序列后，会自动展开: 
 
 /**空格 :: 自动展开为 /** @brief */
 /**回车 :: 自动展开为Doxygen块注释
@@ -190,8 +190,8 @@ unittest :: 生成Boost.Test单元测试框架
 ** 避免使用```s[ubstitute]```等会受到用户设置影响的命令。可以用```search()``代替。
 
 * 缩进
-  * 正常：2个空格
-  * 续行：4个空格
+  * 正常: 2个空格
+  * 续行: 4个空格
 
 * 命名
   * plugin-names-like-this
@@ -210,7 +210,7 @@ unittest :: 生成Boost.Test单元测试框架
 
 == 安装
 
-=== 依云版：（含lua，含中文行禁则补丁）
+=== 依云版: （含lua，含中文行禁则补丁）
 
 http://lilydjwg.is-programmer.com/pages/19540.html#win-vim
 
@@ -242,7 +242,7 @@ Python也安装64位版本。
 
 === 解决E887找不到Python目录的问题
 
-执行``:python print 'hello'``对Python进行测试，如果出现E887错误：
+执行``:python print 'hello'``对Python进行测试，如果出现E887错误: 
 
 ----
 E887: Sorry, this command is disabled, the Python's site module could not be loaded.
@@ -288,7 +288,7 @@ vim -V9vimlog file.text
 
 ==== 把verbose信息保存到单独的文件中
 
-可以用``verbosefile``把结果保存在单独的文件中，以便查看：
+可以用``verbosefile``把结果保存在单独的文件中，以便查看: 
 
 [source,vim]
 ----
@@ -443,7 +443,7 @@ pydiction
 +
 http://vim.sourceforge.net/scripts/download_script.php?src_id=2668
 +
-把解压出来的pydiction文件放到$HOME/.vim下，在vimrc中增加：
+把解压出来的pydiction文件放到$HOME/.vim下，在vimrc中增加: 
 +
 ----
 " Python 自动补全功能，用 Ctrl-N 调用
@@ -734,4 +734,86 @@ getfontname()
 ----
 iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ----
+
+== SpaceVim
+
+* <https://spacevim.org>
+
+=== 可能有用的配置选项
+
+在``init.toml``的``[options]``中设置。
+
+* ``windows_leader``: 指定Window快捷键前缀。缺省为``s``，设为空串禁用此快捷键
+* ``enable_language_specific_leader``: 逗号``,``作为语言特定快捷键前缀。缺省为``1``，即启用
+* ``windows_smartclose``: 智能关闭缓冲区的按键。缺省为``q``，覆盖了原有记录宏的功能。空串禁用。
++
+``<Leader>qr``为原来``q``的功能
+* ``disabled_plugins``: 禁用部分插件
++
+[source,toml]
+----
+[options]
+    disabled_plugins = ["neomake.vim"]
+----
+* ``enable_guicolors``: 是否使用``true color``。如果终端不支持真彩色，设为``false``
+
+=== 不常用但有用的快捷键
+
+* 工具
+** ``<Leader>qr``: 录制宏（原来的``q``）
+
+* 切换开关
+** ``[SPC]tm``: 切换状态栏上的不同元素
+
+* 窗口管理
+** ``<F2>``: 打开Tagbar
+** ``<F3>``: 打开VimFiler
+** ``[SPC]tt``: 打开Tab Manager
+** ``Ctrl-x``: 交换窗口内容
+** ``<Leader>qr:``: 打开命令行历史
+** ``<Leader>qr/``: 打开搜索历史
+** ``<Leader>qr?``: 打开搜索历史
+
+* 缓冲区
+** ``[SPC]fW``: 以``root``身份写文件。需要启用``sudo``层
+** ``<Leader>+``: 下一窗口
+** ``<Leader>-``: 上一窗口
+
+* 编辑
+** ``,[SPC]``: 去掉所有行尾空格
+** ``[[SPC]``: 上加空行
+** ``][SPC]``: 下加空行
+
+* 书签Bookmark
+** ``ma``: 列出所有书签
+** ``mm``: Toggle当前行书签
+** ``mn``: 下一书签
+** ``mp``: 上一书签
+** ``mi``: Annotate
+
+* 剪贴板
+** ``<Leader>y``: 拷贝选中内容到X11剪贴板(``"+y``)
+** ``<Leader>p``: 从X11剪贴板粘贴(``"+p``)
+** ``<Leader>P``: 在当前字符前粘贴X11剪贴板内容
+** ``gp``: 选择最后粘贴的内容
+
+* 帮助
+** ``<Leader>f[SPC]``: 显示快捷键列表
+** ``<Leader>fp``: 显示插件列表
+** ``[SPC]hl``: 显示插件列表
+
+* Unite相关
+** ``<Leader>fe``: 列出各``registers``的内容
+** ``<Leader>fh``: 列出剪贴板历史
+** ``<Leader>fr``: Resume
+** ``<Leader>fj``: Jump
+
+* Location/Quickfix
+** ``<Leader>fl``: Location list
+** ``<Leader>fq``: quickfix
+** ``<Leader>q``+``c``/``l``/``n``/``p``: quickfix下的操作
+
+* 其他插件
+** ``<Leader>t``: table mode相关快捷键
+
 
