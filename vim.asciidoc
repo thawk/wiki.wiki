@@ -780,11 +780,14 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ** ``<Leader>+``: 下一窗口
 ** ``<Leader>-``: 上一窗口
 ** ``[SPC]bw``: 切换只读模式
+** ``]f`` / ``[f``: 打开目录中下一个文件/上一个文件
+** ``[SPC]bN`` + ``h/j/k/l``: 在当前窗口4个方向创建新空白缓冲区
+** ``[SPC]bNn``: 在当前窗口创建新空白缓冲区
 
 * 编辑
 ** ``,[SPC]``: 去掉所有行尾空格
-** ``[[SPC]``: 上加空行
-** ``][SPC]``: 下加空行
+** ``[[SPC]`` / ``][SPC]``: 上/下加空行
+** ``[e`` / ``]e``: 把当前行上移/下移
 ** ``[SPC]jk``: 自动缩进下一行(``j==``)
 ** ``[SPC]jn``: 在当前位置拆成两行(光标移到下一行)
 ** ``[SPC]jo``: 在当前位置拆成两行(光标留在当前行)
@@ -796,6 +799,15 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ** ``<Leader>P``: 在当前字符前粘贴系统剪贴板内容
 ** ``gp``: 选择最后粘贴的内容
 ** ``[SPC]bY``: 拷贝整个缓冲区的内容到系统剪贴板
+** ``[SPC]fy``: 将当前文件的绝对路径拷贝到系统剪贴板
+
+* 跳转
+** ``[SPC]jf``: 向前跳（原生``C-I``）
+** ``[SPC]jb``: 向后跳（原生``C-O``）
+** ``[SPC]jj``: EasyMotion跳到单个字符
+** ``[SPC]jJ``: EasyMotion跳到两个字符
+** ``[SPC]jw``: EasyMotion跳到Word
+** ``[SPC]jl``: 跳到行
 
 * 书签Bookmark
 ** ``ma``: 列出所有书签
@@ -818,7 +830,7 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 * Location/Quickfix
 ** ``<Leader>fl``: Location list
 ** ``<Leader>fq``: quickfix
-** ``<Leader>q``+``c``/``l``/``n``/``p``: quickfix下的操作
+** ``<Leader>q`` + ``c``/``l``/``n``/``p``: quickfix下的操作
 
 * 其他插件
 ** ``<Leader>t``: table mode相关快捷键
