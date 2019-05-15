@@ -24,6 +24,7 @@
   - [排版](#排版)
   - [其他](#其他)
     - [赋值](#赋值)
+    - [显示处理后（转调等）的LilyPond代码](#显示处理后转调等的lilypond代码)
 
 <!-- vim-markdown-toc -->
 
@@ -112,7 +113,7 @@ a2 \tuplet 3/2 { b4 b b }
 * 分句线（Phrasing slurs）
   - 划分乐句
   - ``\( \)``
-  
+
 
 #### 谱号（Clef）
 
@@ -137,7 +138,7 @@ a2 \tuplet 3/2 { b4 b b }
 #### Time Signature
 
 ```lilypond
-\time 3/4 
+\time 3/4
 ```
 
 ``4/4``拍、``2/2``拍都有专门的符号，但也可以改为数字形式：
@@ -166,7 +167,7 @@ a2 \tuplet 3/2 { b4 b b }
 ### 检查
 
 * 八度检查（Octave checks）
-  
+
   使用相对音高时，音高容易搞错。本检查可以确认一个音符在指定八度中。
 
   - 为一个音符指定绝对音高。如果原音高不等于指定音高则告警。
@@ -200,7 +201,7 @@ a2 \tuplet 3/2 { b4 b b }
 基本形式为``note\name``。其中``name``可以为：
 
 * 表达性标记
-  
+
   ![](images/music/lilypond/articulation_scripts.png)
 
 * 装饰性标记
@@ -226,7 +227,7 @@ a2 \tuplet 3/2 { b4 b b }
   ```lilypond
   \transpose frompitch topitch musicexpr
   ```
-  
+
 * ``\transpose``块中的音符缺省使用绝对音高，除非加上``\relative``
   ```lilypond
   \transpose d e {
@@ -256,9 +257,32 @@ a2 \tuplet 3/2 { b4 b b }
 
 ### 排版
 
+* 指定纸张大小
+  - 增加自定义纸张大小
+
+    ```lilypond
+    #(set! paper-alist (cons '("kpw" . (cons (* 90 mm) (* 120 mm))) paper-alist))
+
+    \paper {
+      #(set-paper-size "kpw")
+    }
+    ```
+
+    ```lilypond
+    \paper {
+      #(set-paper-size "kpw")
+    }
+    ```
+
+* 改变字体大小
+
+  ```lilypond
+  #(set-global-staff-size 15) % defaults to 20 points
+  ```
+
 * 换行``\break``
 * 换页``\pageBreak``
-  
+
 ### 其他
 
 #### 赋值
@@ -267,6 +291,14 @@ a2 \tuplet 3/2 { b4 b b }
 music = \relative c' { c d e f }
 \new Staff {
   \music
+}
+```
+
+#### 显示处理后（转调等）的LilyPond代码
+
+```lilypond
+{
+  \displayLilyMusic \transpose c a, { c4 e g a bes }
 }
 ```
 
