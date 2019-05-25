@@ -1,5 +1,136 @@
 # Haskell技巧
 
+## 目录
+
+<details>
+<summary></summary>
+
+<!-- vim-markdown-toc GFM -->
+
+- [学习教程](#学习教程)
+  - [CheatSheet](#cheatsheet)
+  - [参考书](#参考书)
+  - [教程](#教程)
+  - [课程](#课程)
+  - [文档](#文档)
+- [安装](#安装)
+- [编译](#编译)
+- [语言](#语言)
+  - [基本概念](#基本概念)
+  - [注释](#注释)
+  - [命名规范](#命名规范)
+  - [缩进与空白](#缩进与空白)
+  - [表达式](#表达式)
+  - [operator](#operator)
+  - [类型](#类型)
+    - [基本数值](#基本数值)
+    - [Prelude中的其他类型](#prelude中的其他类型)
+    - [列表（Lists）](#列表lists)
+    - [元组](#元组)
+  - [自定义类型](#自定义类型)
+  - [函数](#函数)
+    - [定义](#定义)
+    - [参数多态](#参数多态)
+    - [模式匹配](#模式匹配)
+    - [使用守卫guard实现条件求值](#使用守卫guard实现条件求值)
+    - [匿名函数Lambda](#匿名函数lambda)
+    - [部分函数应用和柯里化（Currying）](#部分函数应用和柯里化currying)
+    - [As-模式](#as-模式)
+    - [提高代码可读性](#提高代码可读性)
+    - [使用seq实现严格求值](#使用seq实现严格求值)
+    - [IO](#io)
+  - [类型类（class)](#类型类class)
+    - [基本定义](#基本定义)
+    - [重要的类型类](#重要的类型类)
+      - [Eq - 相等比较](#eq---相等比较)
+      - [Show - 将值转换为字符串](#show---将值转换为字符串)
+      - [Read - 将字符串转换为指定类型的值](#read---将字符串转换为指定类型的值)
+      - [Ord - 比较顺序](#ord---比较顺序)
+    - [自动派生](#自动派生)
+  - [模块（Module）](#模块module)
+  - [语言扩展](#语言扩展)
+- [标准库](#标准库)
+  - [字符串函数](#字符串函数)
+    - [内置](#内置)
+    - [Data.Char](#datachar)
+  - [数值函数](#数值函数)
+    - [Numeric](#numeric)
+  - [列表函数](#列表函数)
+    - [内置](#内置-1)
+    - [Data.List](#datalist)
+  - [位操作](#位操作)
+  - [对函数的操纵（元函数？）](#对函数的操纵元函数)
+  - [错误、异常处理](#错误异常处理)
+  - [其他函数](#其他函数)
+- [IO](#io-1)
+  - [基本](#基本)
+  - [IO函数](#io函数)
+    - [普通变换](#普通变换)
+    - [命令行处理](#命令行处理)
+    - [标准句柄](#标准句柄)
+    - [输入/输出](#输入输出)
+    - [文件IO](#文件io)
+    - [缓冲区](#缓冲区)
+    - [命令行参数](#命令行参数)
+    - [环境变量](#环境变量)
+    - [目录操作](#目录操作)
+    - [System.FilePath（路径运算，非IO函数）](#systemfilepath路径运算非io函数)
+    - [临时文件](#临时文件)
+- [二进制和高效文件处理](#二进制和高效文件处理)
+- [其他库](#其他库)
+  - [``Parsec``](#parsec)
+  - [``regex-posix``正则表达式](#regex-posix正则表达式)
+  - [``hspec``](#hspec)
+    - [expectations](#expectations)
+    - [异常](#异常)
+    - [浮点数比较](#浮点数比较)
+- [调试Debug](#调试debug)
+- [ghci](#ghci)
+  - [命令](#命令)
+  - [技巧](#技巧)
+- [包管理](#包管理)
+  - [ghc-pkg](#ghc-pkg)
+- [例程](#例程)
+  - [控制台交互框架](#控制台交互框架)
+
+<!-- vim-markdown-toc -->
+
+</details>
+
+## 学习教程
+
+### CheatSheet
+
+* <http://cheatsheet.codeslower.com/>
+
+### 参考书
+
+* [Real World Haskell中文版](http://cnhaskell.com/)
+
+* [Learn You a Haskell for Great Good!](http://learnyouahaskell.com/)
+
+  [mobi格式下载](https://github.com/igstan/learn-you-a-haskell-kindle)
+
+* [A tutorial on the universality and expressiveness of fold](http://www.cs.nott.ac.uk/~pszgmh/fold.pdf)
+
+### 教程
+
+* [Write Yourself a Scheme in 48 Hours](https://en.wikibooks.org/wiki/Write_Yourself_a_Scheme_in_48_Hours)
+* [Write You A Scheme, Version 2](https://wespiser.com/writings/wyas/home.html)
+* [Learning Haskell](http://learn.hfm.io/)
+* [A Gentle Introduction To Haskell, version 98](https://www.haskell.org/tutorial/)
+
+### 课程
+
+* [CIS 194: Introduction to Haskell (Fall 2016)](https://www.seas.upenn.edu/~cis194/fall16/)
+  - 使用一个在线编辑器
+  - 图形化的例子，入门作业是直观的画图
+
+### 文档
+
+* <http://hoogle.haskell.org/>
+* <http://hackage.haskell.org/>
+
 ## 环境搭建
 
 ### haskell-ide-engine (hie)
@@ -28,7 +159,7 @@
       stack ./install.hs build-doc
       ```
 
-## 新建项目
+### 新建项目
 
 ```sh
 stack new my-project
@@ -37,6 +168,8 @@ stack steup
 stack build
 stack exec my-project-exe
 ```
+
+### 支持SpaceVim :A命令
 
 可以在目录下放一个``.project_alt.json``文件，内容如下，在``SpaceVim``中可以用``:A``跳转到单元测试。
 
@@ -52,6 +185,1014 @@ stack exec my-project-exe
 ```sh
 ghc --make 程序名
 ```
+
+## 安装
+
+* MacOS
+
+  ```sh
+  brew install ghc cabal-install
+  ```
+
+* Windows
+  - 通过``stack``安装
+
+    <https://docs.haskellstack.org/en/stable/README/> 
+
+* cabal
+
+  - 基本使用
+
+    ```haskell
+    cabal update
+    cabal list <模块名称>
+    cabal install <模块名称>
+    ```
+
+  - 配置国内源
+    * 执行``cabal update``，待生成``~/.cabal/config``后打断
+    * 在``~/.cabal/config``中加入：
+
+      ```
+      repository mirrors.tuna.tsinghua.edu.cn
+        url: http://mirrors.tuna.tsinghua.edu.cn/hackage
+      ```
+
+* stack
+
+  <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
+
+  - 安装
+
+    ```sh
+    curl -sSL https://get.haskellstack.org/ | sh
+    ```
+
+    或者
+
+    ```sh
+    cabal install stack
+    ```
+
+  - 配置国内源
+    
+    ``~/.stack/config.yaml``:
+
+    ```yaml
+    package-indices:
+      - name: Tsinghua
+        download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
+        http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
+    ```
+
+    官方建议在配置文件末尾加入：
+
+    ```yaml
+    ###ADD THIS IF YOU LIVE IN CHINA
+    setup-info: "http://mirrors.tuna.tsinghua.edu.cn/stackage/stack-setup.yaml"
+    urls:
+      latest-snapshot: http://mirrors.tuna.tsinghua.edu.cn/stackage/snapshots.json
+      lts-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/lts-haskell/
+      nightly-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/stackage-nightly/
+    package-indices:
+     - name: Tsinghua
+       download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
+       http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
+    ```
+
+  - 基本使用
+
+    ```sh
+    stack new my-project
+    cd my-project
+    stack steup
+    stack build
+    stack exec my-project-exe
+    ```
+
+* vim
+  - makeprg
+
+    ```vim
+    au FileType haskell setlocal makeprg=ghc\ -e\ :q\ %
+    au FileType haskell setlocal errorformat=
+                    \%-G,
+                    \%-Z\ %#,
+                    \%W%f:%l:%c:\ Warning:\ %m,
+                    \%E%f:%l:%c:\ %m,
+                    \%E%>%f:%l:%c:,
+                    \%+C\ \ %#%m,
+                    \%W%>%f:%l:%c:,
+                    \%+C\ \ %#%tarning:\ %m,
+    ```
+
+  - [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
+
+* haskell-ide-engine (lsp server)
+  - 克隆源码
+
+    ```sh
+    git clone https://github.com/haskell/haskell-ide-engine --recurse-submodules
+    cd haskell-ide-engine
+    ```
+
+  - 命令
+
+    ```sh
+    # 查看帮助
+    stack install.hs help
+    # 查看有哪些ghc版本
+    stack install.hs cabal-ghcs
+    ```
+
+  - 安装
+
+    ```sh
+    stack ./install.hs hie-8.6.4
+    ```
+
+## 编译
+
+```sh
+ghc --make 程序名
+```
+
+## 语言
+
+### 基本概念
+
+* Haskell语言的特点
+  - 强类型
+  - 静态类型
+  - 自动类型推导
+
+* Haskell非严格求值
+  - 大体上等同于惰性求值，在需要时才进行计算
+
+* 以``_``作为函数参数，可以避免未使用变量的警告
+
+### 注释
+
+* 单行
+
+  ```haskel
+  -- some comment
+  ```
+
+* 多行
+
+  ```haskel
+  {- some comment
+     continue
+  -}
+  ```
+
+* 注释文档
+  - 单行
+
+    ```haskell
+    -- |The 'square' function squares an integer.
+    -- It takes one argument, of type 'Int'.
+    square :: Int -> Int
+    square x = x * x
+    ```
+
+  - 多行
+
+    ```haskell
+    {-|
+      The 'square' function squares an integer.
+      It takes one argument, of type 'Int'.
+    -}
+    square :: Int -> Int
+    square x = x * x
+    ```
+
+### 命名规范
+
+* 类型名字以大写开头
+* 变量名字以小写开头
+  - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
+
+内置函数
+
+* “M”结尾代表``Monad``，也可以想成``IO``
+  - 如``mapM``
+* 以下划线结尾的函数一般不管它们的返回值
+  - 如``mapM_``
+
+### 缩进与空白
+
+* 注释行视作空白行
+
+* 缩进
+  - 顶级声明（不算注释）
+    * 首行可以从任意列开始
+    * 后续**所有**顶级声明必须与首行保持相同缩进
+  - 续行（视为当前行的延续）
+    * 紧跟着的空白行
+    * 比当前行缩进更深的行
+    * ``let``与``where``区块
+      - 以第一个标记（token）的位置为准
+        * 空白行或更深缩进视作该token行的延续
+        * 与token相同缩进视作区块内新的一行
+
+* 显式语法（基本没人用）
+  - 大括号``{``/``}``包含，分号``;``分隔语句
+
+    ```haskell
+    foo = let { a = 1;  b = 2;
+            c = 3 }
+          in a + b + c
+    ```
+    
+### 表达式
+
+* ``if``
+  - ``then``和``else``后的表达式类型必须一致
+  - 不能省略``else``
+
+* ``case``
+  - 支持模式匹配
+  - 从上到下，返回第一个匹配的结果
+  - 可以用通配符``_``作为最后一个被匹配的模式
+  - 样例
+
+    ```haskell
+    fromMaybe defval wrapped =
+        case wrapped of
+          Nothing     -> defval
+          Just value  -> value
+    ```
+
+* ``let``/``in``：引入局部变量
+  - 这是一个表达式，可以用在任何使用表达式的地方
+  - 局部变量绑定到**表达式**，用到的时候才求值
+  - 局部变量可以在``let``块或者在紧跟着的``in``表达式中使用
+  - 样例
+
+    ```haskell
+    lend amount balance = let reserve    = 100
+                              newBalance = balance - amount
+                          in if balance < reserve
+                             then Nothing
+                             else Just newBalance
+    ```
+
+* ``where``从句：定义在其所跟随的主句中生效的局部变量
+  - 样例
+
+    ```haskell
+    lend2 amount balance = if amount < reserve * 0.5
+                           then Just newBalance
+                           else Nothing
+        where reserve    = 100
+              newBalance = balance - amount
+    ```
+
+[Let vs. Where - HaskellWiki](https://wiki.haskell.org/Let_vs._Where)：比较了``let``与``where``的异同。
+
+### operator
+
+* ``=``是定义，不是赋值
+  - 不能重复定义
+
+* ``>>=``
+
+* ``>>``
+
+* 在一个两参数函数前后加上`` ` ``，可以变成中缀运算符
+  - ``1 `mod` 2``
+
+* 用小括号``()``把二元运算符括起来，可以变成函数
+  - ``(+) 2 3``
+
+* 比较
+  - ``==``、**``/=``**、``<``、``>``、``<=``、``>=``
+
+* ``not``
+
+* ``::``
+  - 表示类型
+
+    ```haskell
+    fromIntegral :: (Integral a, Num b) => a -> b
+    ```
+
+  - 类型签名
+
+    ```haskell
+    'a' :: Char
+    ```
+
+* ``<-``
+  - 从运行I/O动作中抽出结果，并且保存到一个变量中
+
+### 类型
+
+#### 基本数值
+
+* Num
+  - Real
+    * Integral
+      - Int : 机器字长的整形。最小``2^29``
+      - Integer : 无限大的整形
+    * Fractional
+      - Float
+      - Double
+
+* ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
+
+* ``^``的指数部分只能是整数，`**`的指数部分可以是浮点
+
+* 不同类型不能混合运算，必须先进行转换
+  - ``fromIntegral`` : 从整形（``Int``/``Integer``转换为其他数值类型）
+  - ``round``, ``floor``, ``ceiling`` : 浮点转换为整形
+
+* 负数一般要用括号括起来
+  - ``1 + (-2)``
+
+* 区分字符（``'a'``）与字符串（``"abc"``）
+  - 字符串是字符的列表
+  - ``""``与``[]``等价
+
+* 主要数值类型
+
+  | 类型             | 介绍                                                        |
+  | :-               | :-                                                          |
+  | Double           | 双精度浮点数。表示浮点数的常见选择。                        |
+  | Float            | 单精度浮点数。通常在对接 C 程序时使用。                     |
+  | Int              | 固定精度带符号整数；最小范围在 -2^29 至 2^29-1 。相当常用。 |
+  | Int8             | 8 位带符号整数                                              |
+  | Int16            | 16 位带符号整数                                             |
+  | Int32            | 32 位带符号整数                                             |
+  | Int64            | 64 位带符号整数                                             |
+  | Integer          | 任意精度带符号整数；范围由机器的内存限制。相当常用。        |
+  | Rational         | 任意精度有理数。保存为两个整数之比（ratio）。               |
+  | Word             | 固定精度无符号整数。占用的内存大小和 Int 相同               |
+  | Data.Word.Word8  | 8 位无符号整数，字节                                        |
+  | Data.Word.Word16 | 16 位无符号整数                                             |
+  | Data.Word.Word32 | 32 位无符号整数                                             |
+  | Data.Word.Word64 | 64 位无符号整数                                             |
+
+#### Prelude中的其他类型
+
+* ``Bool``
+  - ``False``
+  - ``True``
+
+* ``Either``
+  - ``Left``：很多时候用于返回错误
+  - ``Right``
+
+* ``Maybe``
+  - ``Nothing``
+  - ``Just``
+
+* ``Ordering``
+  - ``LT``
+  - ``EQ``
+  - ``GT``
+
+#### 列表（Lists）
+
+* 列表元素必须是相同类型
+* 方括号括起，逗号分隔
+  - ``[1,2,3]``
+    * 实际上只是``(1:(2:(3:[])))``的一种简单的表示方式，其中``(:)``用于构造列表
+    * 也等于``1:2:3:[]``
+  - 空列表 ``[]``
+  - 可以用列举（``..``）
+    * ``[1..10]``：``[1,2,3,4,5,6,7,8,9,10]``
+    * 前两项控制间隔：
+      - ``[1,4..15]``：``[1,4,7,10,13]``
+      - ``[10,9..1]``：``[10,9,8,7,6,5,4,3,2,1]``
+    * 省略终点，可得到无穷数列
+      - ``[1..]``
+* ``:``：``cons``，在头部加入
+  - ``1 : [2,3]``
+
+#### 元组
+
+* 各元素类型可以不同
+* 圆括号括起，逗号分隔
+  - ``(True, "hello")``
+* 函数
+  - ``fst :: (a, b) -> a``：返回二元组的第一个元素
+  - ``snd :: (a, b) -> b``：返回二元组的第二个元素
+
+### 自定义类型
+
+* 三种方式的异同：
+  - ``data``关键字提出（introduce）一个真正的代数（albegraic）数据类型。
+  - ``type``关键字给我们一个别名（synonym）去用，为一个存在着的（existing）类型。 我们可以交换地（interchangeably）使用这个类型和他的别名,
+  - ``newtype``关键字给予一个存在着的类型以一个独特的身份（distinct identity）。 这个原类型和这个新类型是不可交换的（interchangeable）。
+
+* ``type``类型别名
+
+  ```haskell
+  type CustomerID = Int
+  type ReviewBody = String
+  
+  data BetterReview = BetterReview BookInfo CustomerID ReviewBody
+  ```
+  
+* ``data`` 可容纳多种类型的数据
+
+  代数数据类型（algebraic data type）
+
+  ```haskell
+  data LispVal = Atom String
+               | List [LispVal]
+               | DottedList [LispVal] LispVal
+               | Number Integer
+               | String String
+               | Bool Bool
+  ```
+
+  - ``LispVal``是``类型构造器``，首字母大写
+  - ``Atom``/``List``等是``值构造器``，首字母大写
+  - 不同类的值构造器不能重名
+  - 可以有多个值构造器，使用``|``符号分割，读作“或者”
+
+  - 使用``记录record语法``可以自动提供对每个成分的访问器
+
+    ```haskell
+    data Customer = Customer {
+          customerID      :: CustomerID
+        , customerName    :: String
+        , customerAddress :: Address
+        } deriving (Show)
+    ```
+
+    相当于
+    
+    ```haskell
+    data Customer = Customer Int String [String]
+    customerID (Customer id _ _) = id
+    customerName (Customer _ name _) = name
+    customerAddress (Customer _ _ address) = address
+    ```
+
+* ``newtype``
+  - 给现有类型以一个新的身份
+  - 只能有一个值构造器，并且那个构造器须恰有一个字段(field)
+
+  ```haskell
+  -- file: ch06/NewtypeDiff.hs
+  -- 可以：任意数量的构造器和字段（这里的两个Int为两个字段(fields)）
+  data TwoFields = TwoFields Int Int
+
+  -- 可以：恰一个字段
+  newtype Okay = ExactlyOne Int
+
+  -- 可以：类型变量是没问题的
+  newtype Param a b = Param (Either a b)
+
+  -- 可以：记录语法是友好的
+  newtype Record = Record {
+          getInt :: Int
+      }
+
+  -- 不可以：没有字段
+  newtype TooFew = TooFew
+
+  -- 不可以：多于一个字段
+  newtype TooManyFields = Fields Int Int
+
+  -- 不可以：多于一个构造器
+  newtype TooManyCtors = Bad Int
+                       | Worse Int
+  ```
+
+### 函数
+
+#### 定义
+
+```haskell
+add a b = a + b
+```
+
+#### 参数多态
+
+* 如
+
+  ```haskell
+  last :: [a] -> a
+  ```
+
+* 如果函数的类型签名里包含类型变量，那么就表示这个函数的某些参数可以是任意类型，我们称这些函数是多态的。
+* 参数化类型（parameterized type），表示代码并不在乎实际的类型是什么
+  - 没有办法知道参数化类型的实际类型是什么，也不能操作这种类型的值；
+  - 不能创建这种类型的值，也不能对这种类型的值进行探查（inspect）。
+
+#### 模式匹配
+
+```haskell
+sumList (x:xs) = x + sumList xs
+sumList []  = 0
+```
+
+```haskell
+data BookInfo = Book Int String [String]
+
+bookID      (Book id title authors) = id
+bookTitle   (Book id title authors) = title
+bookAuthors (Book id title authors) = authors
+
+-- 使用通配符
+nicerID      (Book id _     _      ) = id
+nicerTitle   (Book _  title _      ) = title
+nicerAuthors (Book _  _     authors) = authors
+```
+
+```haskell
+tidySecond :: [a] -> Maybe a
+
+-- 匹配至少两个元素的列表。后面的_可能是[]
+tidySecond (_:x:_) = Just x
+tidySecond _       = Nothing
+```
+
+#### 使用守卫guard实现条件求值
+
+```haskell
+niceDrop n xs | n <= 0 = xs
+niceDrop _ []          = []
+niceDrop n (_:xs)      = niceDrop (n - 1) xs
+```
+
+```haskell
+lend3 amount balance
+     | amount <= 0            = Nothing
+     | amount > reserve * 0.5 = Nothing
+     | otherwise              = Just newBalance
+    where reserve    = 100
+          newBalance = balance - amount
+```
+
+* 一个模式后面可以跟0到多个``Bool``类型的守卫
+  - 用``|``符号来标识守卫的使用
+  - 后面是守卫表达式
+  - 再来一个等号``=``
+  - 后面是守卫值为真时对应的函数体
+* ``otherwise``是一个值为``True``的普通变量，用于提高可读性
+
+#### 匿名函数Lambda
+
+* 基本格式
+  - 以反斜杠符号``\``为开始，后跟函数的参数（可以包含模式）
+  - 函数体定义在 -> 符号之后
+  - ``\``符号读作``lambda``。
+
+* ``lambda``函数的定义只能有一条语句
+
+#### 部分函数应用和柯里化（Currying）
+
+* Haskell的函数最多只有一个参数，``->``左边是参数的类型，右边是返回值的类型
+
+* 传入参数的数量，少于函数所能接受参数的数量，这种情况被称为函数的部分应用（partial application of the function）
+
+* 部分函数应用被称为**柯里化（currying）**，以逻辑学家 Haskell Curry 命名（Haskell 语言的命名也是来源于他的名字）。
+
+* ``节（section）``
+  - 使用括号包围一个操作符，通过在括号里面提供左操作对象或者右操作对象，产生一个部分应用函数
+
+    ```haskell
+    Prelude> (2^) 3
+    8
+
+    Prelude> (^3) 2
+    8
+    ```
+
+  - 对于普通函数，可以用`` ` ``括起来，变成中序运算符后应用此技术
+
+    ```haskell
+    Prelude> (`elem` ['a' .. 'z']) 'f'
+    True
+    ```
+
+#### As-模式
+
+```haskell
+suffixes :: [a] -> [[a]]
+suffixes xs@(_:xs') = xs : suffixes xs'
+suffixes [] = []
+```
+
+* 如果输入值能匹配``@``符号右边的模式，那么就将这个值绑定到``@``符号左边的变量中（这里是``xs``）
+* 可以提升代码的可读性
+* 可以对输入数据进行共享，而不是复制它
+
+#### 提高代码可读性
+
+* 少用尾递归，多用库函数的组合
+  - 尾递归太通用，可以同时执行过滤、映射和其他操作，不如一次只完成一件事的库函数好理解
+
+* 用局部函数（通过``let``/``where``）代替匿名函数
+  - 有函数名，更具可读性
+
+* 为所有顶层（top-level）函数添加类型签名，让编译器及时发现错误
+
+#### 使用seq实现严格求值
+
+* <https://wiki.haskell.org/Seq>
+* 严格求值（``strict``）指非惰性求值
+* ``seq :: a -> t -> t``：强迫（force）求值传入的第一个参数，然后返回第二个参数
+  - ``foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
+
+	```haskell
+	foldl' _ zero [] = zero
+	foldl' step zero (x:xs) = 
+		let new = step zero x
+			in new `seq` foldl' step new xs
+	```
+
+* 正确使用``seq``的要点
+  - 表达式中被求值的第一个必须是``seq``
+    * ``seq``必须放在外层而不是内层
+  - ``seq``的第二个参数应该用到第一个参数
+    * 一般用let语句保存一个表达式，然后作为``seq``的第一个参数，也用到第二个参数中
+
+      ```haskell
+	  foldl' _ zero [] = zero
+	  foldl' step zero (x:xs) = 
+		  let new = step zero x
+			  in new `seq` foldl' step new xs
+	  ```
+
+#### IO
+
+* 不纯（impure）函数的类型签名以``IO``开头
+
+  ```haskell
+  readFile :: FilePath -> IO String
+  ```
+
+* 保存一个IO操作时，不会马上执行
+  - ``writefoo = putStrLn "foo"``时，什么都不会发生
+  - 在别的IO操作中使用``writefoo``，则会执行对应的操作
+
+* IO函数可以调用纯函数，但纯函数不能调用IO函数
+
+### 类型类（class)
+
+#### 基本定义
+
+```haskell
+class BasicEq a where
+  isEqual :: a -> a -> Bool
+```
+
+```haskell
+instance BasicEq Bool where
+  isEqual True  True  = True
+  isEqual False False = True
+  isEqual _     _     = False
+```
+
+#### 重要的类型类
+
+##### Eq - 相等比较
+
+```haskell
+class Eq a where
+  (==) :: a -> a -> Bool
+  (/=) :: a -> a -> Bool
+  {-# MINIMAL (==) | (/=) #-}
+```
+
+实例中至少定义其中一个方法
+
+##### Show - 将值转换为字符串
+
+```haskell
+show :: Show a => a -> String
+```
+
+##### Read - 将字符串转换为指定类型的值
+
+```haskell
+read :: Read a => String -> a
+```
+
+必要时，显式指定要读入的类型：
+
+```haskell
+(read "3")::Int
+```
+
+最简实现只要实现一个``readPrec``（``readsPrec``也可，但效率较低，推荐实现``readPrec``）：
+
+```haskell
+instance Read T where
+  readPrec     = ...
+  readListPrec = readListPrecDefault
+```
+
+##### Ord - 比较顺序
+
+所有``Ord``实例都可以使用``Data.List.sort``来排序。
+
+```haskell
+class Eq a => Ord a where
+  compare :: a -> a -> Ordering
+  (<) :: a -> a -> Bool
+  (<=) :: a -> a -> Bool
+  (>) :: a -> a -> Bool
+  (>=) :: a -> a -> Bool
+  max :: a -> a -> a
+  min :: a -> a -> a
+  {-# MINIMAL compare | (<=) #-}
+```
+ 
+#### 自动派生
+
+对于许多简单的数据类型，Haskell编译器可以自动将类型派生（derivation）为``Read``、``Show``、``Bounded``、``Enum``、``Eq``和``Ord``的实例(instance)。
+
+```haskell
+data Color = Red | Green | Blue
+    deriving (Read, Show, Eq, Ord)
+```
+
+### 模块（Module）
+
+* 必须放在其他定义之前
+* 模块名必须大写字母开头，必须和包含这个模块的文件的基础名（不包含后缀的文件名）一致
+
+  ```haskell
+  module ExportSomething (Class1, func1, func2) where
+  ```
+
+  ```haskell
+  module ExportEverything where
+  ```
+
+  ```haskell
+  module ExportNothing () where
+  ```
+
+* 导出名称中``JValue(..)``的``(..)``代表同时导出``JValue``的所有值构造器
+
+* 导入
+
+  ```haskell
+  import Prelude hiding (zip, (<>))
+  ```
+
+  ```haskell
+  import qualified Data.ByteString.Lazy as L
+  ```
+
+### 语言扩展
+
+```haskell
+{-# LANGUAGE 语言扩展 #-}
+```
+
+``{-# LANGUAGE TypeSynonymInstances #-}``：允许``instance JSON String where``
+``{-# LANGUAGE FlexibleInstances #-}``：允许``instance JSON [Char] where``
+
+## 标准库
+
+### 字符串函数
+
+#### 内置
+
+* ``read``：将字符串转换为数字
+* ``show``：将数字等转换为字符串
+* ``lines :: String -> [String]``：把字符串按``\n``拆开为列表
+* ``unlines :: [String] -> String``：把字符串列表每一项（包括最后一项）加上换行符拼成一个字符串
+* ``words :: String -> [String]``：把字符串按空白字符分隔（连续空格、换行等）
+* ``unwords :: [String] -> String``：把列表项用空格连接
+* ``lookup :: Eq a => a -> [(a, b)] -> Maybe b``：在一个键值对列表中查找指定的键
+
+#### Data.Char
+
+* ``digitToInt :: Char -> Int``：把字符（0-9，a-f，A-F）转换为数字
+* ``toUpper :: Char -> Char``
+* ``ord :: Char -> Int``
+* ``chr :: Int -> Char``
+
+### 数值函数
+
+* ``fromIntegral :: (Integral a, Num b) => a -> b``：把整形转换为其他数值类型
+* ``odd :: Integral a => a -> Bool``
+* ``even :: Integral a => a -> Bool``
+* ``truncate :: Integral b => a -> b``：返回浮点数或者有理数的正数部分
+
+#### Numeric
+
+* ``showHex :: (Integral a, Show a) => a -> ShowS``
+* ``showIntAtBase :: (Integral a, Show a) => a -> (Int -> Char) -> a -> ShowS``
+* ``showOct :: (Integral a, Show a) => a -> ShowS``
+
+### 列表函数
+
+#### 内置
+
+* 基本操作
+  - ``length :: [a] -> Int``：返回列表长度，需要遍历列表，性能不佳
+  - ``null :: [a] -> Bool``：判断列表是否为空，可快速判断列表是否为空
+  - ``head :: [a] -> a``：返回第一个元素
+  - ``tail :: [a] -> [a]``：丢弃列表第一个元素
+  - ``init :: [a] -> [a]``：丢弃列表最后一个元素
+  - ``last :: [a] -> a``：返回最后一个元素
+
+* 产生子列表
+  - ``take :: Int -> [a] -> [a]``：返回列表前N项
+  - ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
+  - ``splitAt :: Int -> [a] -> ([a], [a])``：把前N项和剩余部分分开
+  - ``takeWhile :: (a -> Bool) -> [a] -> [a]``：提取判断第一次失败前的元素
+  - ``dropWhile :: (a -> Bool) -> [a] -> [a]``：丢弃判断第一次失败前的元素
+  - ``break :: (a -> Bool) -> [a] -> ([a], [a])``：提取列表中使谓词失败的元素组成二元组的首项
+
+    ```haskell
+    ghci> break odd [2,4,5,6,8]
+    ([2,4],[5,6,8])
+    ```
+
+  - ``span :: (a -> Bool) -> [a] -> ([a], [a])``： 提取列表中使谓词成功的元素组成二元组的首项
+
+    ```haskell
+    ghci> span even [2,4,5,6,8]
+    ([2,4],[5,6,8])
+    ```
+
+* 列表操作
+  - ``(++) :: [a] -> [a] -> [a]``：追加
+  - ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
+  - ``reverse :: [a] -> [a]``
+
+* 逻辑运算
+  - ``and :: [Bool] -> Bool``
+  - ``or :: [Bool] -> Bool``
+  - ``all :: (a -> Bool) -> [a] -> Bool``
+  - ``any :: (a -> Bool) -> [a] -> Bool``
+
+* 搜索列表
+  - ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
+  - ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
+  - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
+  - ``(!!) :: [a] -> Int -> a``：从列表中取出指定项。下标从0开始
+
+* 构造列表
+  - ``iterate :: (a -> a) -> a -> [a]``：返回对``a``调用``f``0次、1次、2次。。。的结果
+    * 如``f``是next，每次取一项
+  - ``repeat :: a -> [a]``
+  - ``replicate :: Int -> a -> [a]``
+  - ``cycle :: [a] -> [a]``：把有限列表转换为无限循环列表
+  
+* 高阶操作
+  - ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
+  - ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
+  - ``map :: (a -> b) -> [a] -> [b]``
+  - ``filter :: (a -> Bool) -> [a] -> [a]``：留下所有满足条件的元素
+  - ``foldl :: (a -> b -> a) -> a -> [b] -> a``：从左边开始进行折叠
+    * **不建议实际使用``foldl``**
+      - 由于惰性求值，在最终使用前，``foldl``会把左边一系列中间结果保存到一个个块中
+        * 性能低下
+        * 如果层次深还会耗尽栈空间
+    * 可以用``Data.List``中的``foldl'``来代替
+  - ``foldr :: (a -> b -> b) -> b -> [a] -> b``：从右边开始进行折叠
+    * 所有可以用``foldr``定义的函数，统称为**主递归（primitive recursive）**。很大一部分列表处理函数都是主递归函数。
+
+#### Data.List
+
+* ``isPrefixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的前缀
+* ``isInfixOf  :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的一部分
+* ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
+* ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``
+* ``tails :: [a] -> [[a]]``：返回输入字符串的所有后缀，以及一个空列表
+
+  ```haskell
+  > tails "foobar"
+  ["foobar","oobar","obar","bar","ar","r",""]
+  > tails ""
+  [""]
+  ```
+
+* ``intersperse :: a -> [a] -> [a]``：把第一个参数插入到第二个参数的每个项目间
+
+  ```haskell
+  >>> intersperse ',' "abcde"
+  "a,b,c,d,e"
+  ```
+
+* ``intercalate :: [a] -> [[a]] -> [a]``：把第二个参数各项间插入第一个参数，并concat为一个列表。``intercalate xs xss``等价于``concat (intersperse xs xss)``
+
+  ```haskell
+  >>> intercalate ", " ["Lorem", "ipsum", "dolor"]
+  "Lorem, ipsum, dolor"
+  ```
+
+### 位操作
+
+```haskell
+import Data.Bits
+```
+
+* ``bit :: Bits a => Int -> a``：返回只设置一个bit的数值
+* ``setBit :: Bits a => a -> Int -> a``：设置指定bit
+* ``clearBit :: Bits a => a -> Int -> a``
+* ``testBit :: Bits a => a -> Int -> Bool``
+* ``finiteBitSize :: b -> Int``：只用于有固定长度的类型，取位数
+* ``bitSizeMaybe :: a -> Maybe Int``：相当于``Just . finiteBitSize``
+* ``popCount :: a -> Int``：返回为``1``的位数（Hamming weight）
+
+* ``(.|.) :: Bits a => a -> a -> a``：位或
+* ``(.&.) :: Bits a => a -> a -> a``：位与
+* ``xor :: Bits a => a -> a -> a``：位异或
+* ``complement :: a -> a``：取反
+
+* ``shift :: a -> Int -> a``：根据数值左移（正数）或右移（负数）
+* ``shiftL :: a -> Int -> a``：左移
+* ``shiftR :: a -> Int -> a``：右移
+* ``rotate :: Bits a => a -> Int -> a``：循环
+* ``rotateL :: Bits a => a -> Int -> a``：向左循环
+* ``rotateR :: Bits a => a -> Int -> a``：向右循环
+
+* ``.&.``：位与
+* ``.|.``：位或
+
+### 对函数的操纵（元函数？）
+
+* ``flip :: (a -> b -> c) -> b -> a -> c``：把一个双参数函数的参数顺序交换顺序
+
+``Data.Function``中的：
+
+* ``on :: (b -> b -> c) -> (a -> b) -> a -> a -> c``：``on b u x y``等于``b (u x) (u y)``
+  - ``sortBy (compare `on` fst)``
+
+* ``fix :: (a -> a) -> a``：``fix f``是``f``的最小不动点（least fixed point）
+  - ``fix f = let {x = f x} in x``：<https://en.wikibooks.org/wiki/Haskell/Fix_and_recursion>
+  - 也可以通过``Control.Monad.Fix``模块导入
+  - 支持在lambda中使用递归
+  - 例子
+    * 生成一个常量
+
+      ```haskell
+        fix (const "hello")
+      = let {x = const "hello" x} in x 
+      = "hello"
+      ```
+
+    * 生成无穷列表
+
+      ```haskell
+        fix (1:)
+      = let {x = 1 : x} in x 
+      = let {x = 1 : x} in 1 : x 
+      ```
+
+* ``(.) :: (b -> c) -> (a -> b) -> a -> c``：组合函数``f . g x = f (g x)``
+  - 组合链的长度并没有限制
+  - ``.`` 符号右边函数的输出值类型必须适用于``.``符号左边函数的输入值类型
+
+    ```haskell
+    -- 计算字符串中以大写字母开头的单词的个数
+    capCount = length . filter (isUpper . head) . words
+    ```
+
+  - ``(.)``是右关联的
+  
+* ``($) :: forall r a (b :: TYPE r). (a -> b) -> a -> b``：application operator
+  - ``(f $ x)``等价于``(f x)``，但``$``是right-associative binding precedence，有助于省略一些括号
+
+    ```haskell
+    f $ g $ h x  =  f (g (h x))
+    ```
+
+  - 也可以应用于其他场合，如
+    * ``map ($ 0) xs``
+    * ``zipWith ($) fs xs``
+
+* ``(&) :: a -> (a -> b) -> b``：reverse application operator，优先级比``($)``高一点
+
+  ```
+  >>> 5 & (+1) & show
+  "6"
+  ```
+
+### 错误、异常处理
+
+* ``error :: [Char] -> a``：报告错误，中止求值过程
+* ``System.IO.Error.catchIOError :: IO a -> (IOError -> IO a) -> IO a``
+  - 在遇到``IOError``时使用指定处理函数的值
+
+  ```haskell
+  tempdir <- catchIOError (getTemporaryDirectory) (\_ -> return ".")
+  ```
+
+* ``Control.Exception.finally :: IO a -> IO b -> IO a``
+  - 无论第一个函数是否抛出异常，都会执行第二个函数
+
+### 其他函数
+
+* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
+* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
+* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
 
 ## IO
 
@@ -447,6 +1588,67 @@ shouldBeApprox :: (Fractional a, Ord a, Show a) => a -> a -> Expectation
 shouldBeApprox = shouldBeApproxPrec 1e-6
 ```
 
-<!-- vim-markdown-toc GFM -->
+## 调试Debug
 
-<!-- vim-markdown-toc -->
+```haskell
+import Debug.Trace (trace)
+
+trace ("calling f with x = " ++ show x) (f x)
+trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
+  where result = f x
+```
+
+## ghci
+
+### 命令
+
+* ``:module``/``:m``：载入给定的模块
+
+* ``:info``/``:i``：可以查看运算符的优先级和结合性
+
+    ```haskell
+    :info (+)
+    ```
+
+* ``:set``/``:unset``
+  - ``:set +t``：打印结果的类型
+
+* ``:type``/``:t``：打印值的类型
+    
+* ``:load``/``:l``：载入指定的文件
+
+* ``:browse``：浏览指定模块的内容
+
+### 技巧
+
+* ``it``：存放最后一次求值的结果
+
+## 包管理
+
+### ghc-pkg 
+
+* ``ghc-pkg list``：列出已安装的包
+* ``ghc-pkg unregister``：告诉GHC我们不再用这个包了。我们需要手动删除已安装的文件。
+
+## 例程
+
+### 控制台交互框架
+
+```haskell
+import System.Environment (getArgs)
+
+interactWith function inputFile outputFile = do
+  input <- readFile inputFile
+  writeFile outputFile (function input)
+
+main = mainWith myFunction
+  where mainWith function = do
+          args <- getArgs
+          case args of
+            [input,output] -> interactWith function input output
+            _ -> putStrLn "error: exactly two arguments needed"
+
+        -- replace "id" with the name of our function below
+        myFunction = id
+```
+
