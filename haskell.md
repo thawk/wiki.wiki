@@ -1,102 +1,5 @@
 # Haskell技巧
 
-## 目录
-
-<details>
-<summary></summary>
-
-<!-- vim-markdown-toc GFM -->
-
-- [学习教程](#学习教程)
-  - [CheatSheet](#cheatsheet)
-  - [参考书](#参考书)
-  - [教程](#教程)
-  - [课程](#课程)
-  - [文档](#文档)
-- [安装](#安装)
-- [编译](#编译)
-- [语言](#语言)
-  - [基本概念](#基本概念)
-  - [注释](#注释)
-  - [命名规范](#命名规范)
-  - [缩进与空白](#缩进与空白)
-  - [表达式](#表达式)
-  - [operator](#operator)
-  - [类型](#类型)
-    - [基本数值](#基本数值)
-    - [Prelude中的其他类型](#prelude中的其他类型)
-    - [列表（Lists）](#列表lists)
-    - [元组](#元组)
-  - [自定义类型](#自定义类型)
-  - [函数](#函数)
-    - [定义](#定义)
-    - [参数多态](#参数多态)
-    - [模式匹配](#模式匹配)
-    - [使用守卫guard实现条件求值](#使用守卫guard实现条件求值)
-    - [匿名函数Lambda](#匿名函数lambda)
-    - [部分函数应用和柯里化（Currying）](#部分函数应用和柯里化currying)
-    - [As-模式](#as-模式)
-    - [提高代码可读性](#提高代码可读性)
-    - [使用seq实现严格求值](#使用seq实现严格求值)
-    - [IO](#io)
-  - [类型类（class)](#类型类class)
-    - [基本定义](#基本定义)
-    - [重要的类型类](#重要的类型类)
-      - [Eq - 相等比较](#eq---相等比较)
-      - [Show - 将值转换为字符串](#show---将值转换为字符串)
-      - [Read - 将字符串转换为指定类型的值](#read---将字符串转换为指定类型的值)
-      - [Ord - 比较顺序](#ord---比较顺序)
-    - [自动派生](#自动派生)
-  - [模块（Module）](#模块module)
-  - [语言扩展](#语言扩展)
-- [标准库](#标准库)
-  - [字符串函数](#字符串函数)
-    - [内置](#内置)
-    - [Data.Char](#datachar)
-  - [数值函数](#数值函数)
-    - [Numeric](#numeric)
-  - [列表函数](#列表函数)
-    - [内置](#内置-1)
-    - [Data.List](#datalist)
-  - [位操作](#位操作)
-  - [对函数的操纵（元函数？）](#对函数的操纵元函数)
-  - [错误、异常处理](#错误异常处理)
-  - [其他函数](#其他函数)
-- [IO](#io-1)
-  - [基本](#基本)
-  - [IO函数](#io函数)
-    - [普通变换](#普通变换)
-    - [命令行处理](#命令行处理)
-    - [标准句柄](#标准句柄)
-    - [输入/输出](#输入输出)
-    - [文件IO](#文件io)
-    - [缓冲区](#缓冲区)
-    - [命令行参数](#命令行参数)
-    - [环境变量](#环境变量)
-    - [目录操作](#目录操作)
-    - [System.FilePath（路径运算，非IO函数）](#systemfilepath路径运算非io函数)
-    - [临时文件](#临时文件)
-- [二进制和高效文件处理](#二进制和高效文件处理)
-- [其他库](#其他库)
-  - [``Parsec``](#parsec)
-  - [``regex-posix``正则表达式](#regex-posix正则表达式)
-  - [``hspec``](#hspec)
-    - [expectations](#expectations)
-    - [异常](#异常)
-    - [浮点数比较](#浮点数比较)
-- [调试Debug](#调试debug)
-- [ghci](#ghci)
-  - [命令](#命令)
-  - [技巧](#技巧)
-- [包管理](#包管理)
-  - [ghc-pkg](#ghc-pkg)
-- [例程](#例程)
-  - [控制台交互框架](#控制台交互框架)
-
-<!-- vim-markdown-toc -->
-
-</details>
-
 ## 学习教程
 
 ### CheatSheet
@@ -131,9 +34,122 @@
 * <http://hoogle.haskell.org/>
 * <http://hackage.haskell.org/>
 
-## 环境搭建
+## 安装
 
-### haskell-ide-engine (hie)
+### MacOS
+
+```sh
+brew install ghc cabal-install
+```
+
+### Windows
+
+通过``stack``安装
+
+<https://docs.haskellstack.org/en/stable/README/> 
+
+### cabal
+
+- 基本使用
+
+  ```haskell
+  cabal update
+  cabal list <模块名称>
+  cabal install <模块名称>
+  ```
+
+- 配置国内源
+  * 执行``cabal update``，待生成``~/.cabal/config``后打断
+  * 在``~/.cabal/config``中加入：
+
+    ```
+    repository mirrors.tuna.tsinghua.edu.cn
+      url: http://mirrors.tuna.tsinghua.edu.cn/hackage
+    ```
+
+### stack
+
+<https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
+
+- 安装
+
+  ```sh
+  curl -sSL https://get.haskellstack.org/ | sh
+  ```
+
+  或者
+
+  ```sh
+  cabal install stack
+  ```
+
+- 配置国内源
+  
+  ``~/.stack/config.yaml``:
+
+  ```yaml
+  package-indices:
+    - name: Tsinghua
+      download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
+      http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
+  ```
+
+  官方建议在配置文件末尾加入：
+
+  ```yaml
+  ###ADD THIS IF YOU LIVE IN CHINA
+  setup-info: "http://mirrors.tuna.tsinghua.edu.cn/stackage/stack-setup.yaml"
+  urls:
+    latest-snapshot: http://mirrors.tuna.tsinghua.edu.cn/stackage/snapshots.json
+    lts-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/lts-haskell/
+    nightly-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/stackage-nightly/
+  package-indices:
+   - name: Tsinghua
+     download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
+     http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
+  ```
+
+- 基本使用
+
+  ```sh
+  stack new my-project
+  cd my-project
+  stack steup
+  stack build
+  stack exec my-project-exe
+  ```
+
+### vim
+
+- makeprg
+
+  ```vim
+  au FileType haskell setlocal makeprg=ghc\ -e\ :q\ %
+  au FileType haskell setlocal errorformat=
+                  \%-G,
+                  \%-Z\ %#,
+                  \%W%f:%l:%c:\ Warning:\ %m,
+                  \%E%f:%l:%c:\ %m,
+                  \%E%>%f:%l:%c:,
+                  \%+C\ \ %#%m,
+                  \%W%>%f:%l:%c:,
+                  \%+C\ \ %#%tarning:\ %m,
+  ```
+
+- [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
+
+- 支持SpaceVim :A命令
+
+  可以在目录下放一个``.project_alt.json``文件，内容如下，在``SpaceVim``中可以用``:A``跳转到单元测试。
+  
+  ```json
+  {
+    "src/*.hs": {"alternate": "test/{}Spec.hs"},
+    "test/*Spec.hs": {"alternate": "src/{}.hs"}
+  }
+  ```
+
+### haskell-ide-engine (hie, lsp server)
 
 从源代码开始搭建
 
@@ -159,6 +175,8 @@
       stack ./install.hs build-doc
       ```
 
+## 日常命令
+
 ### 新建项目
 
 ```sh
@@ -169,149 +187,7 @@ stack build
 stack exec my-project-exe
 ```
 
-### 支持SpaceVim :A命令
-
-可以在目录下放一个``.project_alt.json``文件，内容如下，在``SpaceVim``中可以用``:A``跳转到单元测试。
-
-```json
-{
-  "src/*.hs": {"alternate": "test/{}Spec.hs"},
-  "test/*Spec.hs": {"alternate": "src/{}.hs"}
-}
-```
-
-## 编译
-
-```sh
-ghc --make 程序名
-```
-
-## 安装
-
-* MacOS
-
-  ```sh
-  brew install ghc cabal-install
-  ```
-
-* Windows
-  - 通过``stack``安装
-
-    <https://docs.haskellstack.org/en/stable/README/> 
-
-* cabal
-
-  - 基本使用
-
-    ```haskell
-    cabal update
-    cabal list <模块名称>
-    cabal install <模块名称>
-    ```
-
-  - 配置国内源
-    * 执行``cabal update``，待生成``~/.cabal/config``后打断
-    * 在``~/.cabal/config``中加入：
-
-      ```
-      repository mirrors.tuna.tsinghua.edu.cn
-        url: http://mirrors.tuna.tsinghua.edu.cn/hackage
-      ```
-
-* stack
-
-  <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
-
-  - 安装
-
-    ```sh
-    curl -sSL https://get.haskellstack.org/ | sh
-    ```
-
-    或者
-
-    ```sh
-    cabal install stack
-    ```
-
-  - 配置国内源
-    
-    ``~/.stack/config.yaml``:
-
-    ```yaml
-    package-indices:
-      - name: Tsinghua
-        download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
-        http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
-    ```
-
-    官方建议在配置文件末尾加入：
-
-    ```yaml
-    ###ADD THIS IF YOU LIVE IN CHINA
-    setup-info: "http://mirrors.tuna.tsinghua.edu.cn/stackage/stack-setup.yaml"
-    urls:
-      latest-snapshot: http://mirrors.tuna.tsinghua.edu.cn/stackage/snapshots.json
-      lts-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/lts-haskell/
-      nightly-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/stackage-nightly/
-    package-indices:
-     - name: Tsinghua
-       download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
-       http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
-    ```
-
-  - 基本使用
-
-    ```sh
-    stack new my-project
-    cd my-project
-    stack steup
-    stack build
-    stack exec my-project-exe
-    ```
-
-* vim
-  - makeprg
-
-    ```vim
-    au FileType haskell setlocal makeprg=ghc\ -e\ :q\ %
-    au FileType haskell setlocal errorformat=
-                    \%-G,
-                    \%-Z\ %#,
-                    \%W%f:%l:%c:\ Warning:\ %m,
-                    \%E%f:%l:%c:\ %m,
-                    \%E%>%f:%l:%c:,
-                    \%+C\ \ %#%m,
-                    \%W%>%f:%l:%c:,
-                    \%+C\ \ %#%tarning:\ %m,
-    ```
-
-  - [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
-
-* haskell-ide-engine (lsp server)
-  - 克隆源码
-
-    ```sh
-    git clone https://github.com/haskell/haskell-ide-engine --recurse-submodules
-    cd haskell-ide-engine
-    ```
-
-  - 命令
-
-    ```sh
-    # 查看帮助
-    stack install.hs help
-    # 查看有哪些ghc版本
-    stack install.hs cabal-ghcs
-    ```
-
-  - 安装
-
-    ```sh
-    stack ./install.hs hie-8.6.4
-    ```
-
-## 编译
+### 编译
 
 ```sh
 ghc --make 程序名
@@ -1063,7 +939,7 @@ data Color = Red | Green | Blue
 * ``isPrefixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的前缀
 * ``isInfixOf  :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的一部分
 * ``isSuffixOf :: Eq a => [a] -> [a] -> Bool``：检查第一个列表是不是第二个列表的后缀
-* ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``
+* ``groupBy :: (a -> a -> Bool) -> [a] -> [[a]]``：要求输入列表是排序过的
 * ``tails :: [a] -> [[a]]``：返回输入字符串的所有后缀，以及一个空列表
 
   ```haskell
