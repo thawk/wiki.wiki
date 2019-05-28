@@ -899,6 +899,7 @@ data Color = Red | Green | Blue
 * 列表操作
   - ``(++) :: [a] -> [a] -> [a]``：追加
   - ``concat :: [[a]] -> [a]``：把列表的列表合并为一个列表。每次去掉一层方括号
+  - ``concatMap :: Foldable t => (a -> [b]) -> t a -> [b]``：``map``后再``concat``
   - ``reverse :: [a] -> [a]``
 
 * 逻辑运算
