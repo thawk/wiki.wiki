@@ -150,7 +150,7 @@ zK :: 移动到上个折叠的结束处，打开该折叠，关闭其它折叠
 
 === snippets
 
-输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，用<C-K>在字段间进行跳转: 
+输入下列关键字，按<C-K>展开，展开后有多个可以修改的字段，用<C-K>在字段间进行跳转:
 
 fc :: 生成文件头的Doxygen注释
 once :: 生成include guard
@@ -158,7 +158,7 @@ unittest :: 生成Boost.Test单元测试框架
 
 === 缩写（abbr）
 
-输入下列序列后，会自动展开: 
+输入下列序列后，会自动展开:
 
 /**空格 :: 自动展开为 /** @brief */
 /**回车 :: 自动展开为Doxygen块注释
@@ -242,7 +242,7 @@ Python也安装64位版本。
 
 === 解决E887找不到Python目录的问题
 
-执行``:python print 'hello'``对Python进行测试，如果出现E887错误: 
+执行``:python print 'hello'``对Python进行测试，如果出现E887错误:
 
 ----
 E887: Sorry, this command is disabled, the Python's site module could not be loaded.
@@ -259,7 +259,7 @@ E887: Sorry, this command is disabled, the Python's site module could not be loa
 
 == debug调试
 
-=== 
+===
 === verbose 查看函数调用等详细信息
 
 ==== 启动方法
@@ -288,7 +288,7 @@ vim -V9vimlog file.text
 
 ==== 把verbose信息保存到单独的文件中
 
-可以用``verbosefile``把结果保存在单独的文件中，以便查看: 
+可以用``verbosefile``把结果保存在单独的文件中，以便查看:
 
 [source,vim]
 ----
@@ -443,7 +443,7 @@ pydiction
 +
 http://vim.sourceforge.net/scripts/download_script.php?src_id=2668
 +
-把解压出来的pydiction文件放到$HOME/.vim下，在vimrc中增加: 
+把解压出来的pydiction文件放到$HOME/.vim下，在vimrc中增加:
 +
 ----
 " Python 自动补全功能，用 Ctrl-N 调用
@@ -568,7 +568,7 @@ vim中固定使用solarized的dark模式即可，上述脚本可以通过更换�
 === 使用pathogen管理插件
 
 可以用 ~/.vim/update_bundles script 来管理插件的升级。
-https://gist.github.com/570398 
+https://gist.github.com/570398
 
 vim-scripts.org上有vim.org上所有插件的git库。
 http://vim-scripts.org/index.html
@@ -588,7 +588,7 @@ lightline.vim
 
 === 参考配置
 
-* http://nootn.com/blog/Tool/22/ 
+* http://nootn.com/blog/Tool/22/
 +
 neocomplcache/mark.vim
 
@@ -771,7 +771,7 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ** ``[SPC]tt``: 打开Tab Manager
 ** ``Ctrl-x``: 交换窗口内容
 ** ``<Leader>qr``+``:``/``/``/``?``: 打开命令行历史/搜索历史
-** ``[SPC]wc``: Distraction-free reading 
+** ``[SPC]wc``: Distraction-free reading
 ** ``[SPC]wr``: 轮换窗口
 ** ``[SPC]wW``: 选择窗口
 
@@ -810,6 +810,7 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ** ``[SPC]jl``: 跳到行
 
 * 书签Bookmark
+** ``[SPC]fb``: 列出所有书签
 ** ``ma``: 列出所有书签
 ** ``mm``: Toggle当前行书签
 ** ``mn``: 下一书签
@@ -831,6 +832,22 @@ iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ** ``<Leader>fl``: Location list
 ** ``<Leader>fq``: quickfix
 ** ``<Leader>q`` + ``c``/``l``/``n``/``p``: quickfix下的操作
+
+* File tree
+** 打开file tree
+*** ``[SPC]fo``: 在file tree中定位当前文件
+*** ``[SPC]ft``: Toggle file tree
+*** ``[SPC]fT``: Show file tree
+** 在file tree中
++
+[cols="2*", options="header"]
+|===
+| Key Bindings | Descriptions
+| l / <Enter>  | open file in one window
+| sg           | open file in an vertically split window
+| sv           | open file in an horizontally split window
+|===
+
 
 * 其他插件
 ** ``<Leader>t``: table mode相关快捷键
