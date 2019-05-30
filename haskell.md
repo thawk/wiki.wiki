@@ -1296,9 +1296,15 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
   - ``letter``
   - ``digit``
 
-### ``regex-posix``正则表达式
+### 正则表达式
+
+#### 实现
+
+##### ``regex-posix``
 
 其中一种正则表达式实现。其他实现也暴露相同的接口。
+
+根据Haskell的[Wiki](https://wiki.haskell.org/Regex_Posix)，这个库依赖libc的实现，在一些平台上有Bug。
 
 * 安装
 
@@ -1310,9 +1316,21 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
   stack install regex-posix
   ```
   
-* ``haskell
-  Text.Regex.Posix
+* 包
+
+  ```haskell
+  import Text.Regex.Posix
   ```
+
+##### ``regex-tdfa``
+
+```haskell
+import Text.Regex.TDFA
+```
+
+纯Haskell实现，不支持``find-and-replace``
+
+#### 使用
 
 * ``=~``
   
@@ -1342,6 +1360,18 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
       ```haskell
       getAllMatches  ("i foobarbar a quux" =~ pat) :: [(Int,Int)]
       ```
+
+* 自己实现``replace``功能
+
+  ```haskell
+  replaceAll :: Regex -> (String -> String) -> String -> String
+  replaceAll re f s = start end
+    where (_, end, start) = foldl' go (0, s, id) $ getAllMatches $ match re s
+          go (ind,read,write) (off,len) =
+              let (skip, start) = splitAt (off - ind) read 
+                  (matched, remaining) = splitAt len start 
+              in (off + len, remaining, write . (skip++) . (f matched ++))
+  ```
 
 ### ``hspec``
 
