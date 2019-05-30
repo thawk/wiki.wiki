@@ -676,7 +676,7 @@ suffixes [] = []
 * <https://wiki.haskell.org/Seq>
 * 严格求值（``strict``）指非惰性求值
 * ``seq :: a -> t -> t``：强迫（force）求值传入的第一个参数，然后返回第二个参数
-  - ``foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
+  - ``Data.List.foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
 
 	```haskell
 	foldl' _ zero [] = zero
@@ -1330,9 +1330,19 @@ import Text.Regex.TDFA
 
 纯Haskell实现，不支持``find-and-replace``
 
+```haskell
+{-# LANGUAGE QuasiQuotes #-}
+
+import Text.RawString.QQ
+import Text.Regex.TDFA
+
+λ> "2 * (3 + 1) / 4" =~ [r|\([^)]+\)|] :: String
+>>> "(3 + 1)"
+```
+
 #### 使用
 
-* ``=~``
+* ``=~``：non-monadic
   
   - ``=~``操作符的参数和返回值都使用了类型类
 
@@ -1361,17 +1371,92 @@ import Text.Regex.TDFA
       getAllMatches  ("i foobarbar a quux" =~ pat) :: [(Int,Int)]
       ```
 
-* 自己实现``replace``功能
+    * 其他（https://github.com/erantapaa/haskell-regexp-examples/blob/master/RegexExamples.hs）
+
+      ```haskell
+      -- all matches, all captures, returns offset and length
+      str =~ regex :: [MatchArray]
+      getAllMatches $ match regex str :: [MatchArray]
+
+      -- all matches, all captures, returns text, offset and length
+      str =~ regex :: [MatchText String]
+
+      -- all matches, all captures, returns offset and length
+      getAllMatches $ str =~ regex :: Array Int MatchArray
+      ```
+
+* ``=~~``：monadic, uses fail on lack of match
+
+* 自己实现``replaceAll``功能
 
   ```haskell
-  replaceAll :: Regex -> (String -> String) -> String -> String
+  {-# LANGUAGE FlexibleContexts #-}
+
+  import Text.Regex.Base
+  import Data.List ( foldl' )
+
+  replaceAll :: RegexLike r String => r -> (String -> String) -> String -> String
   replaceAll re f s = start end
-    where (_, end, start) = foldl' go (0, s, id) $ getAllMatches $ match re s
+    where (_, end, start) = foldl' go (0, s, id) $ (getAllMatches $ match re s :: [(Int, Int)])
           go (ind,read,write) (off,len) =
-              let (skip, start) = splitAt (off - ind) read 
-                  (matched, remaining) = splitAt len start 
-              in (off + len, remaining, write . (skip++) . (f matched ++))
+            let (skip, start) = splitAt (off - ind) read
+                (matched, remaining) = splitAt len start
+             in (off + len, remaining, write . (skip++) . (f matched ++))
   ```
+
+  ```haskell
+  import Text.Regex.TDFA
+  import Data.List ( foldl' )
+  import Data.Array ( (!) )
+
+  replaceAll :: String -> (MatchArray -> String) -> String -> String
+  replaceAll re f s = start end
+    where (_, end, start) = foldl' go (0, s, id) (s =~ re :: [MatchArray])
+          go :: (Int,String,String->String) -> MatchArray -> (Int,String,String->String)
+          go (ind,read,write) ma =
+            let (off,len) = ma!0
+                (skip, start) = splitAt (off - ind) read
+                (matched, remaining) = splitAt len start
+             in (off + len, remaining, write . (skip++) . (f ma ++))
+  ```
+
+* raw-strings-qq：方便写regex，不需要转移``\``
+
+  ```haskell
+  {-# LANGUAGE QuasiQuotes #-}
+
+  module Main
+         where
+
+  import Text.Regex.Posix
+  import Text.RawString.QQ
+
+  haystack :: String
+  haystack = "My e-mail address is user@example.com"
+
+  needle :: String
+  needle = [r|\w+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}|]
+
+  multiline :: String
+  multiline = [r|<HTML>
+  <HEAD>
+  <TITLE>Auto-generated html formated source</TITLE>
+  <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+  </HEAD>
+  <BODY LINK="#0000ff" VLINK="#800080" BGCOLOR="#ffffff">
+  <P> </P>
+  <PRE>|]
+
+  main :: IO ()
+  main = do
+    print multiline
+    print ""
+    print $ ((haystack =~ needle) :: String)
+  ```
+
+#### 参考样例
+
+* http://pleac.sourceforge.net/pleac_haskell/patternmatching.html
 
 ### ``hspec``
 
