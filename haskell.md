@@ -1158,6 +1158,14 @@ import System.IO
   - ``data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode``
 
 * ``hClose :: Handle -> IO ()``
+  - 例子
+
+    ```haskell
+    main = do inFile <- openFile "foo" ReadMode
+              contents <- hGetContents inFile
+              putStr contents
+              hClose inFile
+    ```
 
 * ``hTell :: Handle -> IO Integer``
 
@@ -1251,6 +1259,56 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 * ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
 * ``System.Directory.getTemporaryDirectory :: IO FilePath``
 
+### UTF-8支持
+
+#### System.IO
+
+```haskell
+import System.IO
+
+main = do
+    inputHandle <- openFile "input.txt" ReadMode 
+    hSetEncoding inputHandle utf8
+    theInput <- hGetContents inputHandle
+
+    outputHandle <- openFile "output.txt" WriteMode
+    hSetEncoding outputHandle utf8
+    hPutStr outputHandle (unlist . proc . lines $ theInput)
+
+    hClose inputHandle
+    hClose outputHandle
+```
+
+#### Encoding
+
+使用``encoding``包
+
+* 读取``UTF-8``文件
+
+  ```haskell
+  import Prelude hiding (getContents,putStr)
+  import System.IO.Encoding
+  import Data.Encoding.UTF8
+  
+  main = do
+    let ?enc = UTF8
+    str <- getContents
+    putStr str
+  ```
+  
+* 使用系统当前编码
+  
+  ```haskell
+  import Prelude hiding (getContents,putStr)
+  import System.IO.Encoding
+  
+  main = do
+    e <- getSystemEncoding
+    let ?enc = e
+    str <- getContents
+    putStr str     
+  ```
+
 ## 二进制和高效文件处理
 
 * ``Data.ByteString.ByteString``：将文本或二进制数据用数组表示
@@ -1273,6 +1331,49 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 * ``pack :: ByteString -> [Word8]``
 
 * ``split :: Word8 -> ByteString -> [ByteString]``
+
+### ByteString的各种转换
+
+UTF8相关类在``utf8-string``包中。
+
+```haskell
+import Data.ByteString.Lazy as BL
+import Data.ByteString as BS
+import Data.Text as TS
+import Data.Text.Lazy as TL
+import Data.ByteString.Lazy.UTF8 as BLU
+import Data.ByteString.UTF8 as BSU
+import Data.Text.Encoding as TSE
+import Data.Text.Lazy.Encoding as TLE
+
+-- String <-> ByteString
+
+BLU.toString   :: BL.ByteString -> String
+BLU.fromString :: String -> BL.ByteString
+BSU.toString   :: BS.ByteString -> String
+BSU.fromString :: String -> BS.ByteString
+
+-- String <-> Text
+
+TL.unpack :: TL.Text -> String
+TL.pack   :: String -> TL.Text
+TS.unpack :: TS.Text -> String
+TS.pack   :: String -> TS.Text
+
+-- ByteString <-> Text
+
+TLE.encodeUtf8 :: TL.Text -> BL.ByteString
+TLE.decodeUtf8 :: BL.ByteString -> TL.Text
+TSE.encodeUtf8 :: TS.Text -> BS.ByteString
+TSE.decodeUtf8 :: BS.ByteString -> TS.Text
+
+-- Lazy <-> Strict
+
+BL.fromStrict :: BS.ByteString -> BL.ByteString
+BL.toStrict   :: BL.ByteString -> BS.ByteString
+TL.fromStrict :: TS.Text -> TL.Text
+TL.toStrict   :: TL.Text -> TS.Text
+```
 
 ## 其他库
 
