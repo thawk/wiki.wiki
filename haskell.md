@@ -425,6 +425,8 @@ ghc --make 程序名
   - ``Nothing``
   - ``Just``
 
+  可以使用``fromMaybe :: a -> Maybe a -> a``简化提取操作
+
 * ``Ordering``
   - ``LT``
   - ``EQ``
@@ -962,6 +964,35 @@ data Color = Red | Green | Blue
   ```haskell
   >>> intercalate ", " ["Lorem", "ipsum", "dolor"]
   "Lorem, ipsum, dolor"
+  ```
+
+### 其他数据结构
+
+#### Data.Vector
+
+#### Data.Map
+
+```haskell
+import qualified Data.Map.Strict as Map
+```
+
+```haskell
+import qualified Data.Map.Lazy as Map
+```
+
+##### 构造
+
+* ``empty :: Map k a``
+* ``singleton :: k -> a -> Map k a``
+* ``fromSet :: (k -> a) -> Set k -> Map k a``
+* ``fromList :: Ord k => [(k, a)] -> Map k a``
+
+  有相同key的元素，保留最后一个
+
+* ``fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a``
+  
+  ```haskell
+  fromListWith (++) [(5,"a"), (5,"b"), (3,"b"), (3,"a"), (5,"a")] == fromList [(3, "ab"), (5, "aba")]
   ```
 
 ### 位操作
