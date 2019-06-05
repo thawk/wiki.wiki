@@ -17,3 +17,10 @@
 
 * https://github.com/github/semantic
 
+## 安全
+
+### EncFS4Win
+
+* https://encfs.win/
+* https://github.com/jetwhiz/encfs4win
+
