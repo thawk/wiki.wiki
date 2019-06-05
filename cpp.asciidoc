@@ -9,6 +9,19 @@
 
 toc::[]
 
+== 语言
+
+=== 右值引用 Rvalue reference
+
+* Herb Sutter's Back to the Basics! Essentials of Modern C++ presentation at CppCon 
+  - https://github.com/CppCon/CppCon2014/blob/master/Presentations/Back%20to%20the%20Basics!%20Essentials%20of%20Modern%20C%2B%2B%20Style/Back%20to%20the%20Basics!%20Essentials%20of%20Modern%20C%2B%2B%20Style%20-%20Herb%20Sutter%20-%20CppCon%202014.pdf
+  - http://www.youtube.com/watch?v=xnqTKD8uD64
+
+* https://channel9.msdn.com/Events/GoingNative/2013
+
+* 如果需要保存一份拷贝，可以使用传值参数，在函数中通过``std::move``移动到内部成员中。这样，调用者可以自由决定是否通过``std::move``放弃参数的所有权
+
+https://stackoverflow.com/questions/7592630/is-pass-by-value-a-reasonable-default-in-c11
 == compiler/linker
 
 .g++
