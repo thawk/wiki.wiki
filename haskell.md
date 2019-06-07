@@ -427,6 +427,8 @@ ghc --make 程序名
 
   可以使用``fromMaybe :: a -> Maybe a -> a``简化提取操作
 
+  ``fromJust :: Maybe a -> a``
+
 * ``Ordering``
   - ``LT``
   - ``EQ``
@@ -972,6 +974,8 @@ data Color = Red | Green | Blue
 
 #### Data.Map
 
+在``containers``包中。
+
 ```haskell
 import qualified Data.Map.Strict as Map
 ```
@@ -994,6 +998,17 @@ import qualified Data.Map.Lazy as Map
   ```haskell
   fromListWith (++) [(5,"a"), (5,"b"), (3,"b"), (3,"a"), (5,"a")] == fromList [(3, "ab"), (5, "aba")]
   ```
+
+##### 查询
+
+* ``member :: Ord k => k -> Map k a -> Bool``
+* ``notMember :: Ord k => k -> Map k a -> Bool``
+* ``lookup :: Ord k => k -> Map k a -> Maybe a``
+* ``findWithDefault :: Ord k => a -> k -> Map k a -> a``
+* ``lookupLT, lookupGT, lookupLE, lookupGE :: Ord k => k -> Map k v -> Maybe (k, v)``
+
+
+
 
 ### 位操作
 
