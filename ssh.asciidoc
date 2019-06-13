@@ -47,6 +47,16 @@ ssh-copy-id [-i [identity_file]] server
 
 NOTE: identity_file缺省是~/.ssh/identity.pub
 
+== 使用socks代理
+
+----
+Host example.com
+    User username
+    Port 22
+    IdentityFile ~/.ssh/id_rsa
+    DynamicForward 8080
+----
+
 == 用keychain管理私钥
 
 NOTE: 可以用pam_ssh，就不需要keychain了
