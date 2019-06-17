@@ -10,6 +10,10 @@ toc::[]
 
 == 常用热键和命令
 
+=== 不常用但有用的快捷键
+
+``g_CTRL-A``: 选择多行，会把带数字的行，每行依次增加1/2/3/4等，可以方便地生成数字序列
+
 === 普通模式热键
 
 ==== VIM缺省热键
@@ -163,6 +167,124 @@ unittest :: 生成Boost.Test单元测试框架
 /**空格 :: 自动展开为 /** @brief */
 /**回车 :: 自动展开为Doxygen块注释
 /**< ::  自动展开为 /**< @brief */
+
+== SpaceVim
+
+* <https://spacevim.org>
+
+=== 可能有用的配置选项
+
+在``init.toml``的``[options]``中设置。
+
+* ``windows_leader``: 指定Window快捷键前缀。缺省为``s``，设为空串禁用此快捷键
+* ``enable_language_specific_leader``: 逗号``,``作为语言特定快捷键前缀。缺省为``1``，即启用
+* ``windows_smartclose``: 智能关闭缓冲区的按键。缺省为``q``，覆盖了原有记录宏的功能。空串禁用。
++
+``<Leader>qr``为原来``q``的功能
+* ``disabled_plugins``: 禁用部分插件
++
+[source,toml]
+----
+[options]
+    disabled_plugins = ["neomake.vim"]
+----
+* ``enable_guicolors``: 是否使用``true color``。如果终端不支持真彩色，设为``false``
+
+=== 不常用但有用的快捷键
+
+* 工具
+** ``<Leader>qr``: 录制宏（原来的``q``）
+
+* 切换开关
+** ``[SPC]tm``: 切换状态栏上的不同元素
+
+* 窗口管理
+** ``<F2>``: 打开Tagbar
+** ``<F3>``: 打开VimFiler
+** ``[SPC]tt``: 打开Tab Manager
+** ``Ctrl-x``: 交换窗口内容
+** ``<Leader>qr``+``:``/``/``/``?``: 打开命令行历史/搜索历史
+** ``[SPC]wc``: Distraction-free reading
+** ``[SPC]wr``: 轮换窗口
+** ``[SPC]wW``: 选择窗口
+
+* 缓冲区
+** ``[SPC]fW``: 以``root``身份写文件。需要启用``sudo``层
+** ``<Leader>+``: 下一窗口
+** ``<Leader>-``: 上一窗口
+** ``[SPC]bw``: 切换只读模式
+** ``]f`` / ``[f``: 打开目录中下一个文件/上一个文件
+** ``[SPC]bN`` + ``h/j/k/l``: 在当前窗口4个方向创建新空白缓冲区
+** ``[SPC]bNn``: 在当前窗口创建新空白缓冲区
+
+* 编辑
+** ``,[SPC]``: 去掉所有行尾空格
+** ``[[SPC]`` / ``][SPC]``: 上/下加空行
+** ``[e`` / ``]e``: 把当前行上移/下移
+** ``[SPC]jk``: 自动缩进下一行(``j==``)
+** ``[SPC]jn``: 在当前位置拆成两行(光标移到下一行)
+** ``[SPC]jo``: 在当前位置拆成两行(光标留在当前行)
+** ``[SPC]js`` / ``[SPC]jS``: 在当前位置把字符串拆成两个字符串。``[SPC]jS``添加换行
+
+* 剪贴板
+** ``<Leader>y``: 拷贝选中内容到系统剪贴板(``"+y``)
+** ``<Leader>p``: 从系统剪贴板粘贴(``"+p``)
+** ``<Leader>P``: 在当前字符前粘贴系统剪贴板内容
+** ``gp``: 选择最后粘贴的内容
+** ``[SPC]bY``: 拷贝整个缓冲区的内容到系统剪贴板
+** ``[SPC]fy``: 将当前文件的绝对路径拷贝到系统剪贴板
+
+* 跳转
+** ``[SPC]jf``: 向前跳（原生``C-I``）
+** ``[SPC]jb``: 向后跳（原生``C-O``）
+** ``[SPC]jj``: EasyMotion跳到单个字符
+** ``[SPC]jJ``: EasyMotion跳到两个字符
+** ``[SPC]jw``: EasyMotion跳到Word
+** ``[SPC]jl``: 跳到行
+
+* 书签Bookmark
+** ``[SPC]fb``: 列出所有书签
+** ``ma``: 列出所有书签
+** ``mm``: Toggle当前行书签
+** ``mn``: 下一书签
+** ``mp``: 上一书签
+** ``mi``: Annotate
+
+* 帮助
+** ``<Leader>f[SPC]``: 显示快捷键列表
+** ``<Leader>fp``: 显示插件列表
+** ``[SPC]hl``: 显示插件列表
+
+* Unite相关
+** ``<Leader>fe``: 列出各``registers``的内容
+** ``<Leader>fh``: 列出剪贴板历史
+** ``<Leader>fr``: Resume
+** ``<Leader>fj``: Jump
+
+* Location/Quickfix
+** ``<Leader>fl``: Location list
+** ``<Leader>fq``: quickfix
+** ``<Leader>q`` + ``c``/``l``/``n``/``p``: quickfix下的操作
+
+* File tree
+** 打开file tree
+*** ``[SPC]fo``: 在file tree中定位当前文件
+*** ``[SPC]ft``: Toggle file tree
+*** ``[SPC]fT``: Show file tree
+** 在file tree中
++
+[cols="2*", options="header"]
+|===
+| Key Bindings | Descriptions
+| l / <Enter>  | open file in one window
+| sg           | open file in an vertically split window
+| sv           | open file in an horizontally split window
+|===
+
+
+* 其他插件
+** ``<Leader>t``: table mode相关快捷键
+
 
 == Google编码规范
 
@@ -734,122 +856,4 @@ getfontname()
 ----
 iconv(nr2char(0xe0b0, 1), "utf-8", &encoding)
 ----
-
-== SpaceVim
-
-* <https://spacevim.org>
-
-=== 可能有用的配置选项
-
-在``init.toml``的``[options]``中设置。
-
-* ``windows_leader``: 指定Window快捷键前缀。缺省为``s``，设为空串禁用此快捷键
-* ``enable_language_specific_leader``: 逗号``,``作为语言特定快捷键前缀。缺省为``1``，即启用
-* ``windows_smartclose``: 智能关闭缓冲区的按键。缺省为``q``，覆盖了原有记录宏的功能。空串禁用。
-+
-``<Leader>qr``为原来``q``的功能
-* ``disabled_plugins``: 禁用部分插件
-+
-[source,toml]
-----
-[options]
-    disabled_plugins = ["neomake.vim"]
-----
-* ``enable_guicolors``: 是否使用``true color``。如果终端不支持真彩色，设为``false``
-
-=== 不常用但有用的快捷键
-
-* 工具
-** ``<Leader>qr``: 录制宏（原来的``q``）
-
-* 切换开关
-** ``[SPC]tm``: 切换状态栏上的不同元素
-
-* 窗口管理
-** ``<F2>``: 打开Tagbar
-** ``<F3>``: 打开VimFiler
-** ``[SPC]tt``: 打开Tab Manager
-** ``Ctrl-x``: 交换窗口内容
-** ``<Leader>qr``+``:``/``/``/``?``: 打开命令行历史/搜索历史
-** ``[SPC]wc``: Distraction-free reading
-** ``[SPC]wr``: 轮换窗口
-** ``[SPC]wW``: 选择窗口
-
-* 缓冲区
-** ``[SPC]fW``: 以``root``身份写文件。需要启用``sudo``层
-** ``<Leader>+``: 下一窗口
-** ``<Leader>-``: 上一窗口
-** ``[SPC]bw``: 切换只读模式
-** ``]f`` / ``[f``: 打开目录中下一个文件/上一个文件
-** ``[SPC]bN`` + ``h/j/k/l``: 在当前窗口4个方向创建新空白缓冲区
-** ``[SPC]bNn``: 在当前窗口创建新空白缓冲区
-
-* 编辑
-** ``,[SPC]``: 去掉所有行尾空格
-** ``[[SPC]`` / ``][SPC]``: 上/下加空行
-** ``[e`` / ``]e``: 把当前行上移/下移
-** ``[SPC]jk``: 自动缩进下一行(``j==``)
-** ``[SPC]jn``: 在当前位置拆成两行(光标移到下一行)
-** ``[SPC]jo``: 在当前位置拆成两行(光标留在当前行)
-** ``[SPC]js`` / ``[SPC]jS``: 在当前位置把字符串拆成两个字符串。``[SPC]jS``添加换行
-
-* 剪贴板
-** ``<Leader>y``: 拷贝选中内容到系统剪贴板(``"+y``)
-** ``<Leader>p``: 从系统剪贴板粘贴(``"+p``)
-** ``<Leader>P``: 在当前字符前粘贴系统剪贴板内容
-** ``gp``: 选择最后粘贴的内容
-** ``[SPC]bY``: 拷贝整个缓冲区的内容到系统剪贴板
-** ``[SPC]fy``: 将当前文件的绝对路径拷贝到系统剪贴板
-
-* 跳转
-** ``[SPC]jf``: 向前跳（原生``C-I``）
-** ``[SPC]jb``: 向后跳（原生``C-O``）
-** ``[SPC]jj``: EasyMotion跳到单个字符
-** ``[SPC]jJ``: EasyMotion跳到两个字符
-** ``[SPC]jw``: EasyMotion跳到Word
-** ``[SPC]jl``: 跳到行
-
-* 书签Bookmark
-** ``[SPC]fb``: 列出所有书签
-** ``ma``: 列出所有书签
-** ``mm``: Toggle当前行书签
-** ``mn``: 下一书签
-** ``mp``: 上一书签
-** ``mi``: Annotate
-
-* 帮助
-** ``<Leader>f[SPC]``: 显示快捷键列表
-** ``<Leader>fp``: 显示插件列表
-** ``[SPC]hl``: 显示插件列表
-
-* Unite相关
-** ``<Leader>fe``: 列出各``registers``的内容
-** ``<Leader>fh``: 列出剪贴板历史
-** ``<Leader>fr``: Resume
-** ``<Leader>fj``: Jump
-
-* Location/Quickfix
-** ``<Leader>fl``: Location list
-** ``<Leader>fq``: quickfix
-** ``<Leader>q`` + ``c``/``l``/``n``/``p``: quickfix下的操作
-
-* File tree
-** 打开file tree
-*** ``[SPC]fo``: 在file tree中定位当前文件
-*** ``[SPC]ft``: Toggle file tree
-*** ``[SPC]fT``: Show file tree
-** 在file tree中
-+
-[cols="2*", options="header"]
-|===
-| Key Bindings | Descriptions
-| l / <Enter>  | open file in one window
-| sg           | open file in an vertically split window
-| sv           | open file in an horizontally split window
-|===
-
-
-* 其他插件
-** ``<Leader>t``: table mode相关快捷键
-
 
