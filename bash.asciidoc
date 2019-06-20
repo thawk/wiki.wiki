@@ -9,6 +9,8 @@
 
 toc::[]
 
+* https://github.com/dylanaraps/pure-bash-bible
+
 == bash基本用法
 
 === 防止意外按Ctrl-D退出shell
@@ -116,7 +118,7 @@ ar1=('g h c' abc def 123)
 ar2=('1 2 3' ABC ghc DEF)
 ar3=('-x' '! & ?' $'a test\nsentence' $'another test\nsentence\n.' a64bitapp a32bitapp)
 
-printf "%s\n" "${#ar1[@]}" "${#ar2[@]}" "${#ar3[@]}"  
+printf "%s\n" "${#ar1[@]}" "${#ar2[@]}" "${#ar3[@]}"
 
 
 # ar3
@@ -151,8 +153,8 @@ ar4=( $(printf "%s\n\000" "${ar1[@]}" "${ar2[@]}" "${ar3[@]}" | tr '\n' ' ' | tr
 ar4=( $(printf "%s\000\n" "${ar1[@]}" "${ar2[@]}" "${ar3[@]}" | sed -e :a -e '$!N; s/\n/NEWLINE/g; ta' | tr '\000' '\n' | sed -e 's/^NEWLINE//' | sort) )
 
 
-printf "%s\n" "${#ar4[@]}"  
-printf "%s\n" "${ar4[@]}" | nl  
+printf "%s\n" "${#ar4[@]}"
+printf "%s\n" "${ar4[@]}" | nl
 
 for ((i=0; i < "${#ar4[@]}"; i++)); do echo ${ar4[$i]//NEWLINE/\\n}; done | nl
 for ((i=0; i < "${#ar4[@]}"; i++)); do echo -e ${ar4[$i]//NEWLINE/\\n}; done | nl
@@ -233,8 +235,8 @@ done
 [source,sh]
 ----
 a=( a b c d e f g )
-b=( a c e g z ) 
-c=( $(comm -23 <( printf "%s\n" "${a[@]}" ) <( printf "%s\n" "${b[@]}") ) ) 
+b=( a c e g z )
+c=( $(comm -23 <( printf "%s\n" "${a[@]}" ) <( printf "%s\n" "${b[@]}") ) )
 ----
 
 === 判断一个key是否在数组中（普通数组或关联数组均可）
@@ -279,6 +281,180 @@ function join_by { local IFS="$1"; shift; echo "$*"; }
 ----
 function join_by { local d=$1; shift; echo -n "$1"; shift; printf "%s" "${@/#/$d}"; }
 ----
+
+=== cycle
+
+[source,sh]
+----
+arr=(a b c d)
+
+cycle() {
+    printf '%s ' "${arr[${i:=0}]}"
+    ((i=i>=${#arr[@]}-1?0:++i))
+}
+----
+
+== 技巧
+
+=== ``:``与``$_``
+
+内置命令``:``只是把参数展开，不执行任何操作，永远返回``0``。可用于展开参数。
+
+``$_`` 得到最后一个命令的参数。可以与 ``:`` 命令一起使用。
+
+如下面的脚本用``:``代替临时变量：
+
+[source,sh]
+----
+trim_string() {
+    # Usage: trim_string "   example   string    "
+    : "${1#"${1%%[![:space:]]*}"}"
+    : "${_%"${_##*[![:space:]]}"}"
+    printf '%s\n' "$_"
+}
+----
+
+=== ANSI转义序列
+
+==== 文本颜色
+
+[cols="3*", options="header,autowidth"]
+|===
+| 转义序列                 | 功能                                    | 取值
+| ``\e[38;5;<NUM>m``       | Set text foreground color.              | 0-255
+| ``\e[48;5;<NUM>m``       | Set text background color.              | 0-255
+| ``\e[38;2;<R>;<G>;<B>m`` | Set text foreground color to RGB color. | R, G, B
+| ``\e[48;2;<R>;<G>;<B>m`` | Set text background color to RGB color. | R, G, B
+|===
+
+NOTE: Sequences requiring RGB values only work in True-Color Terminal Emulators.
+
+==== 文本属性
+
+[cols="2*", options="header,autowidth"]
+|===
+| 转义序列  | 功能
+| ``\e[m``  | Reset text formatting and colors.
+| ``\e[1m`` | Bold text.
+| ``\e[2m`` | Faint text.
+| ``\e[3m`` | Italic text.
+| ``\e[4m`` | Underline text.
+| ``\e[5m`` | Slow blink.
+| ``\e[7m`` | Swap foreground and background colors.
+|===
+
+==== 光标移动
+
+[cols="3*", options="header,autowidth"]
+|===
+| 转义序列                | 功能                                | 取值
+| ``\e[<LINE>;<COLUMN>H`` | Move cursor to absolute position.   | line, column
+| ``\e[H``                | Move cursor to home position (0,0). |
+| ``\e[<NUM>A``           | Move cursor up N lines.             | num
+| ``\e[<NUM>B``           | Move cursor down N lines.           | num
+| ``\e[<NUM>C``           | Move cursor right N columns.        | num
+| ``\e[<NUM>D``           | Move cursor left N columns.         | num
+| ``\e[s``                | Save cursor position.               |
+| ``\e[u``                | Restore cursor position.            |
+|===
+
+==== 删除文本
+
+[cols="2*", options="header,autowidth"]
+|===
+| 转义序列      | 功能
+| ``\e[K``      | Erase from cursor position to end of line.
+| ``\e[1K``     | Erase from cursor position to start of line.
+| ``\e[2K``     | Erase the entire current line.
+| ``\e[J``      | Erase from the current line to the bottom of the screen.
+| ``\e[1J``     | Erase from the current line to the top of the screen.
+| ``\e[2J``     | Clear the screen.
+| ``\e[2J\e[H`` | Clear the screen and move cursor to 0,0.
+|===
+
+=== 变量展开（Expansion）
+
+==== 缺省值（Default Value）
+
+[cols="2*", options="header,autowidth"]
+|===
+| 参数             | 效果
+| `${VAR:-STRING}` | **返回缺省值**。If `VAR` is empty or unset, use `STRING` as its value.
+| `${VAR-STRING}`  | If `VAR` is unset, use `STRING` as its value.
+| `${VAR:=STRING}` | **赋予缺省值**。If `VAR` is empty or unset, set the value of `VAR` to `STRING`.
+| `${VAR=STRING}`  | If `VAR` is unset, set the value of `VAR` to `STRING`.
+| `${VAR:+STRING}` | **返回替换值**。If `VAR` is not empty, use `STRING` as its value.
+| `${VAR+STRING}`  | If `VAR` is set, use `STRING` as its value.
+| `${VAR:?STRING}` | **空值报错**。Display an error if empty or unset.
+| `${VAR?STRING}`  | **不存在报错**。Display an error if unset.
+|===
+
+* 如在以冒号"``:``"分隔的列表追加项目：
++
+[source,sh]
+----
+V=${V:+${V}:}new_V
+----
+
+==== 变量替换（Replacement）
+
+[cols="2*", options="header,autowidth"]
+|===
+| 参数                      | 效果
+| `${VAR#PATTERN}`          | Remove shortest match of pattern from start of string.
+| `${VAR##PATTERN}`         | Remove longest match of pattern from start of string.
+| `${VAR%PATTERN}`          | Remove shortest match of pattern from end of string.
+| `${VAR%%PATTERN}`         | Remove longest match of pattern from end of string.
+| `${VAR/PATTERN/REPLACE}`  | Replace first match with string.
+| `${VAR//PATTERN/REPLACE}` | Replace all matches with string.
+| `${VAR/PATTERN}`          | Remove first match.
+| `${VAR//PATTERN}`         | Remove all matches.
+|===
+
+==== 变量长度（Length）
+
+[cols="2*", options="header,autowidth"]
+|===
+| 参数         | 效果
+| `${#VAR}`    | Length of var in characters.
+| `${#ARR[@]}` | Length of array in elements.
+|===
+
+==== 变量展开（Expansion）
+
+[cols="2*", options="header,autowidth"]
+|===
+| 参数                    | 效果
+| `${VAR:OFFSET}`         | Remove first `N` chars from variable.
+| `${VAR:OFFSET:LENGTH}`  | Get substring from `N` character to `N` character. <br> (`${VAR:10:10}`: Get sub-string from char `10` to char `20`)
+| `${VAR::OFFSET}`        | Get first `N` chars from variable.
+| `${VAR::-OFFSET}`       | Remove last `N` chars from variable.
+| `${VAR:-OFFSET}`        | Get last `N` chars from variable.
+| `${VAR:OFFSET:-OFFSET}` | Cut first `N` chars and last `N` chars. `bash 4.2+`
+|===
+
+==== 调整大小写（Case Modification）
+
+[cols="3*", options="header,autowidth"]
+|===
+| 参数       | 效果                             | CAVEAT
+| `${VAR^}`  | Uppercase first character.       | `bash 4+`
+| `${VAR^^}` | Uppercase all characters.        | `bash 4+`
+| `${VAR,}`  | Lowercase first character.       | `bash 4+`
+| `${VAR,,}` | Lowercase all characters.        | `bash 4+`
+| `${VAR~}`  | Reverse case of first character. | `bash 4+`
+| `${VAR~~}` | Reverse case of all characters.  | `bash 4+`
+|===
+
+==== 间接引用（Indirection）
+
+[cols="2*", options="header,autowidth"]
+|===
+| 参数       | 效果
+| `${!VAR}`  | Access a variable based on the value of `VAR`.
+| `${!VAR*}` | Expand to `IFS` separated list of variable names starting with `VAR`.
+| `${!VAR@}` | Expand to `IFS` separated list of variable names starting with `VAR`. If double-quoted, each variable name expands to a separate word.
+|===
 
 == 常用例程
 
@@ -394,7 +570,7 @@ cfg.parser () {
 #   [sec2]
 #   var2='something'
 cfg.parser 'myfile.ini'
- 
+
 # enable section called 'sec2' (in the file [sec2]) for reading
 cfg.section.sec2
 
@@ -636,7 +812,7 @@ case "$(uname -s)" in
      ;;
 
    *)
-     echo 'other OS (or missing cases for above OSs)' 
+     echo 'other OS (or missing cases for above OSs)'
      ;;
 esac
 ----
@@ -694,6 +870,17 @@ type [-tpa] name
 -t:: 显示name的类型：file/alias/builtin
 -p:: 如果后面接的name为命令，会显示完整文件名或显示为内置命令
 -a:: 在PATH变量定义的路径中，列出所有含有name的命令，包含alias
+
+==== 判断一个程序是否在PATH中
+
+三种方法之一都可以
+
+[source,sh]
+----
+type -p executable_name &>/dev/null
+hash executable_name &>/dev/null
+command -v executable_name &>/dev/null
+----
 
 ==== 判断目前的SHELL嵌套层次
 
@@ -839,6 +1026,18 @@ openssl zlib -d -in /tmp/data
 [source,sh]
 ----
 echo -e ${PATH//:/\\n} | sed "s%$HOME%~%" | awk '!a[$0]++'
+----
+
+==== trim spaces
+
+[source,sh]
+----
+trim_string() {
+    # Usage: trim_string "   example   string    "
+    : "${1#"${1%%[![:space:]]*}"}"
+    : "${_%"${_##*[![:space:]]}"}"
+    printf '%s\n' "$_"
+}
 ----
 
 === 文件和目录操作
@@ -1033,21 +1232,18 @@ printf "\ndone\n"
 20.5% complete (7 of 34) - est 0:15 remaining
 ----
 
-== 脚本片断
+=== split
 
-=== 变量展开(Expansion）
-
-* ``${parameter:-word}``: **返回缺省值**。如果变量不存在或为空，返回指定的值
-* ``${parameter:=word}``: **赋予缺省值**。如果变量不存在或为空，变量变为指定的值
-* ``${parameter:?word}``: **空值报错**。如果变量不存在或为空，将在标准错误输出指定的信息，并终止执行
-* ``${parameter:+word}``: **返回替换值**。如果变量存在且不为空，返回指定的值。
-+
-如在以冒号"``:``"分隔的列表追加项目：
-+
 [source,sh]
 ----
-V=${V:+${V}:}new_V
+split() {
+   # Usage: split "string" "delimiter"
+   IFS=$'\n' read -d "" -ra arr <<< "${1//$2/$'\n'}"
+   printf '%s\n' "${arr[@]}"
+}
 ----
+
+== 脚本片断
 
 === 使用mktemp创建临时文件或目录
 
