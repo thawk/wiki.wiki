@@ -8,6 +8,47 @@
 
 toc::[]
 
+== Git/Github工具
+
+=== Github工具目录
+
+* https://github.com/marketplace
+
+=== gitsome
+
+* https://github.com/donnemartin/gitsome
+
+==== 安装
+
+* 安装
++
+[source,sh]
+----
+pip3 install gitsome
+----
+
+* 设置
++
+[source,sh]
+----
+gh configure
+----
++
+可以在github上生成一个token，代替输入用户名和密码。生成token时，需要选中``repo``和``user``的权限。
++
+如果需要使用``gh feed``查看事件，需要登录后，在github主页 https://github.com 的最下方找到``Subscribe to your news feed``链接，输入对应的URL。
+
+* 为了显示头像，可以安装``Pillow``
++
+[source,sh]
+----
+pip3 install Pillow
+----
+
+==== 使用
+
+可以运行``gitsome``命令进入一个专用SHELL中，带命令补全。
+
 == 对中文文件名和路径不进行quote
 
 [source,sh]

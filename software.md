@@ -1,5 +1,11 @@
 # 关注的软件
 
+## 命令行应用
+
+### fd-find：更好用的find
+
+* https://github.com/sharkdp/fd
+
 ## 监控、分析
 
 ### Grafana
