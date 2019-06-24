@@ -90,6 +90,7 @@
 .文档生成
 
 * link:wiki/asciidoc[AsciiDoc]
+* link:wiki/markdown[MarkDown]
 * link:wiki/graphviz[GraphViz]
 
 [[networking]]
