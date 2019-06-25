@@ -561,12 +561,16 @@ Host github.com
 ----
 
 .识别release的最新tag，并下载最新版本
+
+[source,sh]
+----
 getNerdFont() {
   project='ryanoasis/nerd-fonts'
   tag=$(curl -s https://api.github.com/repos/${project}/releases/latest | jq -r '.tag_name' | tr -d 'v' )
   url="https://raw.githubusercontent.com/${project}/${tag}/patched-fonts/${1// /%20}"
   curl -fLo "${1}" "${url}"
 }
+----
 
 === naquadah.org
 
