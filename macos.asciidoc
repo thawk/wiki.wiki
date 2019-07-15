@@ -624,3 +624,9 @@ tell application "iTerm"
     end tell
 end tell
 ----
+
+== 资源
+
+=== 动态壁纸
+
+https://dynamicwallpaper.club/
