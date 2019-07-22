@@ -34,21 +34,23 @@
 * <http://hoogle.haskell.org/>
 * <http://hackage.haskell.org/>
 
-## 安装
+## 使用
 
-### MacOS
+### 安装
+
+#### MacOS
 
 ```sh
 brew install ghc cabal-install
 ```
 
-### Windows
+#### Windows
 
 通过``stack``安装
 
 <https://docs.haskellstack.org/en/stable/README/> 
 
-### cabal
+#### cabal
 
 - 基本使用
 
@@ -67,7 +69,7 @@ brew install ghc cabal-install
       url: http://mirrors.tuna.tsinghua.edu.cn/hackage
     ```
 
-### stack
+#### stack
 
 <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
 
@@ -119,7 +121,7 @@ brew install ghc cabal-install
   stack exec my-project-exe
   ```
 
-### vim
+#### vim
 
 - makeprg
 
@@ -149,7 +151,7 @@ brew install ghc cabal-install
   }
   ```
 
-### haskell-ide-engine (hie, lsp server)
+#### haskell-ide-engine (hie, lsp server)
 
 从源代码开始搭建
 
@@ -175,9 +177,9 @@ brew install ghc cabal-install
       stack ./install.hs build-doc
       ```
 
-## 日常命令
+### 日常命令
 
-### 新建项目
+#### 新建项目
 
 ```sh
 stack new my-project
@@ -187,7 +189,7 @@ stack build
 stack exec my-project-exe
 ```
 
-### 编译
+#### 编译
 
 ```sh
 ghc --make 程序名
@@ -332,10 +334,6 @@ ghc --make 程序名
 
 * ``=``是定义，不是赋值
   - 不能重复定义
-
-* ``>>=``
-
-* ``>>``
 
 * 在一个两参数函数前后加上`` ` ``，可以变成中缀运算符
   - ``1 `mod` 2``
@@ -1160,7 +1158,8 @@ import System.IO
 #### 普通变换
 
 * ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
-* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果
+* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
+* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
 
 #### 命令行处理
 
@@ -1283,12 +1282,28 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 * ``System.Directory.doesFileExist :: FilePath -> IO Bool``
 * ``System.Directory.getCurrentDirectory :: IO FilePath``
 * ``System.Directory.getDirectoryContents :: FilePath -> IO [FilePath]``
+* ``System.Directory.getModificationTime :: FilePath -> IO System.Time.ClockTime``
+* ``System.Directory.getPermissions :: FilePath -> IO Permissions``
+
+  ```haskell
+  data Permissions
+    = Permissions {readable :: Bool,
+                   writable :: Bool,
+                   executable :: Bool,
+                   searchable :: Bool}
+        -- Defined in System.Directory
+  instance Eq Permissions -- Defined in System.Directory
+  instance Ord Permissions -- Defined in System.Directory
+  instance Read Permissions -- Defined in System.Directory
+  instance Show Permissions -- Defined in System.Directory
+  ```
 
 #### System.FilePath（路径运算，非IO函数）
 
 * ``(</>) :: FilePath -> FilePath -> FilePath``：组合两个路径
 * ``dropTrailingPathSeparator :: FilePath -> FilePath``：去掉路径末尾的分隔符
 * ``splitFileName :: FilePath -> (String, String)``：把路径从最后一个分隔符分为两部分（目录、文件名)
+* ``takeExtension :: FilePath -> String``
 
 
 #### 临时文件
