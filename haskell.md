@@ -195,6 +195,73 @@ stack exec my-project-exe
 ghc --make 程序名
 ```
 
+## 编码规范
+
+### 布局
+
+* 空格缩进的数量有多种选择，有时候在一个文件中，二，三，四格缩进都很正常
+
+* ``in``通常正对着``let``
+
+  ```haskell
+  tidyLet = let foo = undefinedwei's
+                bar = foo * 2
+            in undefined
+  ```
+
+  * 单独列出``in``或者让``in``在一系列等式之后都可以
+
+* ``do``在行尾跟着而非在行首单独列出
+
+  ```haskell
+  commonDo = do
+    something <- undefined
+    return ()
+  ```
+
+* 如果等式的右侧另起一行，通常在和他本行内，相关变量名或者函数定义的下方之前留出一些空格
+
+  ```haskell
+  normalIndent =
+      undefined
+  ```                 
+
+* 写``where``语句的缩进时，最好让它分辨起来比较容易
+
+  ```haskell
+  goodWhere = take 5 lambdas
+      where lambdas = []
+
+  alsoGood =
+      take 5 lambdas
+    where
+      lambdas = []
+  ```
+
+### 命名规范
+
+* 驼峰式命名
+  * 类型名字以大写开头``ClassName``
+  * 变量、函数名字以小写开头``someThing``
+    - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
+
+内置函数
+
+* “M”结尾代表``Monad``，也可以想成``IO``
+  - 如``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``
+* 以下划线结尾的函数一般不管它们的返回值
+  - 如``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``
+
+### 其他
+
+* 组合函数的长管道（三个以上元素序列）难以阅读，应进行分解
+  - 使用``let``或者``where``语句块分解为若干小部分
+  - 为每个管道元素定义一个有意义的名字。如果想不出来，可能需要继续简化代码
+
+* 每行不超过80字符
+
+
+
 ## 语言
 
 ### 基本概念
@@ -245,19 +312,6 @@ ghc --make 程序名
     square :: Int -> Int
     square x = x * x
     ```
-
-### 命名规范
-
-* 类型名字以大写开头
-* 变量名字以小写开头
-  - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
-
-内置函数
-
-* “M”结尾代表``Monad``，也可以想成``IO``
-  - 如``mapM``
-* 以下划线结尾的函数一般不管它们的返回值
-  - 如``mapM_``
 
 ### 缩进与空白
 
@@ -1096,6 +1150,12 @@ import Data.Bits
   "6"
   ```
 
+### 日期、时间
+
+```haskell
+import Data.Time.Clock (UTCTime(..))
+```
+
 ### 错误、异常处理
 
 * ``error :: [Char] -> a``：报告错误，中止求值过程
@@ -1108,6 +1168,37 @@ import Data.Bits
 
 * ``Control.Exception.finally :: IO a -> IO b -> IO a``
   - 无论第一个函数是否抛出异常，都会执行第二个函数
+
+* ``Control.Exception.handle :: Exception e => (e -> IO a) -> IO a -> IO a``
+
+  在动作抛出异常时，执行另一个动作。
+
+  ```haskell
+  {-# LANGUAGE ScopedTypeVariables #-}
+  import Control.Exception (bracket, handle, SomeException)
+
+  getFileSize path = handle (\(_ :: SomeException) -> return Nothing) $ do
+    h <- openFile path ReadMode
+    size <- hFileSize h
+    hClose h
+    return (Just size)
+  ```
+
+* ``Control.Exception.bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c``
+
+  类似与``RAII``，保证释放资源。
+
+  第一个参数是打开资源的动作，第二个是关闭资源的动作，第三个是要在资源上执行的动作。
+
+  ```haskell
+  {-# LANGUAGE ScopedTypeVariables #-}
+  import Control.Exception (bracket, handle, SomeException)
+
+  getFileSize path = handle (\(_ :: SomeException) -> return Nothing) $ do
+    bracket (openFile path ReadMode) hClose $ \h -> do
+      size <- hFileSize h
+      return (Just size)
+  ```
 
 ### 其他函数
 
@@ -1149,17 +1240,19 @@ import Data.Bits
 
 * ``return :: Monad m => a -> m a``：把Pure值变成一个动作（Action）
 
+### 普通变换
+
+* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
+* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
+* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
+* ``Control.Monad.filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]``
+* ``Control.Monad.liftM :: Monad m => (a1 -> r) -> m a1 -> m r``: 把一个纯操作提升为对Monad操作
+
 ### IO函数
 
 ```haskell
 import System.IO
 ```
-
-#### 普通变换
-
-* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
-* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
-* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
 
 #### 命令行处理
 
@@ -1198,6 +1291,10 @@ import System.IO
 * ``interact :: (String -> String) -> IO ()``：从标准输入读取内容，变换后输出到标准输出
 
 #### 文件IO
+
+```haskell
+import System.IO (IOMode(..), hClose, hFileSize, openFile)
+```
 
 * ``openFile :: FilePath -> IOMode -> IO Handle``
   - ``data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode``
@@ -1709,6 +1806,7 @@ import Text.Regex.TDFA
     ```haskell
     launchMissiles `shouldThrow` isPermissionError
     ```
+
 
 #### 浮点数比较
 
