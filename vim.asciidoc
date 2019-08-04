@@ -10,6 +10,22 @@ toc::[]
 
 == 日常使用
 
+=== 寄存器registers
+
+``"`` :: the unnamed register, containing the text of the last delete or yank
+``%`` :: the current file name
+``#`` :: the alternate file name
+``*`` :: the clipboard contents (X11: primary selection)
+``+`` :: the clipboard contents
+``/`` :: the last search pattern
+``:`` :: the last command-line
+``.`` :: the last inserted text
+``-`` :: the last small (less than a line) delete
+``=`` :: the expression register: you are prompted to enter an expression (see |expression|)
+``_`` :: 黑洞寄存器
+``0`` :: 保存最近的``yank``命令的结果
+``1`` - ``9`` :: ``1``保存最近一次``delete``或``change``命令的结果；在后续删除操作时，依次移到``2``/``3``...
+
 === 常用热键和命令
 
 ==== 不常用但有用的快捷键
@@ -114,7 +130,28 @@ gc{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词�
 <C-X><C-F> :: 文件名补全，在写#include时很有用
 <C-P> 及 <C-N> :: 从上面或下面查找以所输入内容开头的单词进行补全
 
-==== 命令行
+==== 命令行热键
+
+<C-B> :: <Home>
+<C-E> :: <End>
+<C-K> {char1} {char2} :: 输入digraph
+<C-R> {0-9a-z"%#:-=.} :: 插入register的内容
+<C-R><C-F> :: 插入the Filename under the cursor
+<C-R><C-P> :: 插入the Filename under the cursor, expanded with 'path' as in |gf|
+<C-R><C-W> :: 插入the Word under the cursor
+<C-R><C-A> :: 插入the WORD under the cursor; see |WORD|
+<C-R><C-L> :: 插入the line under the cursor
+<S-Up>/PageUp> :: 调出更早的命令历史
+<S-Down>/PageDown> :: 调出更新的命令历史
+<C-]> :: 触发abbreviation
+
+命令行补全
+
+<C-D> :: 列出匹配光标前模式的名称
+<C-A> :: 插入**所有**匹配光标前模式的名称
+<C-L> :: 匹配光标前模式的名称。如果只有一个候选项就直接插入，有多个就插入最长前缀
+
+==== Normal命令
 
 :Dox :: 把光标放在函数定义上，执行本命令可以生成函数对应的Doxygen注释框架
 :A :: 在.h/.cpp文件之间进行切换
