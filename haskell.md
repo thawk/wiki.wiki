@@ -87,29 +87,7 @@ brew install ghc cabal-install
 
 - 配置国内源
   
-  ``~/.stack/config.yaml``:
-
-  ```yaml
-  package-indices:
-    - name: Tsinghua
-      download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
-      http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
-  ```
-
-  官方建议在配置文件末尾加入：
-
-  ```yaml
-  ###ADD THIS IF YOU LIVE IN CHINA
-  setup-info: "http://mirrors.tuna.tsinghua.edu.cn/stackage/stack-setup.yaml"
-  urls:
-    latest-snapshot: http://mirrors.tuna.tsinghua.edu.cn/stackage/snapshots.json
-    lts-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/lts-haskell/
-    nightly-build-plans: http://mirrors.tuna.tsinghua.edu.cn/stackage/stackage-nightly/
-  package-indices:
-   - name: Tsinghua
-     download-prefix: http://mirrors.tuna.tsinghua.edu.cn/hackage/package/
-     http: http://mirrors.tuna.tsinghua.edu.cn/hackage/00-index.tar.gz
-  ```
+  https://mirrors.tuna.tsinghua.edu.cn/help/hackage/
 
 - 基本使用
 
