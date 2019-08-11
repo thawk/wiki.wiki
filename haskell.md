@@ -396,22 +396,28 @@ ghc --make 程序名
 
 ### 类型
 
+![基本类型关系图](images/haskell/classes.gif)
+
 #### 基本数值
 
 * Num
   - Real
     * Integral
-      - Int : 机器字长的整形。最小``2^29``
-      - Integer : 无限大的整形
+      - Int：机器字长的整形。最小``2^29``
+      - Integer：无限大的整形
     * Fractional
       - Float
       - Double
+
+  - RealFrac：实数
+    * Rational
+    * Double
 
 * ``/``只用于``Double``类型。对于整形可以使用``div``和``mod``
 
 * ``^``的指数部分只能是整数，`**`的指数部分可以是浮点
 
-* 不同类型不能混合运算，必须先进行转换
+* 不同类型不能混合运算，必须先进行**转换**
   - ``fromIntegral`` : 从整形（``Int``/``Integer``转换为其他数值类型）
   - ``round``, ``floor``, ``ceiling`` : 浮点转换为整形
 
@@ -884,10 +890,43 @@ data Color = Red | Green | Blue
 * ``toUpper :: Char -> Char``
 * ``ord :: Char -> Int``
 * ``chr :: Int -> Char``
+* ``isDigit :: Char -> Bool``
+* ``isHexDigit :: Char -> Bool``
+* ``isPrint :: Char -> Bool``
+* ``isSpace :: Char -> Bool``
 
 ### 数值函数
 
-* ``fromIntegral :: (Integral a, Num b) => a -> b``：把整形转换为其他数值类型
+### 类型转换
+
+整数相关转换
+
+* ``fromIntegral :: (Integral a, Num b) => a -> b``：把``Integral``转换为其他数值类型
+* ``Integer``的特例
+  * ``fromInteger :: Num a => Integer -> a``：把``Integer``转换为其他数值类型
+  * ``toInteger:: Integral a => a -> Integer``：把其他整数类型转换为``Integer``
+
+实数相关转换
+
+* ``realToFrac:: (Real a, Fractional b) => a -> b``：把实数转换为``Fractional``类型，包括``Rational``和``Double``
+* ``Rational``的特例
+  * ``fromRational :: Fractional a => Rational -> a``
+  * ``toRational :: Real a => a -> Rational``
+
+分数到整数的有损转换
+
+* ``ceiling  :: (RealFrac a, Integral b) => a -> b``
+* ``floor    :: (RealFrac a, Integral b) => a -> b``
+* ``truncate :: (RealFrac a, Integral b) => a -> b``
+* ``round    :: (RealFrac a, Integral b) => a -> b``
+
+不同精度转换
+
+* ``Float.float2Double :: Float -> Double``
+* ``Float.double2Float :: Double -> Float``
+
+### 其他
+
 * ``odd :: Integral a => a -> Bool``
 * ``even :: Integral a => a -> Bool``
 * ``truncate :: Integral b => a -> b``：返回浮点数或者有理数的正数部分
@@ -1467,6 +1506,8 @@ main = do
 * ``pack :: ByteString -> [Word8]``
 
 * ``split :: Word8 -> ByteString -> [ByteString]``
+
+* ``Data.ByteString.Lazy.Char8.readInt :: ByteString -> Maybe (Int, ByteString)``
 
 ### ByteString的各种转换
 
