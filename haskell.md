@@ -216,6 +216,25 @@ ghc --make 程序名
       lambdas = []
   ```
 
+* 匿名函数的悬挂缩进
+
+  匿名函数的参数和``->``都放在行末，函数体从下一行开始。可以为函数主体留下更多的空间。
+
+  ```haskell
+  parseByte :: Parse Word8
+  parseByte =
+	  getState ==> \initState ->
+	  case L.uncons (string initState) of
+		Nothing ->
+			bail "no more input"
+		Just (byte,remainder) ->
+			putState newState ==> \_ ->
+			identity byte
+		  where newState = initState { string = remainder,
+									   offset = newOffset }
+				newOffset = offset initState + 1
+  ```
+
 ### 命名规范
 
 * 驼峰式命名
@@ -550,6 +569,13 @@ ghc --make 程序名
     customerAddress (Customer _ _ address) = address
     ```
 
+	可以复制并改变部分值
+
+	```haskell
+	modifyOffset initState newOffset =
+		initState { offset = newOffset }
+	```
+
 * ``newtype``
   - 给现有类型以一个新的身份
   - 只能有一个值构造器，并且那个构造器须恰有一个字段(field)
@@ -830,7 +856,30 @@ class Eq a => Ord a where
   min :: a -> a -> a
   {-# MINIMAL compare | (<=) #-}
 ```
- 
+
+##### Functor - 支持fmap操作的类型
+
+```haskell
+class Functor f where
+  fmap :: (a -> b) -> f a -> f b
+  (<$) :: a -> f b -> f a
+```
+
+实例化时，最小实现为``fmap``。
+
+满足以下条件：
+
+```haskell
+fmap id  ==  id
+fmap (f . g)  ==  fmap f . fmap g
+```
+
+列表、Maybe、IO等类型都满足这个条件。
+
+一个类型有且仅有一个类型参数，我们才能给它实现 Functor 实例。
+
+``(<$)``把输入中所有值都替换为相同的值。缺省实现为``fmap . const``。
+
 #### 自动派生
 
 对于许多简单的数据类型，Haskell编译器可以自动将类型派生（derivation）为``Read``、``Show``、``Bounded``、``Enum``、``Eq``和``Ord``的实例(instance)。
@@ -1510,6 +1559,7 @@ main = do
 
   ```haskell
   import qualified Data.ByteString.Lazy as L
+  import qualified Data.ByteString.Lazy.Char8 as L8
 
   hasElfMagic :: L.ByteString -> Bool
   hasElfMagic content = L.take 4 content == elfMagic
@@ -1520,7 +1570,9 @@ main = do
 
 * ``split :: Word8 -> ByteString -> [ByteString]``
 
-* ``Data.ByteString.Lazy.Char8.readInt :: ByteString -> Maybe (Int, ByteString)``
+* ``L8.readInt :: ByteString -> Maybe (Int, ByteString)``
+
+* ``L8.uncons :: L.ByteString -> Maybe (Char, L.ByteString)``：取出第一个元素
 
 ### ByteString的各种转换
 
