@@ -13,7 +13,7 @@ toc::[]
 
 === mCore主板使用的端口
 
-image:img/arduino_mcore_ports.png[alt="mCore主板端口图"]
+image:images/arduino/arduino_mcore_ports.png[alt="mCore主板端口图"]
 
 == 电子配件
 

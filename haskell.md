@@ -461,9 +461,9 @@ ghc --make 程序名
   - ``Nothing``
   - ``Just``
 
-  可以使用``fromMaybe :: a -> Maybe a -> a``简化提取操作
+  可以使用``Data.Maybe.fromMaybe :: a -> Maybe a -> a``简化提取操作
 
-  ``fromJust :: Maybe a -> a``
+  ``Data.Maybe.fromJust :: Maybe a -> a``
 
 * ``Ordering``
   - ``LT``
@@ -647,6 +647,14 @@ lend3 amount balance
           newBalance = balance - amount
 ```
 
+```haskell
+case getNat (L8.dropWhile isSpace s3) of
+  Nothing -> Nothing
+  Just (maxGrey, s4)
+	| maxGrey > 255 -> Nothing
+	| otherwise ->
+```
+
 * 一个模式后面可以跟0到多个``Bool``类型的守卫
   - 用``|``符号来标识守卫的使用
   - 后面是守卫表达式
@@ -657,7 +665,7 @@ lend3 amount balance
 #### 匿名函数Lambda
 
 * 基本格式
-  - 以反斜杠符号``\``为开始，后跟函数的参数（可以包含模式）
+- 以反斜杠符号``\``为开始，后跟函数的参数（可以包含模式）
   - 函数体定义在 -> 符号之后
   - ``\``符号读作``lambda``。
 
@@ -897,7 +905,7 @@ data Color = Red | Green | Blue
 
 ### 数值函数
 
-### 类型转换
+#### 类型转换
 
 整数相关转换
 
@@ -925,7 +933,7 @@ data Color = Red | Green | Blue
 * ``Float.float2Double :: Float -> Double``
 * ``Float.double2Float :: Double -> Float``
 
-### 其他
+#### 其他
 
 * ``odd :: Integral a => a -> Bool``
 * ``even :: Integral a => a -> Bool``
@@ -949,6 +957,13 @@ data Color = Red | Green | Blue
   - ``init :: [a] -> [a]``：丢弃列表最后一个元素
   - ``last :: [a] -> a``：返回最后一个元素
 
+* 构造列表
+  - ``iterate :: (a -> a) -> a -> [a]``：返回对``a``调用``f``0次、1次、2次。。。的结果
+    * 如``f``是next，每次取一项
+  - ``repeat :: a -> [a]``
+  - ``replicate :: Int -> a -> [a]``
+  - ``cycle :: [a] -> [a]``：把有限列表转换为无限循环列表
+  
 * 产生子列表
   - ``take :: Int -> [a] -> [a]``：返回列表前N项
   - ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
@@ -976,6 +991,11 @@ data Color = Red | Green | Blue
   - ``reverse :: [a] -> [a]``
 
 * 逻辑运算
+  - ``(&&) :: Bool -> Bool -> Bool``
+  - ``(||) :: Bool -> Bool -> Bool``
+  - ``not :: Bool -> Bool``
+  - ``otherwise :: Bool``：固定为``True``
+  - ``bool :: a -> a -> Bool -> a``：``bool x y p``等价于``if p then y else x``
   - ``and :: [Bool] -> Bool``
   - ``or :: [Bool] -> Bool``
   - ``all :: (a -> Bool) -> [a] -> Bool``
@@ -987,13 +1007,6 @@ data Color = Red | Green | Blue
   - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
   - ``(!!) :: [a] -> Int -> a``：从列表中取出指定项。下标从0开始
 
-* 构造列表
-  - ``iterate :: (a -> a) -> a -> [a]``：返回对``a``调用``f``0次、1次、2次。。。的结果
-    * 如``f``是next，每次取一项
-  - ``repeat :: a -> [a]``
-  - ``replicate :: Int -> a -> [a]``
-  - ``cycle :: [a] -> [a]``：把有限列表转换为无限循环列表
-  
 * 高阶操作
   - ``zip :: [a] -> [b] -> [(a, b)]``：从两个列表依次分别抽取一项形成二元组列表，长度等于最短的列表。三列表版本为``zip3``
   - ``zipWith :: (a -> b -> c) -> [a] -> [b] -> [c]``：从两个列表依次分别抽取一项，经函数运算后，形成新的列表。长度等于最短的列表。三列表版本为``zipWith3``
@@ -1160,7 +1173,7 @@ import Data.Bits
     * ``map ($ 0) xs``
     * ``zipWith ($) fs xs``
 
-* ``(&) :: a -> (a -> b) -> b``：reverse application operator，优先级比``($)``高一点
+* ``(Data.Function.&) :: a -> (a -> b) -> b``：把前一操作的结果传给下一操作。reverse application operator，优先级比``($)``高一点
 
   ```
   >>> 5 & (+1) & show
