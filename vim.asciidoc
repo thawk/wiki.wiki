@@ -91,36 +91,6 @@ p :: 粘贴。在按p后，可以通过按<C-P>粘贴，切换为剪切板上的
 ]d :: 与[d类似，从当前位置开始查找
 [D ]D :: 与[d及]d类似，但列出所有行
 
-===== 插件热键
-
-\fa :: 对齐选中的行。有按空格对齐、等号对齐等多种对齐方式。
-\fb :: 快速跳转到当前打开的文件
-\fo :: 列出当前文件的摘要（如类名、方法名），方便跳转
-\f/ :: 在本文件中进行检索
-
-\di :: 进入画图模式。\ds退出。移动光标键进行画图，用hjkl只移动光标，不画图
-<F3> :: 在当前文件中查找光标下字符，在下面的窗口中列出所有位置
-g<F3> :: 在当前目录及子目录中查找光标下字符
-
-<F5> :: 列出最近修改过的地方，方便进行undo
-
-.注释
-
-gcc :: 注释/反注释当前行
-gc{motion} :: 注释/反注释\{motion}涉及的行。如gciw注释当前单词，gcip注
-释当前段落
-选择状态gc :: 注释/反注释选中的内容
-\{count}<C-\_><C-_> :: 注释/反注释指定数量的行
-插入状态<C-_>p :: 注释当前段落
-
-.编译
-
-\tm :: 调用:make，编译当前项目
-\tt :: 调用:make test，对当前项目进行单元测试
-\ts :: 调用:make stage
-\td :: 调用:make doc
-\tc :: 调用:make clean
-
 ==== 插入模式热键
 
 0<C-D> :: 删除本行所有缩进
@@ -314,7 +284,7 @@ unittest :: 生成Boost.Test单元测试框架
 *** ``[SPC]fT``: Show file tree
 ** 在file tree中
 +
-[cols="2*", options="header"]
+[cols="2*", options="header,autowidth"]
 |===
 | Key Bindings | Descriptions
 | l / <Enter>  | open file in one window
@@ -322,9 +292,76 @@ unittest :: 生成Boost.Test单元测试框架
 | sv           | open file in an horizontally split window
 |===
 
+* vim table mode
+** ``<Leader>tm``: 为当前buffer切换table mode状态
+** ``<Leader>tt``: 选中内容转换为表格
+** ``<Leader>T``: 选中内容转换为表格，将询问用户使用什么分隔符
+** ``<Leader>tr``: 重新对齐表格列
+** ``<Leader>t?``: Echo the current table cells representation for defining formulas
+** ``<Leader>tdd``: 删除表行
+** ``<Leader>tdc``: 删除表列
+** ``<Leader>tfa``: 增加公式
+** ``<Leader>tfe``: 计算公式
+** ``<Leader>ts``: 排序
+** ``||``: 展开为表头分隔行
+** ``[|``: Move to previous cell
+** ``]|``: Move to next cell
+** ``{|``: Move to the cell above
+** ``}|``: Move to the cell below
 
-* 其他插件
-** ``<Leader>t``: table mode相关快捷键
+=== 有用的digraph
+
+<C-K> {char1} {char2} :: 输入digraph
+
+
+[cols="5*",options="header,autowidth"]
+|===
+| 符号 | 输入 | 编码 | 十进制编码 | 字符名称
+| ¡    | !I   | 0xa1 | 161        | INVERTED EXCLAMATION MARK
+| ¢    | Ct   | 0xa2 | 162        | CENT SIGN
+| £    | Pd   | 0xa3 | 163        | POUND SIGN
+| ¥    | Ye   | 0xa5 | 165        | YEN SIGN
+| €    | Eu   | 20AC | 8364       | EURO SIGN
+| ¦    | BB   | 0xa6 | 166        | BROKEN BAR
+| §    | SE   | 0xa7 | 167        | SECTION SIGN
+| ©    | Co   | 0xa9 | 169        | COPYRIGHT SIGN
+| ®    | Rg   | 0xae | 174        | REGISTERED SIGN
+| °    | DG   | 0xb0 | 176        | DEGREE SIGN
+| ⁰    | 0S   | 2070 | 8304       | SUPERSCRIPT ZERO
+| ¹    | 1S   | 0xb9 | 185        | SUPERSCRIPT ONE
+| ⁺    | +S   | 207A | 8314       | SUPERSCRIPT PLUS SIGN
+| ⁻    | -S   | 207B | 8315       | SUPERSCRIPT MINUS
+| ⁼    | =S   | 207C | 8316       | SUPERSCRIPT EQUALS SIGN
+| ⁽    | (S   | 207D | 8317       | SUPERSCRIPT LEFT PARENTHESIS
+| ⁾    | )S   | 207E | 8318       | SUPERSCRIPT RIGHT PARENTHESIS
+| ⁿ    | nS   | 207F | 8319       | SUPERSCRIPT LATIN SMALL LETTER N `
+| ₀    | 0s   | 2080 | 8320       | SUBSCRIPT ZERO
+| ₁    | 1s   | 2081 | 8321       | SUBSCRIPT ONE
+| ₊    | +s   | 208A | 8330       | SUBSCRIPT PLUS SIGN
+| ₋    | -s   | 208B | 8331       | SUBSCRIPT MINUS
+| ₌    | =s   | 208C | 8332       | SUBSCRIPT EQUALS SIGN
+| ₍    | (s   | 208D | 8333       | SUBSCRIPT LEFT PARENTHESIS
+| ₎    | )s   | 208E | 8334       | SUBSCRIPT RIGHT PARENTHESIS
+| ⒈    | 1.   | 2488 | 9352       | DIGIT ONE FULL STOP
+| ⒉    | 2.   | 2489 | 9353       | DIGIT TWO FULL STOP
+| ㈠   | 1c   | 3220 | 12832      | PARENTHESIZED IDEOGRAPH ONE
+| ㈡   | 2c   | 3221 | 12833      | PARENTHESIZED IDEOGRAPH TWO
+| ·    | .M   | 0xb7 | 183        | MIDDLE DOT
+| ½    | 12   | 0xbd | 189        | VULGAR FRACTION ONE HALF
+| ⅓    | 13   | 2153 | 8531       | VULGAR FRACTION ONE THIRD
+| ¼    | 14   | 0xbc | 188        | VULGAR FRACTION ONE QUARTER
+| ⅞    | 78   | 215E | 8542       | VULGAR FRACTION SEVEN EIGHTHS
+| ×    | *X   | 0xd7 | 215        | MULTIPLICATION SIGN
+| ÷    | -:   | 0xf7 | 247        | DIVISION SIGN
+| α    | a*   | 03B1 | 0945       | GREEK SMALL LETTER ALPHA
+| β    | b*   | 03B2 | 0946       | GREEK SMALL LETTER BETA
+| γ    | g*   | 03B3 | 0947       | GREEK SMALL LETTER GAMMA
+| δ    | d*   | 03B4 | 0948       | GREEK SMALL LETTER DELTA
+| ε    | e*   | 03B5 | 0949       | GREEK SMALL LETTER EPSILON
+| θ    | h*   | 03B8 | 0952       | GREEK SMALL LETTER THETA
+| λ    | l*   | 03BB | 0955       | GREEK SMALL LETTER LAMDA
+| π    | p*   | 03C0 | 0960       | GREEK SMALL LETTER PI
+|===
 
 === 基本概念
 
