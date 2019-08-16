@@ -347,6 +347,8 @@ unittest :: 生成Boost.Test单元测试框架
 | ㈠   | 1c   | 3220 | 12832      | PARENTHESIZED IDEOGRAPH ONE
 | ㈡   | 2c   | 3221 | 12833      | PARENTHESIZED IDEOGRAPH TWO
 | ·    | .M   | 0xb7 | 183        | MIDDLE DOT
+| …    | ,.   | 2026 | 8230       | HORIZONTAL ELLIPSIS
+| ‰    | %0   | 2030 | 8240       | PER MILLE SIGN
 | ½    | 12   | 0xbd | 189        | VULGAR FRACTION ONE HALF
 | ⅓    | 13   | 2153 | 8531       | VULGAR FRACTION ONE THIRD
 | ¼    | 14   | 0xbc | 188        | VULGAR FRACTION ONE QUARTER
