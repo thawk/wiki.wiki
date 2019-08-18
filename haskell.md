@@ -867,10 +867,12 @@ class Functor f where
 
 实例化时，最小实现为``fmap``。
 
-满足以下条件：
+Functor 必须保持结构（shape）。集合的结构不应该受到 Functor 的影响，只有对应的值会改变。即满足以下条件：
 
 ```haskell
+-- Functor 必须保持身份（preserve identity） 
 fmap id  ==  id
+-- Functor 必须是可组合的
 fmap (f . g)  ==  fmap f . fmap g
 ```
 
@@ -879,6 +881,8 @@ fmap (f . g)  ==  fmap f . fmap g
 一个类型有且仅有一个类型参数，我们才能给它实现 Functor 实例。
 
 ``(<$)``把输入中所有值都替换为相同的值。缺省实现为``fmap . const``。
+
+``Control.Applicative.<$>``：``fmap``的operator形式
 
 #### 自动派生
 
