@@ -1643,6 +1643,16 @@ TL.toStrict   :: TL.Text -> TS.Text
   - ``letter``
   - ``digit``
 
+### ``Data.Binary``
+
+提供了很多对Lazy ByteString的支持，主要是序列化的支持。
+
+* ``put :: t -> Put``：Encode a value in the Put monad.
+
+* ``get :: Get t``：Decode a value in the Get monad
+
+* ``putList :: [t] -> Put``：Encode a list of values in the Put monad. The default implementation may be overridden to be more efficient but must still have the same encoding format.
+
 ### 正则表达式
 
 #### 实现
