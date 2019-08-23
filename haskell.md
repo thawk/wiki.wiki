@@ -475,6 +475,14 @@ ghc --make 程序名
 * ``Either``
   - ``Left``：很多时候用于返回错误
   - ``Right``
+  - ``either :: (a -> c) -> (b -> c) -> Either a b -> c``
+    
+    ```haskell
+    either 
+      (\err -> {- what to do if decode gave an error -}) 
+      (\msg -> {- what to do if decode succeeded -}) 
+      (decode a)
+    ```
 
 * ``Maybe``
   - ``Nothing``
@@ -679,6 +687,14 @@ case getNat (L8.dropWhile isSpace s3) of
   Just (maxGrey, s4)
 	| maxGrey > 255 -> Nothing
 	| otherwise ->
+```
+
+```haskell
+case () of _
+             | cond1     -> ex1
+             | cond2     -> ex2
+             | cond3     -> ex3
+             | otherwise -> exDefault
 ```
 
 * 一个模式后面可以跟0到多个``Bool``类型的守卫
@@ -986,6 +1002,25 @@ data Color = Red | Green | Blue
 * ``Float.float2Double :: Float -> Double``
 * ``Float.double2Float :: Double -> Float``
 
+#### 整数除法
+
+* ``quot :: a -> a -> a infixl 7``：整数除法，向0截断
+* ``rem :: a -> a -> a infixl 7``：与``quot``对应的被截断的尾数，满足
+
+  ```haskell
+  (x `quot` y)*y + (x `rem` y) == x
+  ```
+
+* ``div :: a -> a -> a infixl 7``：整数触发，向负无穷大截断
+* ``mod :: a -> a -> a infixl 7``：与``mod``对应的被截断的尾数，满足
+
+  ```haskell
+  (x `div` y)*y + (x `mod` y) == x
+  ```
+
+* ``quotRem :: a -> a -> (a, a)``：同时进行``quot``和``rem``
+* ``divMod :: a -> a -> (a, a)``：同时进行``div``和``mod
+
 #### 其他
 
 * ``odd :: Integral a => a -> Bool``
@@ -1142,7 +1177,13 @@ import qualified Data.Map.Lazy as Map
 * ``findWithDefault :: Ord k => a -> k -> Map k a -> a``
 * ``lookupLT, lookupGT, lookupLE, lookupGE :: Ord k => k -> Map k v -> Maybe (k, v)``
 
+#### Data.Array
 
+```haskell
+import Data.Array (Array(..), (!), bounds, elems, indices,
+               		ixmap, listArray)
+import Data.Ix (Ix(..))
+```
 
 
 ### 位操作
@@ -1634,7 +1675,9 @@ TL.toStrict   :: TL.Text -> TS.Text
   cabal install parsec
   ```
 
-* ```haskell
+* import
+
+  ```haskell
   import Text.ParserCombinators.Parsec hiding (spaces)
   ```
 
@@ -1777,7 +1820,7 @@ import Text.Regex.TDFA
              in (off + len, remaining, write . (skip++) . (f ma ++))
   ```
 
-* raw-strings-qq：方便写regex，不需要转移``\``
+* raw-strings-qq：方便写regex，不需要转义`` \ ``
 
   ```haskell
   {-# LANGUAGE QuasiQuotes #-}
@@ -1814,6 +1857,8 @@ import Text.Regex.TDFA
 #### 参考样例
 
 * http://pleac.sourceforge.net/pleac_haskell/patternmatching.html
+
+## 测试
 
 ### ``hspec``
 
@@ -1937,6 +1982,38 @@ infix 1 `shouldBeApprox`
 shouldBeApprox :: (Fractional a, Ord a, Show a) => a -> a -> Expectation
 shouldBeApprox = shouldBeApproxPrec 1e-6
 ```
+
+### QuickCheck
+
+自动生成随机数据进行测试。
+
+#### 集成到``hspec``
+
+只支持``Property``。可以用``QuickCheck``的``property``函数把任意``Testable``类型转换为``Property``，如：
+
+```haskell
+-- file Spec.hs
+import Test.Hspec
+import Test.QuickCheck
+
+main :: IO ()
+main = hspec $ do
+  describe "read" $ do
+    context "when used with ints" $ do
+      it "is inverse to show" $ property $
+        \x -> (read . show) x == (x :: Int)
+```
+
+可以指定``QuickCheck``的参数：
+
+```haskell
+import Test.Hspec.Core.QuickCheck (modifyMaxSize)
+
+describe "read" $ do
+  modifyMaxSize (const 1000) $ it "is inverse to show" $ property $
+    \x -> (read . show) x == (x :: Int)
+```
+
 
 ## 调试Debug
 
