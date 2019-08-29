@@ -1019,7 +1019,7 @@ data Color = Red | Green | Blue
   ```
 
 * ``quotRem :: a -> a -> (a, a)``：同时进行``quot``和``rem``
-* ``divMod :: a -> a -> (a, a)``：同时进行``div``和``mod
+* ``divMod :: a -> a -> (a, a)``：同时进行``div``和``mod``
 
 #### 其他
 
