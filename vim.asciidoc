@@ -345,6 +345,7 @@ unittest :: 生成Boost.Test单元测试框架
 | ₌    | =s   | 208C | 8332       | SUBSCRIPT EQUALS SIGN
 | ₍    | (s   | 208D | 8333       | SUBSCRIPT LEFT PARENTHESIS
 | ₎    | )s   | 208E | 8334       | SUBSCRIPT RIGHT PARENTHESIS
+| ℃    | oC   | 2103 | 8451       | DEGREE CELSIUS
 | ⒈    | 1.   | 2488 | 9352       | DIGIT ONE FULL STOP
 | ⒉    | 2.   | 2489 | 9353       | DIGIT TWO FULL STOP
 | ㈠   | 1c   | 3220 | 12832      | PARENTHESIZED IDEOGRAPH ONE

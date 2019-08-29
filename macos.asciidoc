@@ -16,6 +16,15 @@ toc::[]
 
 == 快捷键和手势
 
+== 系统开关
+
+=== 显示隐藏文件（含U盘上的隐藏文件）
+
+```sh
+defaults write com.apple.finder AppleShowAllFiles TRUE
+killall Finder
+```
+
 == 应用软件
 
 === 安装``nerd/powerline``字体
