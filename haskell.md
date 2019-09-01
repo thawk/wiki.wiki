@@ -52,7 +52,7 @@ brew install ghc cabal-install
 
 #### cabal
 
-- 基本使用
+* 基本使用
 
   ```haskell
   cabal update
@@ -60,9 +60,9 @@ brew install ghc cabal-install
   cabal install <模块名称>
   ```
 
-- 配置国内源
-  * 执行``cabal update``，待生成``~/.cabal/config``后打断
-  * 在``~/.cabal/config``中加入：
+* 配置国内源
+  - 执行``cabal update``，待生成``~/.cabal/config``后打断
+  - 在``~/.cabal/config``中加入：
 
     ```
     repository mirrors.tuna.tsinghua.edu.cn
@@ -73,7 +73,7 @@ brew install ghc cabal-install
 
 <https://github.com/Originate/guide/blob/master/haskell/stack-tutorial.md>
 
-- 安装
+* 安装
 
   ```sh
   curl -sSL https://get.haskellstack.org/ | sh
@@ -85,11 +85,11 @@ brew install ghc cabal-install
   cabal install stack
   ```
 
-- 配置国内源
+* 配置国内源
   
   https://mirrors.tuna.tsinghua.edu.cn/help/hackage/
 
-- 基本使用
+* 基本使用
 
   ```sh
   stack new my-project
@@ -101,7 +101,7 @@ brew install ghc cabal-install
 
 #### vim
 
-- makeprg
+* makeprg
 
   ```vim
   au FileType haskell setlocal makeprg=ghc\ -e\ :q\ %
@@ -116,9 +116,9 @@ brew install ghc cabal-install
                   \%+C\ \ %#%tarning:\ %m,
   ```
 
-- [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
+* [Vim + Haskell](http://silly-bytes.blogspot.com/2016/08/vim-haskell_11.html)
 
-- 支持SpaceVim :A命令
+* 支持SpaceVim :A命令
 
   可以在目录下放一个``.project_alt.json``文件，内容如下，在``SpaceVim``中可以用``:A``跳转到单元测试。
   
@@ -187,7 +187,7 @@ ghc --make 程序名
             in undefined
   ```
 
-  * 单独列出``in``或者让``in``在一系列等式之后都可以
+  - 单独列出``in``或者让``in``在一系列等式之后都可以
 
 * ``do``在行尾跟着而非在行首单独列出
 
@@ -238,9 +238,9 @@ ghc --make 程序名
 ### 命名规范
 
 * 驼峰式命名
-  * 类型名字以大写开头``ClassName``
-  * 变量、函数名字以小写开头``someThing``
-    - 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
+  - 类型名字以大写开头``ClassName``
+  - 变量、函数名字以小写开头``someThing``
+    * 经常出现``(x:xs)``/``(d:ds)``之类，``s``表示元素的复数
 
 内置函数
 
@@ -380,6 +380,29 @@ ghc --make 程序名
     ```
 
 [Let vs. Where - HaskellWiki](https://wiki.haskell.org/Let_vs._Where)：比较了``let``与``where``的异同。
+
+### 列表推导式（List comprehensions）
+
+* 普通用法
+
+  ```haskell
+  [ (a,b) | a <- [1,2], b <- "abc" ]
+  -- [(1,'a'),(1,'b'),(1,'c'),(2,'a'),(2,'b'),(2,'c')]
+  ```
+  
+* 带guard
+
+  ```haskell
+  [ (a,b) | a <- [1..6], b <- [5..7], even (a + b ^ 2) ]
+  -- [(1,5),(1,7),(2,6),(3,5),(3,7),(4,6),(5,5),(5,7),(6,6)]
+  ```
+  
+* 使用let
+
+  ```haskell
+  [ x | a <- "etaoin", b <- "shrdlu", let x = [a,b], all (`elem` "aeiou") x ]
+  -- ["eu","au","ou","iu"]
+  ```
 
 ### operator
 
@@ -707,7 +730,7 @@ case () of _
 #### 匿名函数Lambda
 
 * 基本格式
-- 以反斜杠符号``\``为开始，后跟函数的参数（可以包含模式）
+* 以反斜杠符号``\``为开始，后跟函数的参数（可以包含模式）
   - 函数体定义在 -> 符号之后
   - ``\``符号读作``lambda``。
 
@@ -802,6 +825,11 @@ suffixes [] = []
 
 * IO函数可以调用纯函数，但纯函数不能调用IO函数
 
+```haskell
+data Color = Red | Green | Blue
+    deriving (Read, Show, Eq, Ord)
+```
+
 ### 类型类（class)
 
 #### 基本定义
@@ -818,96 +846,9 @@ instance BasicEq Bool where
   isEqual _     _     = False
 ```
 
-#### 重要的类型类
-
-##### Eq - 相等比较
-
-```haskell
-class Eq a where
-  (==) :: a -> a -> Bool
-  (/=) :: a -> a -> Bool
-  {-# MINIMAL (==) | (/=) #-}
-```
-
-实例中至少定义其中一个方法
-
-##### Show - 将值转换为字符串
-
-```haskell
-show :: Show a => a -> String
-```
-
-##### Read - 将字符串转换为指定类型的值
-
-```haskell
-read :: Read a => String -> a
-```
-
-必要时，显式指定要读入的类型：
-
-```haskell
-(read "3")::Int
-```
-
-最简实现只要实现一个``readPrec``（``readsPrec``也可，但效率较低，推荐实现``readPrec``）：
-
-```haskell
-instance Read T where
-  readPrec     = ...
-  readListPrec = readListPrecDefault
-```
-
-##### Ord - 比较顺序
-
-所有``Ord``实例都可以使用``Data.List.sort``来排序。
-
-```haskell
-class Eq a => Ord a where
-  compare :: a -> a -> Ordering
-  (<) :: a -> a -> Bool
-  (<=) :: a -> a -> Bool
-  (>) :: a -> a -> Bool
-  (>=) :: a -> a -> Bool
-  max :: a -> a -> a
-  min :: a -> a -> a
-  {-# MINIMAL compare | (<=) #-}
-```
-
-##### Functor - 支持fmap操作的类型
-
-```haskell
-class Functor f where
-  fmap :: (a -> b) -> f a -> f b
-  (<$) :: a -> f b -> f a
-```
-
-实例化时，最小实现为``fmap``。
-
-Functor 必须保持结构（shape）。集合的结构不应该受到 Functor 的影响，只有对应的值会改变。即满足以下条件：
-
-```haskell
--- Functor 必须保持身份（preserve identity） 
-fmap id  ==  id
--- Functor 必须是可组合的
-fmap (f . g)  ==  fmap f . fmap g
-```
-
-列表、Maybe、IO等类型都满足这个条件。
-
-一个类型有且仅有一个类型参数，我们才能给它实现 Functor 实例。
-
-``(<$)``把输入中所有值都替换为相同的值。缺省实现为``fmap . const``。
-
-``Control.Applicative.<$>``：``fmap``的operator形式
-
 #### 自动派生
 
 对于许多简单的数据类型，Haskell编译器可以自动将类型派生（derivation）为``Read``、``Show``、``Bounded``、``Enum``、``Eq``和``Ord``的实例(instance)。
-
-```haskell
-data Color = Red | Green | Blue
-    deriving (Read, Show, Eq, Ord)
-```
 
 ### 模块（Module）
 
@@ -947,6 +888,194 @@ data Color = Red | Green | Blue
 ``{-# LANGUAGE TypeSynonymInstances #-}``：允许``instance JSON String where``
 ``{-# LANGUAGE FlexibleInstances #-}``：允许``instance JSON [Char] where``
 
+## 重要的类型类
+
+### Eq - 相等比较
+
+```haskell
+class Eq a where
+  (==) :: a -> a -> Bool
+  (/=) :: a -> a -> Bool
+  {-# MINIMAL (==) | (/=) #-}
+```
+
+实例中至少定义其中一个方法
+
+### Show - 将值转换为字符串
+
+```haskell
+show :: Show a => a -> String
+```
+
+### Read - 将字符串转换为指定类型的值
+
+```haskell
+read :: Read a => String -> a
+```
+
+必要时，显式指定要读入的类型：
+
+```haskell
+(read "3")::Int
+```
+
+最简实现只要实现一个``readPrec``（``readsPrec``也可，但效率较低，推荐实现``readPrec``）：
+
+```haskell
+instance Read T where
+  readPrec     = ...
+  readListPrec = readListPrecDefault
+```
+
+### Ord - 比较顺序
+
+所有``Ord``实例都可以使用``Data.List.sort``来排序。
+
+```haskell
+class Eq a => Ord a where
+  compare :: a -> a -> Ordering
+  (<) :: a -> a -> Bool
+  (<=) :: a -> a -> Bool
+  (>) :: a -> a -> Bool
+  (>=) :: a -> a -> Bool
+  max :: a -> a -> a
+  min :: a -> a -> a
+  {-# MINIMAL compare | (<=) #-}
+```
+
+### Functor - 支持fmap操作的类型
+
+#### 定义
+
+```haskell
+class Functor f where
+  fmap :: (a -> b) -> f a -> f b
+  (<$) :: a -> f b -> f a
+```
+
+实例化时，最小实现为``fmap``。
+
+#### 简介
+
+``Functor``必须**保持结构**（shape），也可以理解为上下文（context）。集合的结构不应该受到 Functor 的影响，只有对应的值会改变。即满足以下条件：
+
+```haskell
+-- Functor 必须保持身份（preserve identity） 
+fmap id  ==  id
+-- Functor 必须是可组合的
+fmap (f . g)  ==  fmap f . fmap g
+```
+
+列表、Maybe、IO等类型都满足这个条件。
+
+一个类型有且仅有一个类型参数，我们才能给它实现 Functor 实例。
+
+``(<$)``把输入中所有值都替换为相同的值。缺省实现为``fmap . const``。
+
+``Control.Applicative.<$>``：``fmap``的operator形式
+
+### Applicative
+
+#### 定义
+
+```haskell
+class Functor f => Applicative (f :: * -> *) where
+  pure :: a -> f a
+  (<*>) :: f (a -> b) -> f a -> f b
+  GHC.Base.liftA2 :: (a -> b -> c) -> f a -> f b -> f c
+  (*>) :: f a -> f b -> f b
+  (<*) :: f a -> f b -> f a
+  {-# MINIMAL pure, ((<*>) | liftA2) #-}
+        -- Defined in ‘GHC.Base’
+```
+
+实例化时，最小实现为``pure``、``(<*>)``或``liftA2``
+
+#### 简介
+
+* ``Applicative``类型必然是``Functor``类型。
+
+* ``Functor``只有值是属于上下文的，而``Applicative``的函数也属于上下文。
+
+* ``Applicative``会对结构/context进行改变，但这个改变只和参数的结构有关，与参数数值无关，所提供的函数仅能改变值。如对于列表，输出的长度是两个输入参数长度的乘积。
+
+  ```haskell
+  [(2*),(3*)] <*> [2,5,6]
+  [4,10,12,6,15,18]
+  ```
+
+#### 例子
+
+```haskell
+Just (* 2) <*> Just 3
+-- Just 6
+
+Nothing <*> Just 3
+-- Nothing
+```
+
+### Monad
+
+#### 定义
+
+```haskell
+class Applicative m => Monad (m :: * -> *) where
+  (>>=) :: m a -> (a -> m b) -> m b
+  (>>) :: m a -> m b -> m b
+  return :: a -> m a
+  fail :: String -> m a
+  {-# MINIMAL (>>=) #-}
+        -- Defined in ‘GHC.Base’
+```
+
+实例化时，最小实现为``(>>=)``
+
+#### 简介
+
+* ``Monad``类型必然是``Applicative``类型。
+
+* 在``Applicative``基础上，``Monad``允许函数操纵上下文（返回值是``m b``）。
+
+#### 基本使用
+
+* ``<-``：从Action中提取Pure值
+
+* 组合多个``action``
+  - ``(>>) :: (Monad m) => m a -> m b -> m b``
+    * 把两个操作串联在一起：第一个操作先运行，然后是第二个
+    * 丢弃第一个``action``的结果，返回第二个``action``的结果
+
+	```haskell
+	putStrLn "line 1" >> putStrLn "line 2"
+	```
+
+  - ``(>>=) :: (Monad m) => m a -> (a -> m b) -> m b``
+    * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
+
+    ```haskell
+	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
+	```
+
+  - ``do``块
+    * 一种语法糖
+    * 由多行组成
+    * 每行有两种形式
+      - ``name <- action``
+        * 把``action``的结果绑定到``name``上
+        * 从``IO``中提取``Pure``的值
+      - ``action``
+        * 执行``action``
+
+* ``return :: Monad m => a -> m a``：把Pure值变成一个动作（Action）
+
+#### 普通变换
+
+* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
+* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
+* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
+* ``Control.Monad.filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]``
+* ``Control.Monad.liftM :: Monad m => (a1 -> r) -> m a1 -> m r``: 把一个纯操作提升为对Monad操作
+
 ## 标准库
 
 ### 字符串函数
@@ -972,6 +1101,168 @@ data Color = Red | Green | Blue
 * ``isPrint :: Char -> Bool``
 * ``isSpace :: Char -> Bool``
 
+#### 正则表达式
+
+##### 实现
+
+###### ``regex-posix``
+
+其中一种正则表达式实现。其他实现也暴露相同的接口。
+
+根据Haskell的[Wiki](https://wiki.haskell.org/Regex_Posix)，这个库依赖libc的实现，在一些平台上有Bug。
+
+* 安装
+
+  ```sh
+  cabal new-install regex-posix
+  ```
+
+  ```sh
+  stack install regex-posix
+  ```
+  
+* 包
+
+  ```haskell
+  import Text.Regex.Posix
+  ```
+
+  ###### ``regex-tdfa``
+
+```haskell
+import Text.Regex.TDFA
+```
+
+纯Haskell实现，不支持``find-and-replace``
+
+```haskell
+{-# LANGUAGE QuasiQuotes #-}
+
+import Text.RawString.QQ
+import Text.Regex.TDFA
+
+λ> "2 * (3 + 1) / 4" =~ [r|\([^)]+\)|] :: String
+>>> "(3 + 1)"
+```
+
+##### 使用
+
+* ``=~``：non-monadic
+  
+  - ``=~``操作符的参数和返回值都使用了类型类
+
+  - 参数
+
+    对每个参数我们都可以使用 String 或者 ByteString
+
+    * 第一个参数是要被匹配的文本
+    * 第二个参数是准备匹配的正则表达式
+
+  - 返回值
+
+    返回类型是多态的``RegexContent``，支持多种类型，具体看``Text.Regex.Base.Context``的文档。不限于：
+
+    * ``Bool``：是否匹配
+    * ``Int``：匹配了多少次
+    * ``String``：返回第一个匹配的子串，或者表示无匹配的空字符串
+    * ``[[String]]``：返回由所有匹配的的字符串组成的列表
+    * ``(String,String,String)``：获取字符串中首次匹配之前的部分，首次匹配的子串，和首次匹配之后的部分
+      - 若匹配失败，整个字符串会作为 “首次匹配之前” 的部分返回，元组的其他两个元素将为空字符串。
+    * ``(String,String,String,[String])``：前三项与三元组一样，第四项是所有分组的列表
+    * ``(Int,Int)``：首次匹配在字符串中的偏移，以及匹配结果的长度。首元素为-1表示匹配失败
+    * ``[(Int,Int)]``：所有匹配在字符串中的偏移，以及匹配结果的长度。空列表表示匹配失败
+
+      ```haskell
+      getAllMatches  ("i foobarbar a quux" =~ pat) :: [(Int,Int)]
+      ```
+
+    * 其他（https://github.com/erantapaa/haskell-regexp-examples/blob/master/RegexExamples.hs）
+
+      ```haskell
+      -- all matches, all captures, returns offset and length
+      str =~ regex :: [MatchArray]
+      getAllMatches $ match regex str :: [MatchArray]
+
+      -- all matches, all captures, returns text, offset and length
+      str =~ regex :: [MatchText String]
+
+      -- all matches, all captures, returns offset and length
+      getAllMatches $ str =~ regex :: Array Int MatchArray
+      ```
+
+* ``=~~``：monadic, uses fail on lack of match
+
+* 自己实现``replaceAll``功能
+
+  ```haskell
+  {-# LANGUAGE FlexibleContexts #-}
+
+  import Text.Regex.Base
+  import Data.List ( foldl' )
+
+  replaceAll :: RegexLike r String => r -> (String -> String) -> String -> String
+  replaceAll re f s = start end
+    where (_, end, start) = foldl' go (0, s, id) $ (getAllMatches $ match re s :: [(Int, Int)])
+          go (ind,read,write) (off,len) =
+            let (skip, start) = splitAt (off - ind) read
+                (matched, remaining) = splitAt len start
+             in (off + len, remaining, write . (skip++) . (f matched ++))
+  ```
+
+  ```haskell
+  import Text.Regex.TDFA
+  import Data.List ( foldl' )
+  import Data.Array ( (!) )
+
+  replaceAll :: String -> (MatchArray -> String) -> String -> String
+  replaceAll re f s = start end
+    where (_, end, start) = foldl' go (0, s, id) (s =~ re :: [MatchArray])
+          go :: (Int,String,String->String) -> MatchArray -> (Int,String,String->String)
+          go (ind,read,write) ma =
+            let (off,len) = ma!0
+                (skip, start) = splitAt (off - ind) read
+                (matched, remaining) = splitAt len start
+             in (off + len, remaining, write . (skip++) . (f ma ++))
+  ```
+
+* raw-strings-qq：方便写regex，不需要转义`` \ ``
+
+  ```haskell
+  {-# LANGUAGE QuasiQuotes #-}
+
+  module Main
+         where
+
+  import Text.Regex.Posix
+  import Text.RawString.QQ
+
+  haystack :: String
+  haystack = "My e-mail address is user@example.com"
+
+  needle :: String
+  needle = [r|\w+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}|]
+
+  multiline :: String
+  multiline = [r|<HTML>
+  <HEAD>
+  <TITLE>Auto-generated html formated source</TITLE>
+  <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+  </HEAD>
+  <BODY LINK="#0000ff" VLINK="#800080" BGCOLOR="#ffffff">
+  <P> </P>
+  <PRE>|]
+
+  main :: IO ()
+  main = do
+    print multiline
+    print ""
+    print $ ((haystack =~ needle) :: String)
+  ```
+
+##### 参考样例
+
+* http://pleac.sourceforge.net/pleac_haskell/patternmatching.html
+
 ### 数值函数
 
 #### 类型转换
@@ -980,15 +1271,15 @@ data Color = Red | Green | Blue
 
 * ``fromIntegral :: (Integral a, Num b) => a -> b``：把``Integral``转换为其他数值类型
 * ``Integer``的特例
-  * ``fromInteger :: Num a => Integer -> a``：把``Integer``转换为其他数值类型
-  * ``toInteger:: Integral a => a -> Integer``：把其他整数类型转换为``Integer``
+  - ``fromInteger :: Num a => Integer -> a``：把``Integer``转换为其他数值类型
+  - ``toInteger:: Integral a => a -> Integer``：把其他整数类型转换为``Integer``
 
 实数相关转换
 
 * ``realToFrac:: (Real a, Fractional b) => a -> b``：把实数转换为``Fractional``类型，包括``Rational``和``Double``
 * ``Rational``的特例
-  * ``fromRational :: Fractional a => Rational -> a``
-  * ``toRational :: Real a => a -> Rational``
+  - ``fromRational :: Fractional a => Rational -> a``
+  - ``toRational :: Real a => a -> Rational``
 
 分数到整数的有损转换
 
@@ -1177,6 +1468,29 @@ import qualified Data.Map.Lazy as Map
 * ``findWithDefault :: Ord k => a -> k -> Map k a -> a``
 * ``lookupLT, lookupGT, lookupLE, lookupGE :: Ord k => k -> Map k v -> Maybe (k, v)``
 
+##### 操纵
+
+* ``insert :: (Ord k) => k -> a -> M.Map k a -> M.Map k a``
+
+  如果原来有值，会被更新。
+
+* ``insertWith' :: (Ord k) => (a -> a -> a) -> k -> a -> M.Map k a -> M.Map k``
+
+  如果原来有值就调用合并函数，否则直接插入。注意函数名后的``'``表示这是一个严格求值的函数，基本不会用非严格求值的相应版本。
+
+* ``union :: (Ord k) => M.Map k a -> M.Map k a -> M.Map k a``
+
+  合并两个Map，如果有重复的key，保留左边的值。
+
+* ``foldrWithKey :: (k -> a -> b -> b) -> b -> Map k a -> b``
+
+  ``foldrWithKey f z == foldr (uncurry f) z . toAscList``
+
+##### 转换
+
+* ``toAscList :: Map k a -> [(k, a)]``：转换为一个按键值递增的列表
+* ``toDescList :: Map k a -> [(k, a)]``：转换为一个按键值递减的列表
+
 #### Data.Array
 
 ```haskell
@@ -1184,7 +1498,6 @@ import Data.Array (Array(..), (!), bounds, elems, indices,
                		ixmap, listArray)
 import Data.Ix (Ix(..))
 ```
-
 
 ### 位操作
 
@@ -1274,6 +1587,30 @@ import Data.Bits
   "6"
   ```
 
+* ``curry :: ((a, b) -> c) -> a -> b -> c``：把需要一个``(a, b)``参数的函数变成需要两个参数的函数
+
+  ```
+  >>> curry fst 1 2
+  1
+  ```
+
+* ``uncurry :: (a -> b -> c) -> (a, b) -> c``：把需要两个参数的函数变成需要tuple
+
+  ```
+  >>> uncurry (+) (1,2)
+  3
+  ```
+
+  ```
+  >>> uncurry ($) (show, 1)
+  "1"
+  ```
+
+  ```
+  >>> map (uncurry max) [(1,2), (3,4), (6,8)]
+  [2,4,8]
+  ```
+
 ### 日期、时间
 
 ```haskell
@@ -1324,53 +1661,76 @@ import Data.Time.Clock (UTCTime(..))
       return (Just size)
   ```
 
-### 其他函数
+### 二进制和高效文件处理
 
-* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
-* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
-* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
+* ``Data.ByteString.ByteString``：将文本或二进制数据用数组表示
+  - 适用于不在意内存占用而且需要随机访问的数据
+* ``Data.ByteString.Lazy.ByteString``：将文本或二进制数据用64K块的列表表示
+  - 适用于大体积的文件流（几百MB至几TB）
 
-## IO
+这两个模块中都定义了``take``/``readFile``之类的函数。
 
-### 基本
+* ``pack :: [Word8] -> ByteString``
 
-* ``<-``：从Action中提取Pure值
+  ```haskell
+  import qualified Data.ByteString.Lazy as L
+  import qualified Data.ByteString.Lazy.Char8 as L8
 
-* 组合多个``action``
-  - ``(>>) :: (Monad m) => m a -> m b -> m b``
-    * 把两个操作串联在一起：第一个操作先运行，然后是第二个
-    * 丢弃第一个``action``的结果，返回第二个``action``的结果
+  hasElfMagic :: L.ByteString -> Bool
+  hasElfMagic content = L.take 4 content == elfMagic
+      where elfMagic = L.pack [0x7f, 0x45, 0x4c, 0x46]
+  ```
 
-	```haskell
-	putStrLn "line 1" >> putStrLn "line 2"
-	```
+* ``pack :: ByteString -> [Word8]``
 
-  - ``(>>=) :: (Monad m) => m a -> (a -> m b) -> m b``
-    * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
+* ``split :: Word8 -> ByteString -> [ByteString]``
 
-    ```haskell
-	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
-	```
+* ``L8.readInt :: ByteString -> Maybe (Int, ByteString)``
 
-  - ``do`` notation otherwise.
-	* ``do``块
-	  - 由多行组成
-	  - 每行有两种形式
-		* ``name <- action``
-		  - 把``action``的结果绑定到``name``上
-		  - 从``IO``中提取``Pure``的值
-		* ``action``
-		  - 执行``action``
+* ``L8.uncons :: L.ByteString -> Maybe (Char, L.ByteString)``：取出第一个元素
 
-* ``return :: Monad m => a -> m a``：把Pure值变成一个动作（Action）
+#### ByteString的各种转换
 
-### 普通变换
+UTF8相关类在``utf8-string``包中。
 
-* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
-* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
-* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
-* ``Control.Monad.filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]``
-* ``Control.Monad.liftM :: Monad m => (a1 -> r) -> m a1 -> m r``: 把一个纯操作提升为对Monad操作
+```haskell
+import Data.ByteString.Lazy as BL
+import Data.ByteString as BS
+import Data.Text as TS
+import Data.Text.Lazy as TL
+import Data.ByteString.Lazy.UTF8 as BLU
+import Data.ByteString.UTF8 as BSU
+import Data.Text.Encoding as TSE
+import Data.Text.Lazy.Encoding as TLE
+
+-- String <-> ByteString
+
+BLU.toString   :: BL.ByteString -> String
+BLU.fromString :: String -> BL.ByteString
+BSU.toString   :: BS.ByteString -> String
+BSU.fromString :: String -> BS.ByteString
+
+-- String <-> Text
+
+TL.unpack :: TL.Text -> String
+TL.pack   :: String -> TL.Text
+TS.unpack :: TS.Text -> String
+TS.pack   :: String -> TS.Text
+
+-- ByteString <-> Text
+
+TLE.encodeUtf8 :: TL.Text -> BL.ByteString
+TLE.decodeUtf8 :: BL.ByteString -> TL.Text
+TSE.encodeUtf8 :: TS.Text -> BS.ByteString
+TSE.decodeUtf8 :: BS.ByteString -> TS.Text
+
+-- Lazy <-> Strict
+
+BL.fromStrict :: BS.ByteString -> BL.ByteString
+BL.toStrict   :: BL.ByteString -> BS.ByteString
+TL.fromStrict :: TS.Text -> TL.Text
+TL.toStrict   :: TL.Text -> TS.Text
+```
 
 ### IO函数
 
@@ -1591,76 +1951,11 @@ main = do
     putStr str     
   ```
 
-## 二进制和高效文件处理
+### 其他函数
 
-* ``Data.ByteString.ByteString``：将文本或二进制数据用数组表示
-  - 适用于不在意内存占用而且需要随机访问的数据
-* ``Data.ByteString.Lazy.ByteString``：将文本或二进制数据用64K块的列表表示
-  - 适用于大体积的文件流（几百MB至几TB）
-
-这两个模块中都定义了``take``/``readFile``之类的函数。
-
-* ``pack :: [Word8] -> ByteString``
-
-  ```haskell
-  import qualified Data.ByteString.Lazy as L
-  import qualified Data.ByteString.Lazy.Char8 as L8
-
-  hasElfMagic :: L.ByteString -> Bool
-  hasElfMagic content = L.take 4 content == elfMagic
-      where elfMagic = L.pack [0x7f, 0x45, 0x4c, 0x46]
-  ```
-
-* ``pack :: ByteString -> [Word8]``
-
-* ``split :: Word8 -> ByteString -> [ByteString]``
-
-* ``L8.readInt :: ByteString -> Maybe (Int, ByteString)``
-
-* ``L8.uncons :: L.ByteString -> Maybe (Char, L.ByteString)``：取出第一个元素
-
-### ByteString的各种转换
-
-UTF8相关类在``utf8-string``包中。
-
-```haskell
-import Data.ByteString.Lazy as BL
-import Data.ByteString as BS
-import Data.Text as TS
-import Data.Text.Lazy as TL
-import Data.ByteString.Lazy.UTF8 as BLU
-import Data.ByteString.UTF8 as BSU
-import Data.Text.Encoding as TSE
-import Data.Text.Lazy.Encoding as TLE
-
--- String <-> ByteString
-
-BLU.toString   :: BL.ByteString -> String
-BLU.fromString :: String -> BL.ByteString
-BSU.toString   :: BS.ByteString -> String
-BSU.fromString :: String -> BS.ByteString
-
--- String <-> Text
-
-TL.unpack :: TL.Text -> String
-TL.pack   :: String -> TL.Text
-TS.unpack :: TS.Text -> String
-TS.pack   :: String -> TS.Text
-
--- ByteString <-> Text
-
-TLE.encodeUtf8 :: TL.Text -> BL.ByteString
-TLE.decodeUtf8 :: BL.ByteString -> TL.Text
-TSE.encodeUtf8 :: TS.Text -> BS.ByteString
-TSE.decodeUtf8 :: BS.ByteString -> TS.Text
-
--- Lazy <-> Strict
-
-BL.fromStrict :: BS.ByteString -> BL.ByteString
-BL.toStrict   :: BL.ByteString -> BS.ByteString
-TL.fromStrict :: TS.Text -> TL.Text
-TL.toStrict   :: TL.Text -> TS.Text
-```
+* ``id :: a -> a``：接受一个值，并原封不动地返回这个值
+* ``max :: Ord a => a -> a -> a``：取两个值中的最大值
+* ``const :: a -> b -> a``：对于任何参数，都返回指定常量
 
 ## 其他库
 
@@ -1695,168 +1990,6 @@ TL.toStrict   :: TL.Text -> TS.Text
 * ``get :: Get t``：Decode a value in the Get monad
 
 * ``putList :: [t] -> Put``：Encode a list of values in the Put monad. The default implementation may be overridden to be more efficient but must still have the same encoding format.
-
-### 正则表达式
-
-#### 实现
-
-##### ``regex-posix``
-
-其中一种正则表达式实现。其他实现也暴露相同的接口。
-
-根据Haskell的[Wiki](https://wiki.haskell.org/Regex_Posix)，这个库依赖libc的实现，在一些平台上有Bug。
-
-* 安装
-
-  ```sh
-  cabal new-install regex-posix
-  ```
-
-  ```sh
-  stack install regex-posix
-  ```
-  
-* 包
-
-  ```haskell
-  import Text.Regex.Posix
-  ```
-
-##### ``regex-tdfa``
-
-```haskell
-import Text.Regex.TDFA
-```
-
-纯Haskell实现，不支持``find-and-replace``
-
-```haskell
-{-# LANGUAGE QuasiQuotes #-}
-
-import Text.RawString.QQ
-import Text.Regex.TDFA
-
-λ> "2 * (3 + 1) / 4" =~ [r|\([^)]+\)|] :: String
->>> "(3 + 1)"
-```
-
-#### 使用
-
-* ``=~``：non-monadic
-  
-  - ``=~``操作符的参数和返回值都使用了类型类
-
-  - 参数
-
-    对每个参数我们都可以使用 String 或者 ByteString
-
-    * 第一个参数是要被匹配的文本
-    * 第二个参数是准备匹配的正则表达式
-
-  - 返回值
-
-    返回类型是多态的``RegexContent``，支持多种类型，具体看``Text.Regex.Base.Context``的文档。不限于：
-
-    * ``Bool``：是否匹配
-    * ``Int``：匹配了多少次
-    * ``String``：返回第一个匹配的子串，或者表示无匹配的空字符串
-    * ``[[String]]``：返回由所有匹配的的字符串组成的列表
-    * ``(String,String,String)``：获取字符串中首次匹配之前的部分，首次匹配的子串，和首次匹配之后的部分
-      - 若匹配失败，整个字符串会作为 “首次匹配之前” 的部分返回，元组的其他两个元素将为空字符串。
-    * ``(String,String,String,[String])``：前三项与三元组一样，第四项是所有分组的列表
-    * ``(Int,Int)``：首次匹配在字符串中的偏移，以及匹配结果的长度。首元素为-1表示匹配失败
-    * ``[(Int,Int)]``：所有匹配在字符串中的偏移，以及匹配结果的长度。空列表表示匹配失败
-
-      ```haskell
-      getAllMatches  ("i foobarbar a quux" =~ pat) :: [(Int,Int)]
-      ```
-
-    * 其他（https://github.com/erantapaa/haskell-regexp-examples/blob/master/RegexExamples.hs）
-
-      ```haskell
-      -- all matches, all captures, returns offset and length
-      str =~ regex :: [MatchArray]
-      getAllMatches $ match regex str :: [MatchArray]
-
-      -- all matches, all captures, returns text, offset and length
-      str =~ regex :: [MatchText String]
-
-      -- all matches, all captures, returns offset and length
-      getAllMatches $ str =~ regex :: Array Int MatchArray
-      ```
-
-* ``=~~``：monadic, uses fail on lack of match
-
-* 自己实现``replaceAll``功能
-
-  ```haskell
-  {-# LANGUAGE FlexibleContexts #-}
-
-  import Text.Regex.Base
-  import Data.List ( foldl' )
-
-  replaceAll :: RegexLike r String => r -> (String -> String) -> String -> String
-  replaceAll re f s = start end
-    where (_, end, start) = foldl' go (0, s, id) $ (getAllMatches $ match re s :: [(Int, Int)])
-          go (ind,read,write) (off,len) =
-            let (skip, start) = splitAt (off - ind) read
-                (matched, remaining) = splitAt len start
-             in (off + len, remaining, write . (skip++) . (f matched ++))
-  ```
-
-  ```haskell
-  import Text.Regex.TDFA
-  import Data.List ( foldl' )
-  import Data.Array ( (!) )
-
-  replaceAll :: String -> (MatchArray -> String) -> String -> String
-  replaceAll re f s = start end
-    where (_, end, start) = foldl' go (0, s, id) (s =~ re :: [MatchArray])
-          go :: (Int,String,String->String) -> MatchArray -> (Int,String,String->String)
-          go (ind,read,write) ma =
-            let (off,len) = ma!0
-                (skip, start) = splitAt (off - ind) read
-                (matched, remaining) = splitAt len start
-             in (off + len, remaining, write . (skip++) . (f ma ++))
-  ```
-
-* raw-strings-qq：方便写regex，不需要转义`` \ ``
-
-  ```haskell
-  {-# LANGUAGE QuasiQuotes #-}
-
-  module Main
-         where
-
-  import Text.Regex.Posix
-  import Text.RawString.QQ
-
-  haystack :: String
-  haystack = "My e-mail address is user@example.com"
-
-  needle :: String
-  needle = [r|\w+@[a-zA-Z_]+?\.[a-zA-Z]{2,3}|]
-
-  multiline :: String
-  multiline = [r|<HTML>
-  <HEAD>
-  <TITLE>Auto-generated html formated source</TITLE>
-  <META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
-  </HEAD>
-  <BODY LINK="#0000ff" VLINK="#800080" BGCOLOR="#ffffff">
-  <P> </P>
-  <PRE>|]
-
-  main :: IO ()
-  main = do
-    print multiline
-    print ""
-    print $ ((haystack =~ needle) :: String)
-  ```
-
-#### 参考样例
-
-* http://pleac.sourceforge.net/pleac_haskell/patternmatching.html
 
 ## 测试
 
