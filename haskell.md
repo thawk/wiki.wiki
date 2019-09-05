@@ -957,7 +957,9 @@ class Functor f where
 
 #### 简介
 
-``Functor``必须**保持结构**（shape），也可以理解为上下文（context）。集合的结构不应该受到 Functor 的影响，只有对应的值会改变。即满足以下条件：
+``Functor``必须**保持结构**（shape），也可以理解为上下文（context）。集合的结构不应该受到 Functor 的影响，只有对应的值会改变。
+
+#### 约束
 
 ```haskell
 -- Functor 必须保持身份（preserve identity） 
@@ -969,6 +971,8 @@ fmap (f . g)  ==  fmap f . fmap g
 列表、Maybe、IO等类型都满足这个条件。
 
 一个类型有且仅有一个类型参数，我们才能给它实现 Functor 实例。
+
+#### 其他方法
 
 ``(<$)``把输入中所有值都替换为相同的值。缺省实现为``fmap . const``。
 
@@ -997,12 +1001,31 @@ class Functor f => Applicative (f :: * -> *) where
 
 * ``Functor``只有值是属于上下文的，而``Applicative``的函数也属于上下文。
 
+  ``<*>``左边也可以术语上下文（``Applicative f => f (a -> b)``）
+
 * ``Applicative``会对结构/context进行改变，但这个改变只和参数的结构有关，与参数数值无关，所提供的函数仅能改变值。如对于列表，输出的长度是两个输入参数长度的乘积。
 
   ```haskell
   [(2*),(3*)] <*> [2,5,6]
   [4,10,12,6,15,18]
   ```
+
+#### 约束
+
+```haskell
+pure id <*> v = v                            -- Identity
+pure f <*> pure x = pure (f x)               -- Homomorphism
+u <*> pure y = pure ($ y) <*> u              -- Interchange
+-- pure (.) composes morphisms similarly to how (.) composes functions:
+pure (.) <*> u <*> v <*> w = u <*> (v <*> w) -- Composition
+```
+
+以上规则推导出来：
+
+```haskell
+-- Applying a "pure" function with (<*>) is equivalent to using fmap
+fmap f x = pure f <*> x                      -- fmap
+```
 
 #### 例子
 
@@ -1012,6 +1035,9 @@ Just (* 2) <*> Just 3
 
 Nothing <*> Just 3
 -- Nothing
+
+(+) <$> Just 2 <*> Just 3
+-- Just 5
 ```
 
 ### Monad
@@ -1036,24 +1062,36 @@ class Applicative m => Monad (m :: * -> *) where
 
 * 在``Applicative``基础上，``Monad``允许函数操纵上下文（返回值是``m b``）。
 
+#### 约束
+
+```haskell
+(return x) >>= f == f x
+m >>= return == m
+(m >>= f) >>= g == m >>= (\x -> f x >>= g)
+```
+
 #### 基本使用
 
 * ``<-``：从Action中提取Pure值
 
 * 组合多个``action``
-  - ``(>>) :: (Monad m) => m a -> m b -> m b``
-    * 把两个操作串联在一起：第一个操作先运行，然后是第二个
-    * 丢弃第一个``action``的结果，返回第二个``action``的结果
-
-	```haskell
-	putStrLn "line 1" >> putStrLn "line 2"
-	```
-
   - ``(>>=) :: (Monad m) => m a -> (a -> m b) -> m b``
     * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
 
     ```haskell
 	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
+	```
+
+  - ``(>>) :: (Monad m) => m a -> m b -> m b``
+    * 把两个操作串联在一起：第一个操作先运行，然后是第二个
+    * 丢弃第一个``action``的结果，返回第二个``action``的结果
+
+      ```haskell
+      m >> k = m >>= (\_ -> k)
+      ```
+
+	```haskell
+	putStrLn "line 1" >> putStrLn "line 2"
 	```
 
   - ``do``块
@@ -1068,13 +1106,28 @@ class Applicative m => Monad (m :: * -> *) where
 
 * ``return :: Monad m => a -> m a``：把Pure值变成一个动作（Action）
 
-#### 普通变换
+### Control.Monad.MonadPlus
 
-* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
-* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
-* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
-* ``Control.Monad.filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]``
-* ``Control.Monad.liftM :: Monad m => (a1 -> r) -> m a1 -> m r``: 把一个纯操作提升为对Monad操作
+#### 定义
+
+在Monad基础上增加了``mzero``和``mplus``。
+
+```haskell
+class (GHC.Base.Alternative m, Monad m) =>
+      GHC.Base.MonadPlus (m :: * -> *) where
+  GHC.Base.mzero :: m a
+  GHC.Base.mplus :: m a -> m a -> m a
+        -- Defined in ‘GHC.Base’
+```
+
+#### 约束
+
+```haskell
+mzero >>= f == mzero
+m >>= (\x -> mzero) == mzero
+mzero `mplus` m == m
+m `mplus` mzero == m
+```
 
 ## 标准库
 
@@ -1731,6 +1784,89 @@ BL.toStrict   :: BL.ByteString -> BS.ByteString
 TL.fromStrict :: TS.Text -> TL.Text
 TL.toStrict   :: TL.Text -> TS.Text
 ```
+
+### Monad相关
+
+#### 基本函数
+
+* ``(>>=)  :: m a -> (a -> m b) -> m b``
+* ``(>>)   :: m a -> m b -> m b``
+* ``return :: a -> m a``
+* ``fail   :: String -> m a``
+
+* ``sequence :: Monad m => [m a] -> m [a]``：对于一个``Monad``的列表，依次执行，返回结果的列表
+* ``sequence_ :: Monad m => [m a] -> m ()``：依次执行，丢弃结果（只要副作用）
+
+* ``(=<<) :: Monad m => (a -> m b) -> m a -> m b``：参数调转的``>>=``
+
+  ```haskell
+  f =<< x = x >>= f
+  ```
+
+#### 列表函数的Monadic版本
+
+* ``mapM :: (Monad m) => (a -> m b) -> [a] -> m [b]``：对a中每项执行指定的IO操作，保留结果。适合命名函数+复杂表达式计算的数据
+* ``mapM_ :: (Monad m) => (a -> m b) -> [a] -> m ()``：对a中每项执行指定的IO操作，丢弃结果
+
+  ```haskell
+  putString :: [Char] -> IO ()
+  putString s = mapM_ putChar s
+  ```
+
+* ``forM :: (Monad m) => [a] -> (a -> m b) -> m [b]``：参数顺序颠倒的``mapM``，适合数据+匿名函数使用
+
+* ``Control.Monad.filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]``
+* ``Control.Monad.liftM :: Monad m => (a1 -> r) -> m a1 -> m r``: 把一个纯操作提升为对Monad操作
+
+* ``Control.Monad.foldM :: (Monad m) => (a -> b -> m a) -> a -> [b] -> m a``：monadic版本的``foldl``
+
+* ``Contro.Monad.filterM :: Monad m => (a -> m Bool) -> [a] -> m [a]``
+
+  ```haskell
+  import Monad
+  import Directory
+  import System
+
+  -- this program prints only the directories named on the command line
+  main :: IO ()
+  main = do names <- getArgs
+            dirs  <- filterM doesDirectoryExist names
+            mapM_ putStrLn dirs
+  ```
+
+* ``Contro.Monad.zipWithM ::(Monad m) => (a -> b -> m c) -> [a] -> [b] -> m [c]``
+
+* ``Contro.Monad.zipWithM_ ::(Monad m) => (a -> b -> m c) -> [a] -> [b] -> m ()``
+
+#### Conditional monadic computations
+
+* ``Contro.Monad.when :: (Monad m) => Bool -> m () -> m ()``
+
+  ```haskell
+  when p s = if p then s else return ()
+  ```
+
+* ``Contro.Monad.unless :: (Monad m) => Bool -> m () -> m ()``
+
+  ```haskell
+  unless p s = when (not p) s
+  ```
+
+#### ap和lifting
+
+把一个普通函数转换为对``Monad``操作的函数。
+
+* ``liftM :: (Monad m) => (a -> b) -> (m a -> m b)``
+* ``liftM2 :: (Monad m) => (a -> b -> c) -> (m a -> m b -> m c)``：支持多参数，直到``liftM5``
+
+* ``Control.Monad.ap :: Monad m => m (a -> b) -> m a -> m b``
+
+  ```haskell
+  ap u v = do
+      f <- u
+      x <- v
+      return (f x)
+  ```
 
 ### IO函数
 
