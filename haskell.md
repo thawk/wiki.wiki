@@ -223,16 +223,16 @@ ghc --make 程序名
   ```haskell
   parseByte :: Parse Word8
   parseByte =
-	  getState ==> \initState ->
-	  case L.uncons (string initState) of
-		Nothing ->
-			bail "no more input"
-		Just (byte,remainder) ->
-			putState newState ==> \_ ->
-			identity byte
-		  where newState = initState { string = remainder,
-									   offset = newOffset }
-				newOffset = offset initState + 1
+      getState ==> \initState ->
+      case L.uncons (string initState) of
+        Nothing ->
+            bail "no more input"
+        Just (byte,remainder) ->
+            putState newState ==> \_ ->
+            identity byte
+          where newState = initState { string = remainder,
+                                       offset = newOffset }
+                newOffset = offset initState + 1
   ```
 
 ### 命名规范
@@ -600,12 +600,12 @@ ghc --make 程序名
     customerAddress (Customer _ _ address) = address
     ```
 
-	可以复制并改变部分值
+    可以复制并改变部分值
 
-	```haskell
-	modifyOffset initState newOffset =
-		initState { offset = newOffset }
-	```
+    ```haskell
+    modifyOffset initState newOffset =
+        initState { offset = newOffset }
+    ```
 
 * ``newtype``
   - 给现有类型以一个新的身份
@@ -708,8 +708,8 @@ lend3 amount balance
 case getNat (L8.dropWhile isSpace s3) of
   Nothing -> Nothing
   Just (maxGrey, s4)
-	| maxGrey > 255 -> Nothing
-	| otherwise ->
+    | maxGrey > 255 -> Nothing
+    | otherwise ->
 ```
 
 ```haskell
@@ -791,12 +791,12 @@ suffixes [] = []
 * ``seq :: a -> t -> t``：强迫（force）求值传入的第一个参数，然后返回第二个参数
   - ``Data.List.foldl'`` 就是左折叠的严格版本，它使用特殊的 seq 函数来绕过 Haskell 默认的非严格求值：
 
-	```haskell
-	foldl' _ zero [] = zero
-	foldl' step zero (x:xs) = 
-		let new = step zero x
-			in new `seq` foldl' step new xs
-	```
+    ```haskell
+    foldl' _ zero [] = zero
+    foldl' step zero (x:xs) = 
+        let new = step zero x
+            in new `seq` foldl' step new xs
+    ```
 
 * 正确使用``seq``的要点
   - 表达式中被求值的第一个必须是``seq``
@@ -805,11 +805,11 @@ suffixes [] = []
     * 一般用let语句保存一个表达式，然后作为``seq``的第一个参数，也用到第二个参数中
 
       ```haskell
-	  foldl' _ zero [] = zero
-	  foldl' step zero (x:xs) = 
-		  let new = step zero x
-			  in new `seq` foldl' step new xs
-	  ```
+      foldl' _ zero [] = zero
+      foldl' step zero (x:xs) = 
+          let new = step zero x
+              in new `seq` foldl' step new xs
+      ```
 
 #### IO
 
@@ -1079,8 +1079,8 @@ m >>= return == m
     * 运行一个操作，然后把它的结果传递给第二个函数，返回第二操作的结果
 
     ```haskell
-	getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
-	```
+    getLine >>= putStrLn  -- 从键盘读取一行，然后显示出来
+    ```
 
   - ``(>>) :: (Monad m) => m a -> m b -> m b``
     * 把两个操作串联在一起：第一个操作先运行，然后是第二个
@@ -1090,9 +1090,9 @@ m >>= return == m
       m >> k = m >>= (\_ -> k)
       ```
 
-	```haskell
-	putStrLn "line 1" >> putStrLn "line 2"
-	```
+    ```haskell
+    putStrLn "line 1" >> putStrLn "line 2"
+    ```
 
   - ``do``块
     * 一种语法糖
@@ -1127,6 +1127,155 @@ mzero >>= f == mzero
 m >>= (\x -> mzero) == mzero
 mzero `mplus` m == m
 m `mplus` mzero == m
+```
+
+### 常用的Monad类
+
+#### Identity
+
+##### 概述
+
+* Computation type
+
+  Simple function application
+
+* Binding strategy:
+
+  The bound function is applied to the input value. 
+
+  ```haskell
+  Identity x >>= f == f x
+  ```
+
+* Zero and plus: 不支持
+
+* Example type:
+
+  ```haskell
+  Identity a
+  ```
+
+##### 用途
+
+* The purpose of the Identity monad is its fundamental role in the theory of monad transformers.
+* Any monad transformer applied to the Identity monad yields a non-transformer version of that monad.
+
+##### 例子
+
+```haskell
+-- derive the State monad using the StateT monad transformer
+type State s a = StateT s Identity a
+```
+
+#### Maybe
+
+##### 概述
+
+* Computation type
+
+  Computations which may return Nothing.
+
+* Binding strategy:
+  * 输入``Nothing``得到``Nothing``
+  * 输入其他值，将被传给绑定的函数
+
+* Zero and plus
+
+  * ``mzero``是``Nothing``
+  * ``mplus``返回第一个不是``Nothing``的值，或``Nothing``
+
+##### 用途
+
+可用于链式计算，当一个环节返回``Nothing``时就会停止求值并返回``Nothing``。
+
+##### 例子
+
+```haskell
+data MailPref = HTML | Plain
+data MailSystem = ...
+ 
+getMailPrefs :: MailSystem -> String -> Maybe MailPref
+getMailPrefs sys name =
+  do let nameDB = fullNameDB sys
+         nickDB = nickNameDB sys
+         prefDB = prefsDB sys
+     addr <- (lookup name nameDB) `mplus` (lookup name nickDB)
+     lookup addr prefDB
+```
+
+#### Error
+
+* Computation type
+
+  Computations which may fail or throw exceptions
+
+* Binding strategy
+
+  失败时跳过绑定的函数，其他值被用作绑定函数的输入
+
+* Useful for
+
+Building computations from sequences of functions that may fail or using exception handling to structure error handling.
+
+* Zero and plus
+
+  * ``mzero``是空错误
+  * ``mplus``如果第一个操作失败，则执行第二个
+
+##### 用途
+
+？？
+
+提到``Control.Monad.Except``，说``Either``是其实例，但好像``Either``的定义中没有列出这点。
+
+#### List
+
+##### 概述
+
+* Computation type
+
+  Computations which may return 0, 1, or more possible results.
+
+* Binding strategy
+
+  绑定的函数将应用于输入列表的所有组合，而结果的列表会被concat到一起生成包含所有可能结果的列表。
+
+* Useful for
+
+  Building computations from sequences of non-deterministic operations. Parsing ambiguous grammars is a common example.
+
+* Zero and plus
+
+  * ``mzero``是``[]``
+  * ``mplus``是``++``
+
+##### 用途
+
+用于要面对不确定性的结算时。将会尝试所有可能直到消除不确定性。
+ 
+#### IO
+
+```haskell
+instance Monad IO where
+    return a = ...   -- function from a -> IO a
+    m >>= k  = ...   -- executes the I/O action m and binds the value to k's input  
+    fail s   = ioError (userError s)
+
+data IOError = ...
+
+ioError :: IOError -> IO a
+ioError = ...
+   
+userError :: String -> IOError
+userError = ...
+
+catch :: IO a -> (IOError -> IO a) -> IO a 
+catch = ...
+
+try :: IO a -> IO (Either IOError a)
+try f = catch (do r <- f
+                  return (Right r))
+              (return . Left)
 ```
 
 ## 标准库
@@ -1548,7 +1697,7 @@ import qualified Data.Map.Lazy as Map
 
 ```haskell
 import Data.Array (Array(..), (!), bounds, elems, indices,
-               		ixmap, listArray)
+                    ixmap, listArray)
 import Data.Ix (Ix(..))
 ```
 
@@ -1862,6 +2011,10 @@ TL.toStrict   :: TL.Text -> TS.Text
 * ``Control.Monad.ap :: Monad m => m (a -> b) -> m a -> m b``
 
   ```haskell
+  ap = liftM2 ($)
+  ```
+
+  ```haskell
   ap u v = do
       f <- u
       x <- v
@@ -1876,7 +2029,7 @@ import System.IO
 
 #### 命令行处理
 
-* ``getArgs``：把命令行参数解析为字符串列表
+* ``System.Environment.getArgs``：把命令行参数解析为字符串列表
 
   ```haskell
   inpStr <- getLine
@@ -2027,8 +2180,8 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 
 * ``System.IO.openTempFile :: FilePath -> String -> IO (FilePath, Handle)``
   - 参数
-	* 第一个参数是创建文件的目录，如``.``或``getTemporaryDirectory``
-	* 第二个参数是命名模板，会添加一些随机字符保证文件名唯一
+    * 第一个参数是创建文件的目录，如``.``或``getTemporaryDirectory``
+    * 第二个参数是命名模板，会添加一些随机字符保证文件名唯一
   - 返回值
     * 文件路径
     * 以``ReadWriteMode``打开的文件句柄
