@@ -179,11 +179,89 @@ unittest :: 生成Boost.Test单元测试框架
 /**回车 :: 自动展开为Doxygen块注释
 /**< ::  自动展开为 /**< @brief */
 
-=== SpaceVim
+=== 有用的digraph
+
+<C-K> {char1} {char2} :: 输入digraph
+
+
+[cols="5*",options="header,autowidth"]
+|===
+| 符号 | 输入 | 编码 | 十进制编码 | 字符名称
+| ¡    | !I   | 0xa1 | 161        | INVERTED EXCLAMATION MARK
+| ¢    | Ct   | 0xa2 | 162        | CENT SIGN
+| £    | Pd   | 0xa3 | 163        | POUND SIGN
+| ¥    | Ye   | 0xa5 | 165        | YEN SIGN
+| €    | Eu   | 20AC | 8364       | EURO SIGN
+| ¦    | BB   | 0xa6 | 166        | BROKEN BAR
+| §    | SE   | 0xa7 | 167        | SECTION SIGN
+| ©    | Co   | 0xa9 | 169        | COPYRIGHT SIGN
+| ®    | Rg   | 0xae | 174        | REGISTERED SIGN
+| °    | DG   | 0xb0 | 176        | DEGREE SIGN
+| ⁰    | 0S   | 2070 | 8304       | SUPERSCRIPT ZERO
+| ¹    | 1S   | 0xb9 | 185        | SUPERSCRIPT ONE
+| ⁺    | +S   | 207A | 8314       | SUPERSCRIPT PLUS SIGN
+| ⁻    | -S   | 207B | 8315       | SUPERSCRIPT MINUS
+| ⁼    | =S   | 207C | 8316       | SUPERSCRIPT EQUALS SIGN
+| ⁽    | (S   | 207D | 8317       | SUPERSCRIPT LEFT PARENTHESIS
+| ⁾    | )S   | 207E | 8318       | SUPERSCRIPT RIGHT PARENTHESIS
+| ⁿ    | nS   | 207F | 8319       | SUPERSCRIPT LATIN SMALL LETTER N `
+| ₀    | 0s   | 2080 | 8320       | SUBSCRIPT ZERO
+| ₁    | 1s   | 2081 | 8321       | SUBSCRIPT ONE
+| ₊    | +s   | 208A | 8330       | SUBSCRIPT PLUS SIGN
+| ₋    | -s   | 208B | 8331       | SUBSCRIPT MINUS
+| ₌    | =s   | 208C | 8332       | SUBSCRIPT EQUALS SIGN
+| ₍    | (s   | 208D | 8333       | SUBSCRIPT LEFT PARENTHESIS
+| ₎    | )s   | 208E | 8334       | SUBSCRIPT RIGHT PARENTHESIS
+| ℃    | oC   | 2103 | 8451       | DEGREE CELSIUS
+| ⒈    | 1.   | 2488 | 9352       | DIGIT ONE FULL STOP
+| ⒉    | 2.   | 2489 | 9353       | DIGIT TWO FULL STOP
+| ㈠   | 1c   | 3220 | 12832      | PARENTHESIZED IDEOGRAPH ONE
+| ㈡   | 2c   | 3221 | 12833      | PARENTHESIZED IDEOGRAPH TWO
+| ·    | .M   | 0xb7 | 183        | MIDDLE DOT
+| …    | ,.   | 2026 | 8230       | HORIZONTAL ELLIPSIS
+| ‰    | %0   | 2030 | 8240       | PER MILLE SIGN
+| ½    | 12   | 0xbd | 189        | VULGAR FRACTION ONE HALF
+| ⅓    | 13   | 2153 | 8531       | VULGAR FRACTION ONE THIRD
+| ¼    | 14   | 0xbc | 188        | VULGAR FRACTION ONE QUARTER
+| ⅞    | 78   | 215E | 8542       | VULGAR FRACTION SEVEN EIGHTHS
+| ×    | *X   | 0xd7 | 215        | MULTIPLICATION SIGN
+| ÷    | -:   | 0xf7 | 247        | DIVISION SIGN
+| α    | a*   | 03B1 | 0945       | GREEK SMALL LETTER ALPHA
+| β    | b*   | 03B2 | 0946       | GREEK SMALL LETTER BETA
+| γ    | g*   | 03B3 | 0947       | GREEK SMALL LETTER GAMMA
+| δ    | d*   | 03B4 | 0948       | GREEK SMALL LETTER DELTA
+| ε    | e*   | 03B5 | 0949       | GREEK SMALL LETTER EPSILON
+| θ    | h*   | 03B8 | 0952       | GREEK SMALL LETTER THETA
+| λ    | l*   | 03BB | 0955       | GREEK SMALL LETTER LAMDA
+| π    | p*   | 03C0 | 0960       | GREEK SMALL LETTER PI
+|===
+
+=== 基本概念
+
+==== 范围Range
+
+* 地址分隔符
+** ``,``: 第二项从当前行开始。
++
+----
+4,/this line/
+----
++
+从第4行到当前行后面匹配“this line”的行。
+
+** ``;``: 第二项从第一项开始。
++
+----
+5;/that line/
+----
++
+从第5行到第5行后面匹配“this line”的行。
+
+== SpaceVim
 
 * <https://spacevim.org>
 
-==== 可能有用的配置选项
+=== 可能有用的配置选项
 
 在``init.toml``的``[options]``中设置。
 
@@ -201,7 +279,7 @@ unittest :: 生成Boost.Test单元测试框架
 ----
 * ``enable_guicolors``: 是否使用``true color``。如果终端不支持真彩色，设为``false``
 
-==== 不常用但有用的快捷键
+=== 不常用但有用的快捷键
 
 * 工具
 ** ``<Leader>qr``: 录制宏（原来的``q``）
@@ -311,84 +389,6 @@ unittest :: 生成Boost.Test单元测试框架
 ** ``]|``: Move to next cell
 ** ``{|``: Move to the cell above
 ** ``}|``: Move to the cell below
-
-=== 有用的digraph
-
-<C-K> {char1} {char2} :: 输入digraph
-
-
-[cols="5*",options="header,autowidth"]
-|===
-| 符号 | 输入 | 编码 | 十进制编码 | 字符名称
-| ¡    | !I   | 0xa1 | 161        | INVERTED EXCLAMATION MARK
-| ¢    | Ct   | 0xa2 | 162        | CENT SIGN
-| £    | Pd   | 0xa3 | 163        | POUND SIGN
-| ¥    | Ye   | 0xa5 | 165        | YEN SIGN
-| €    | Eu   | 20AC | 8364       | EURO SIGN
-| ¦    | BB   | 0xa6 | 166        | BROKEN BAR
-| §    | SE   | 0xa7 | 167        | SECTION SIGN
-| ©    | Co   | 0xa9 | 169        | COPYRIGHT SIGN
-| ®    | Rg   | 0xae | 174        | REGISTERED SIGN
-| °    | DG   | 0xb0 | 176        | DEGREE SIGN
-| ⁰    | 0S   | 2070 | 8304       | SUPERSCRIPT ZERO
-| ¹    | 1S   | 0xb9 | 185        | SUPERSCRIPT ONE
-| ⁺    | +S   | 207A | 8314       | SUPERSCRIPT PLUS SIGN
-| ⁻    | -S   | 207B | 8315       | SUPERSCRIPT MINUS
-| ⁼    | =S   | 207C | 8316       | SUPERSCRIPT EQUALS SIGN
-| ⁽    | (S   | 207D | 8317       | SUPERSCRIPT LEFT PARENTHESIS
-| ⁾    | )S   | 207E | 8318       | SUPERSCRIPT RIGHT PARENTHESIS
-| ⁿ    | nS   | 207F | 8319       | SUPERSCRIPT LATIN SMALL LETTER N `
-| ₀    | 0s   | 2080 | 8320       | SUBSCRIPT ZERO
-| ₁    | 1s   | 2081 | 8321       | SUBSCRIPT ONE
-| ₊    | +s   | 208A | 8330       | SUBSCRIPT PLUS SIGN
-| ₋    | -s   | 208B | 8331       | SUBSCRIPT MINUS
-| ₌    | =s   | 208C | 8332       | SUBSCRIPT EQUALS SIGN
-| ₍    | (s   | 208D | 8333       | SUBSCRIPT LEFT PARENTHESIS
-| ₎    | )s   | 208E | 8334       | SUBSCRIPT RIGHT PARENTHESIS
-| ℃    | oC   | 2103 | 8451       | DEGREE CELSIUS
-| ⒈    | 1.   | 2488 | 9352       | DIGIT ONE FULL STOP
-| ⒉    | 2.   | 2489 | 9353       | DIGIT TWO FULL STOP
-| ㈠   | 1c   | 3220 | 12832      | PARENTHESIZED IDEOGRAPH ONE
-| ㈡   | 2c   | 3221 | 12833      | PARENTHESIZED IDEOGRAPH TWO
-| ·    | .M   | 0xb7 | 183        | MIDDLE DOT
-| …    | ,.   | 2026 | 8230       | HORIZONTAL ELLIPSIS
-| ‰    | %0   | 2030 | 8240       | PER MILLE SIGN
-| ½    | 12   | 0xbd | 189        | VULGAR FRACTION ONE HALF
-| ⅓    | 13   | 2153 | 8531       | VULGAR FRACTION ONE THIRD
-| ¼    | 14   | 0xbc | 188        | VULGAR FRACTION ONE QUARTER
-| ⅞    | 78   | 215E | 8542       | VULGAR FRACTION SEVEN EIGHTHS
-| ×    | *X   | 0xd7 | 215        | MULTIPLICATION SIGN
-| ÷    | -:   | 0xf7 | 247        | DIVISION SIGN
-| α    | a*   | 03B1 | 0945       | GREEK SMALL LETTER ALPHA
-| β    | b*   | 03B2 | 0946       | GREEK SMALL LETTER BETA
-| γ    | g*   | 03B3 | 0947       | GREEK SMALL LETTER GAMMA
-| δ    | d*   | 03B4 | 0948       | GREEK SMALL LETTER DELTA
-| ε    | e*   | 03B5 | 0949       | GREEK SMALL LETTER EPSILON
-| θ    | h*   | 03B8 | 0952       | GREEK SMALL LETTER THETA
-| λ    | l*   | 03BB | 0955       | GREEK SMALL LETTER LAMDA
-| π    | p*   | 03C0 | 0960       | GREEK SMALL LETTER PI
-|===
-
-=== 基本概念
-
-==== 范围Range
-
-* 地址分隔符
-** ``,``: 第二项从当前行开始。
-+
-----
-4,/this line/
-----
-+
-从第4行到当前行后面匹配“this line”的行。
-
-** ``;``: 第二项从第一项开始。
-+
-----
-5;/that line/
-----
-+
-从第5行到第5行后面匹配“this line”的行。
 
 == Google编码规范
 
