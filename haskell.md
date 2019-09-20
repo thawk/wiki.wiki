@@ -943,6 +943,21 @@ class Eq a => Ord a where
   {-# MINIMAL compare | (<=) #-}
 ```
 
+### Data.Monoid - 幺半群
+
+需要满足两个性质：
+
+1. 需要有一个满足结合律的二元操作符``*``。``a * (b * c)``与``(a * b) * c``的结果必须相同
+2. 一个单位元素``e``，``a * e == a``且``e * a == a``
+
+对于整数，1作为单位元素，乘号作为操作符就构成了一个幺半群。以0作为单位元素，加号作为操作符也构成一个幺半群。
+
+```haskell
+class Monoid a where
+    mempty  :: a                -- the identity
+    mappend :: a -> a -> a      -- associative binary operator
+```
+
 ### Functor - 支持fmap操作的类型
 
 #### 定义
@@ -1699,6 +1714,12 @@ import qualified Data.Map.Lazy as Map
 import Data.Array (Array(..), (!), bounds, elems, indices,
                     ixmap, listArray)
 import Data.Ix (Ix(..))
+```
+
+#### Data.Sequence
+
+```haskell
+import qualified Data.Sequence as Seq
 ```
 
 ### 位操作
