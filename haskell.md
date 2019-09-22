@@ -958,7 +958,9 @@ class Monoid a where
     mappend :: a -> a -> a      -- associative binary operator
 ```
 
-### Functor - 支持fmap操作的类型
+``(<>) :: a -> a -> a infixr 6``：等价于``mappend``
+
+### Functor - 函子，支持fmap操作的类型
 
 #### 定义
 
@@ -1016,7 +1018,7 @@ class Functor f => Applicative (f :: * -> *) where
 
 * ``Functor``只有值是属于上下文的，而``Applicative``的函数也属于上下文。
 
-  ``<*>``左边也可以术语上下文（``Applicative f => f (a -> b)``）
+  ``<*>``左边也可以属于上下文（``Applicative f => f (a -> b)``），但返回的是不属于上下文的值
 
 * ``Applicative``会对结构/context进行改变，但这个改变只和参数的结构有关，与参数数值无关，所提供的函数仅能改变值。如对于列表，输出的长度是两个输入参数长度的乘积。
 
@@ -1050,12 +1052,16 @@ Just (* 2) <*> Just 3
 
 Nothing <*> Just 3
 -- Nothing
+```
 
+``Functor``只能用于单参数的情况，但与``Applicative``结合，可以用于多参数的场景：
+
+```haskell
 (+) <$> Just 2 <*> Just 3
 -- Just 5
 ```
 
-### Monad
+### Monada - 单子
 
 #### 定义
 
@@ -1292,6 +1298,58 @@ try f = catch (do r <- f
                   return (Right r))
               (return . Left)
 ```
+
+#### Control.Monad.State.Lazy.State
+
+* ``get :: m s``：
+  
+  Return the state from the internals of the monad.
+  
+* ``put :: s -> m ()``：
+  
+  Replace the state inside the monad.
+  
+* ``state :: (s -> (a, s)) -> m a``：
+  
+  Embed a simple state action into the monad.
+
+* ``modify :: MonadState s m => (s -> s) -> m ()``：
+
+  Monadic state transformer.
+
+  Maps an old state to a new state inside a state monad. The old state is thrown away.
+
+* ``modify' :: MonadState s m => (s -> s) -> m ()``：
+
+  A variant of modify in which the computation is strict in the new state.
+
+* ``gets :: MonadState s m => (s -> a) -> m a``：
+
+  Gets specific component of the state, using a projection function supplied.
+
+* ``runState :: State s a -> s -> (a, s)``：
+
+  Unwrap a state monad computation as a function. (The inverse of state.)
+
+* ``evalState :: State s a -> s -> a``：
+
+  Evaluate a state computation with the given initial state and return the final value, discarding the final state
+
+* ``execState :: State s a -> s -> s``：
+
+  Evaluate a state computation with the given initial state and return the final state, discarding the final value
+
+* ``mapState :: ((a, s) -> (b, s)) -> State s a -> State s b``：
+
+  Map both the return value and final state of a computation using the given function
+
+* ``withState :: (s -> s) -> State s a -> State s a``：
+
+  withState f m executes action m on a state modified by applying f
+
+  ```haskell
+  withState f m = modify f >> m
+  ```
 
 ## 标准库
 
