@@ -94,7 +94,7 @@ brew install ghc cabal-install
   ```sh
   stack new my-project
   cd my-project
-  stack steup
+  stack setup
   stack build
   stack exec my-project-exe
   ```
@@ -162,7 +162,7 @@ brew install ghc cabal-install
 ```sh
 stack new my-project
 cd my-project
-stack steup
+stack setup
 stack build
 stack exec my-project-exe
 ```
@@ -1208,6 +1208,10 @@ type State s a = StateT s Identity a
 ##### 用途
 
 可用于链式计算，当一个环节返回``Nothing``时就会停止求值并返回``Nothing``。
+
+##### 常用方法
+
+* ``Data.Maybe.fromJust``
 
 ##### 例子
 
