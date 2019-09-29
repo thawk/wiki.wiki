@@ -1662,6 +1662,7 @@ import Text.Regex.TDFA
 * 搜索列表
   - ``elem :: (Eq a) => a -> [a] -> Bool``：判断元素在列表中
   - ``notElem :: (Eq a) => a -> [a] -> Bool``：判断元素不在列表中
+  - ``Data.List.elemIndex :: Eq a => a -> [a] -> Maybe Int``：返回元素在列表中的下标
   - ``maximum :: Ord a => [a] -> a``：找出列表中的最大值
   - ``(!!) :: [a] -> Int -> a``：从列表中取出指定项。下标从0开始
 
