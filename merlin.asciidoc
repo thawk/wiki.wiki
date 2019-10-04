@@ -41,3 +41,21 @@ fi
 /usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 110 -j REDIRECT --to-ports 1194
 /usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 993 -j REDIRECT --to-ports 1194
 ----
+
+== tcpdump
+
+. 下载tcpdump
++
+[source,sh]
+----
+curl https://firmware.koolshare.cn/binary/tcpdump/tcpdump > tcpdump
+----
+
+. 为每个端口抓包10秒
++
+[source,sh]
+----
+ifconfig | grep -o '^[^ ]\+' | xargs -n 1 -I{} sh -c './tcpdump -vvv -i {} -w /tmp/tcpdump/{}.pcap & pi
+d=$!; sleep 10s; kill "$pid"'
+----
+
