@@ -25,6 +25,7 @@ html :: ++&#21512;++
 * ♭ : U+266D  降音
 * 𝄫 : U+1D12B 重降
 * ♮ : U+266E  Natural Sign
+* 𝅅 : U+0001D145 MUSICAL SYMBOL CIRCLE X NOTEHEAD
 
 𝄞 𝄡 𝄢
 
@@ -118,7 +119,7 @@ https://en.wikipedia.org/wiki/Bracket
 * ⨀ : U+2A00     N-ARY CIRCLED DOT OPERATOR
 * ⨁ : U+2A01     N-ARY CIRCLED PLUS OPERATOR
 * ⨂ : U+2A02     N-ARY CIRCLED TIMES OPERATOR
-⦻	:: U+29BB     CIRCLE WITH SUPERIMPOSED X
+* ⦻	: U+29BB     CIRCLE WITH SUPERIMPOSED X
 * ★ : U+2605     实心星
 * 𝅅 : U+0001D145 MUSICAL SYMBOL CIRCLE X NOTEHEAD
 

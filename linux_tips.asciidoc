@@ -3516,6 +3516,23 @@ R:255 G:255 B:255 即纯白色
 
 http://www.imagemagick.org/Usage
 
+==== 压缩照片大小
+
+* quality in 85
+* progressive (comprobed compression)
+* a very tiny gausssian blur to optimize the size (0.05 or 0.5 of radius) depends on the quality and size of the picture, this notably optimizes the size of the jpeg.
+* Strip any comment or exif tag
+
+```sh
+convert -strip -interlace Plane -gaussian-blur 0.05 -quality 85% source.jpg target.jpg
+```
+
+批量in-place修改（注意做好备份）：
+
+```sh
+mogrify -strip -interlace Plane -gaussian-blur 0.05 -quality 85% *.jpg
+```
+
 ==== 图像自动切边（切除与角落相同颜色的边框）
 
 .简单切边（纯色边）
