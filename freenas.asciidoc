@@ -431,7 +431,7 @@ follow symlinks = yes
 wide links = yes 
 ----
 
-=== 增加一块硬盘作为现有盘的镜像（mirror）
+== 增加一块硬盘作为现有盘的镜像（mirror）
 
 Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the pool name.
 
