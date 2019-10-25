@@ -9,15 +9,287 @@
 
 toc::[]
 
-== Corral以上
+== 常用命令
 
-=== 如何扩展vm中的分区大小
+.管理rc.conf
+
+用``sysrc``命令
+
+.查看路由信息
+
+[source,sh]
+----
+netstat -rn
+----
+
+.查看端口监听情况
+
+[source,sh]
+----
+sockstat
+----
+
+.查看所有分区的情况
+
+[source,sh]
+----
+gpart show
+----
+
+.mount NTFS盘
+
+[source,sh]
+----
+# 载入fuse模块
+kldload fuse
+# mount
+ntfs-3g -o ro /dev/ada1s1 /mnt/mydisk
+----
+
+.truss 类似strace的工具
+
+== 系统配置
+
+=== 设置缺省字符编码
+
+在jail中遇到编码问题也适用。
+
+同时修改 /etc/login.conf 和 /conf/base/etc/login.conf
+
+在default中加入
+
+----
+        :charset=UTF-8:\
+        :lang=en_US.UTF-8:\
+----
+
+运行一下
+
+[source,sh]
+----
+cap_mkdb /etc/login.conf
+----
+
+可以在freenas设置一个启动脚本来运行cap_mkdb命令。
+
+=== 设置时区
+
+[source,sh]
+----
+sudo tzsetup
+----
+
+=== 用户管理
+
+==== 启用sudo
+
+[source,sh]
+----
+su
+visudo
+----
+
+加入
+
+----
+%wheel          ALL = (ALL) ALL
+----
+
+==== 增加组
+
+[source,sh]
+----
+pw groupadd groupname -g gid
+# 把用户加到组中
+pw groupmod groupname -m user1,user2
+----
+
+==== 增加用户
+
+[source,sh]
+----
+pw useradd git -u 1004 -d /mnt -g git -s /usr/local/bin/git-shell
+----
+== 存储管理
+
+=== 扩展vm中的分区大小
 
 ----
 vm garden device os set disk_size=20GiB
 ----
 
-== 安装非PBI软件
+=== 磁盘管理
+
+====  查看磁盘的SMART状态
+
+[source,sh]
+----
+# 查看状态
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -H $d; done
+# 开始短测试
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -t short $d; done
+# 查看完整信息
+sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -a  $d; done
+----
+
+==== 修复Currently unreadable (pending) sectors error
+
+* https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
+
+. 查找出错位置
+
+.. 运行一个完整的SMART测试，可能需要几个小时
++
+[source,sh]
+----
+smartctl -t long /dev/ada2
+----
+
+.. 测试完成后，查看结果
++
+[source,sh]
+----
+smartctl -a /dev/ada2
+----
+
+*** 扇区大小
++
+----
+Sector Sizes:     512 bytes logical, 4096 bytes physical
+----
+
+*** 出错的第一个扇区
++
+----
+Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
+# 1  Short offline       Completed: read failure       90%     24761         33938608
+----
+
+.. 直接覆盖出错的扇区，强迫进行重分配
++
+----
+sysctl kern.geom.debugflags=16
+dd if=/dev/zero of=/dev/ada2 bs=4096 count=1 seek=X conv=noerror,sync
+----
++
+``4096``是扇区大小，``X``是``LBA_of_first_error``的值
+
+=== 镜像管理
+
+==== 增加一块硬盘作为现有盘的镜像（mirror）
+
+Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the pool name.
+
+. gpart create -s gpt /dev/_ada1_
+. gpart add -i 1 -b 128 -t freebsd-swap -s 2g /dev/_ada1_
+. gpart add -i 2 -t freebsd-zfs /dev/_ada1_
+. Run zpool status and note the gptid of the existing disk
+. Run glabel status and find the gptid of the newly created partition. It is the gptid associated with _ada1p2_.
+. zpool attach _tank_ /dev/gptid/[gptid_of_the_existing_disk] /dev/gptid/[gptid_of_the_new_partition]
+
+.参考文章
+* http://techblog.danielpellarini.com/sysadmin/how-to-convert-a-stripe-into-a-mirror-in-freenas/
+* https://forums.freenas.org/index.php?threads/create-zfs-mirror-by-adding-a-drive.14880/#post-72579
+
+
+
+=== 共享管理
+
+==== Samba(SMB)
+
+===== 在共享中支持links
+
+在CIFS/SMB服务的配置中，++auxuliary parameters++框内输入：
+
+----
+unix extensions = no
+follow symlinks = yes
+wide links = yes 
+----
+
+===== 用命令行管理Samba
+
+Corral后，可以用``net conf``来管理samba参数。
+
+===== 常用命令
+
+net conf list::
+列出所有共享的配置
+
+net conf showshare ``<共享名>``::
+列出特定共享的配置
+
+net conf setparm ``<共享名>`` ``<参数名>`` ``<参数值>``::
+设置参数
+
+smbstatus::
+查看smb状态
+
+testparm::
+测试smb配置
+
+===== 解决不能访问指向共享外的符号链接的问题
+
+[sourch,sh]
+----
+net conf setparm global "allow insecure wide links" yes
+net conf setparm 电影 "follow symlinks" yes
+net conf setparm 电影 "wide links" yes
+----
+
+===== 修复SMB1协议mount不上的问题
+
+/var/log/samba4/log.smbd日志
+
+----
+[2018/09/01 10:26:59.708887,  3] ../source3/smbd/negprot.c:612(reply_negprot)
+  Requested protocol [NT LM 0.12]
+[2018/09/01 10:26:59.709087,  3] ../source3/smbd/negprot.c:738(reply_negprot)
+  reply_negprot: No protocol supported !
+[2018/09/01 10:26:59.710390,  3] ../source3/smbd/server_exit.c:248(exit_server_common)
+  Server exit (no protocol supported)
+----
+
+* https://www.ixsystems.com/blog/library/freenas-11-1-u6/
+
+出于安全理由，SMBv1被禁用，可以手工打开：
+
+可以在命令行中试验：
+
+[source,sh]
+----
+sysctl freenas.services.smb.config.server_min_protocol=NT1
+----
+
+如果有效，在``System`` - ``Tunables`` - ``Add Tunable``，
+
+[cols="2*", options="auto"]
+|===
+| Variable | freenas.services.smb.config.server_min_protocol
+| Value    | NT1
+| Type     | Sysctl
+|===
+
+==== NFS
+
+* 应打开NFS服务的v4选项以使用``NFSv4.x``
+* NFS服务缺省只支持TCP协议，在mount时需要加上tcp参数
+
+参见 linux_tips#NFS
+
+
+== 实用软件
+
+=== 解压zip，可以指定编码
+
+[source,sh]
+----
+unar -e GB18030 zip.zip
+----
+
+== 旧版本内容
+
+=== 安装非PBI软件
 
 . 建立ports目录
 +
@@ -35,9 +307,9 @@ portsnap fetch update
 
 . 到 http://freshports.org/ 上查找软件的包名，根据上面的指示进行操作
 
-== 用pkg安装软件
+=== 用pkg安装软件
 
-=== 常用命令
+==== 常用命令
 
 https://wiki.freebsd.org/PkgPrimer
 
@@ -47,7 +319,7 @@ pkg audit:: 查看哪些软件有漏洞。
 
 pkg info -l:: 查看包中包含的文件
 
-=== 解决 pkg: http://pkg.cdn.pcbsd.org//freenas/10.1-RELEASE/amd64/digests.txz: Not Found
+==== 解决 pkg: http://pkg.cdn.pcbsd.org//freenas/10.1-RELEASE/amd64/digests.txz: Not Found
 
 . 确认`pkg.conf`的位置
 +
@@ -107,7 +379,7 @@ usr/local/sbin/pkg-static update
 usr/local/sbin/pkg-static upgrade
 ----
 
-=== update镜像 Mirror
+==== update镜像 Mirror
 
 * http://pkg.freebsd.org/
 
@@ -128,7 +400,7 @@ FreeBSD: {
 ----
 
 
-=== 解决 `“pkg: cached package size mismatch”'
+==== 解决 `“pkg: cached package size mismatch”'
 
 /usr/local/etc/pkg.conf 中应使用 `${ABI}` 而不是写死。
 
@@ -138,7 +410,7 @@ NOTE: 也有说要运行下面命令的：
 sudo pkg update -f
 ----
 
-=== 解决`Ports Collection support for your FreeBSD version has ended, and no ports are guaranteed to build on this system. Please upgrade to a supported release.`
+==== 解决`Ports Collection support for your FreeBSD version has ended, and no ports are guaranteed to build on this system. Please upgrade to a supported release.`
 
 ./etc/make.conf
 
@@ -146,7 +418,7 @@ sudo pkg update -f
 ALLOW_UNSUPPORTED_SYSTEM=YES
 ----
 
-== 处理ROOT MOUNT ERROR
+=== 处理ROOT MOUNT ERROR
 
 Root of the problem is that the stick was once partitioned with a GUID partition table (GPT). A GPT is written at the beginning of the disk (Primary GPT Header) and at the end of the disk (Secondary GPT Header)! FreeNAS is written to the disk simply by copying blocks with the "dd" command at the beginning of the stick. It writes a Master Boot Record (MBR) Partition Table; this is only at the beginning. Therefore the Secondary GPT Header is kept at the very end of the stick. Now FreeNAS starts to boot fine from the stick but for some reason at some point of the boot process it is suddenly confused about this remaining secondary GPT Header at the end of the stick, resulting in the ROOT MOUNT ERROR problem.
 
@@ -157,9 +429,9 @@ The solution is simple: just overwrite the Secondary GPT Header at the end of th
 dd if=/dev/zero of=/dev/da0 bs=1m oseek=`diskinfo da0 | awk '{print int($3 / (1024*1024)) - 4;}'`
 ----
 
-== 系统升级
+=== 系统升级
 
-=== 在命令行进行升级
+==== 在命令行进行升级
 
 [source,sh]
 ----
@@ -167,7 +439,7 @@ freenas-update -v update
 ----
 
 
-=== 直接下载安装文件
+==== 直接下载安装文件
 
 根据 http://update-master.ixsystems.com/FreeNAS/FreeNAS-Corral-STABLE/LATEST 确定要下载的内容。
 
@@ -181,48 +453,9 @@ do
 done
 ----
 
-== 常用命令
+=== 安装或升级后必须的配置
 
-.管理rc.conf
-
-用``sysrc``命令
-
-.查看路由信息
-
-[source,sh]
-----
-netstat -rn
-----
-
-.查看端口监听情况
-
-[source,sh]
-----
-sockstat
-----
-
-.查看所有分区的情况
-
-[source,sh]
-----
-gpart show
-----
-
-.mount NTFS盘
-
-[source,sh]
-----
-# 载入fuse模块
-kldload fuse
-# mount
-ntfs-3g -o ro /dev/ada1s1 /mnt/mydisk
-----
-
-.truss 类似strace的工具
-
-== 安装或升级后必须的配置
-
-=== 配置OpenVPN
+==== 配置OpenVPN
 
 . 以读写方式mount根目录
 +
@@ -257,29 +490,7 @@ openvpn_udp_configfile="/mnt/main/local/openvpn/home/udp.conf"    # --config fil
 openvpn_udp_dir="/mnt/main/local/openvpn/home"     # --cd directory
 ----
 
-=== 设置缺省字符编码
-
-在jail中遇到编码问题也适用。
-
-同时修改 /etc/login.conf 和 /conf/base/etc/login.conf
-
-在default中加入
-
-----
-        :charset=UTF-8:\
-        :lang=en_US.UTF-8:\
-----
-
-运行一下
-
-[source,sh]
-----
-cap_mkdb /etc/login.conf
-----
-
-可以在freenas设置一个启动脚本来运行cap_mkdb命令。
-
-=== 开启NAT，把NAS作为路由器使用
+==== 开启NAT，把NAS作为路由器使用
 
 . 在主界面->Network->Network Settings->Interfaces中，Edit所需的网卡，增加一个Alias地址。
 . 在命令行下，以root身份打开NAT服务
@@ -311,176 +522,8 @@ mount -uw /
 
 .. 重启
 
-=== 设置时区
 
-[source,sh]
-----
-sudo tzsetup
-----
-
-== 存储管理
-
-===  查看磁盘的SMART状态
-
-[source,sh]
-----
-# 查看状态
-sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -H $d; done
-# 开始短测试
-sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -t short $d; done
-# 查看完整信息
-sudo smartctl --scan | cut -f 1 -d' ' | while read d; do sudo smartctl -a  $d; done
-----
-
-=== 修复Currently unreadable (pending) sectors error
-
-* https://dekoder.wordpress.com/2014/10/08/fixing-freenas-currently-unreadable-pending-sectors-error/
-
-. 查找出错位置
-
-.. 运行一个完整的SMART测试，可能需要几个小时
-+
-[source,sh]
-----
-smartctl -t long /dev/ada2
-----
-
-.. 测试完成后，查看结果
-+
-[source,sh]
-----
-smartctl -a /dev/ada2
-----
-
-*** 扇区大小
-+
-----
-Sector Sizes:     512 bytes logical, 4096 bytes physical
-----
-
-*** 出错的第一个扇区
-+
-----
-Num  Test_Description    Status                  Remaining  LifeTime(hours)  LBA_of_first_error
-# 1  Short offline       Completed: read failure       90%     24761         33938608
-----
-
-.. 直接覆盖出错的扇区，强迫进行重分配
-+
-----
-sysctl kern.geom.debugflags=16
-dd if=/dev/zero of=/dev/ada2 bs=4096 count=1 seek=X conv=noerror,sync
-----
-+
-``4096``是扇区大小，``X``是``LBA_of_first_error``的值
-
-=== 用命令行管理Samba
-
-Corral后，可以用``net conf``来管理samba参数。
-
-==== 常用命令
-
-net conf list::
-列出所有共享的配置
-
-net conf showshare ``<共享名>``::
-列出特定共享的配置
-
-net conf setparm ``<共享名>`` ``<参数名>`` ``<参数值>``::
-设置参数
-
-==== 解决不能访问指向共享外的符号链接的问题
-
-[sourch,sh]
-----
-net conf setparm global "allow insecure wide links" yes
-net conf setparm 电影 "follow symlinks" yes
-net conf setparm 电影 "wide links" yes
-----
-
-=== NFS
-
-* 应打开NFS服务的v4选项以使用``NFSv4.x``
-* NFS服务缺省只支持TCP协议，在mount时需要加上tcp参数
-
-参见 linux_tips#NFS
-
-== Samba(SMB)
-
-=== 查看smb状态
-
-[source,sh]
-----
-sudo smbstatus
-----
-
-=== 测试smb配置
-
-[source,sh]
-----
-sudo testparm
-----
-
-=== 在共享中支持links
-
-在CIFS/SMB服务的配置中，++auxuliary parameters++框内输入：
-
-----
-unix extensions = no
-follow symlinks = yes
-wide links = yes 
-----
-
-== 增加一块硬盘作为现有盘的镜像（mirror）
-
-Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the pool name.
-
-. gpart create -s gpt /dev/_ada1_
-. gpart add -i 1 -b 128 -t freebsd-swap -s 2g /dev/_ada1_
-. gpart add -i 2 -t freebsd-zfs /dev/_ada1_
-. Run zpool status and note the gptid of the existing disk
-. Run glabel status and find the gptid of the newly created partition. It is the gptid associated with _ada1p2_.
-. zpool attach _tank_ /dev/gptid/[gptid_of_the_existing_disk] /dev/gptid/[gptid_of_the_new_partition]
-
-.参考文章
-* http://techblog.danielpellarini.com/sysadmin/how-to-convert-a-stripe-into-a-mirror-in-freenas/
-* https://forums.freenas.org/index.php?threads/create-zfs-mirror-by-adding-a-drive.14880/#post-72579
-
-
-== 修复SMB1协议mount不上的问题
-
-/var/log/samba4/log.smbd日志
-
-----
-[2018/09/01 10:26:59.708887,  3] ../source3/smbd/negprot.c:612(reply_negprot)
-  Requested protocol [NT LM 0.12]
-[2018/09/01 10:26:59.709087,  3] ../source3/smbd/negprot.c:738(reply_negprot)
-  reply_negprot: No protocol supported !
-[2018/09/01 10:26:59.710390,  3] ../source3/smbd/server_exit.c:248(exit_server_common)
-  Server exit (no protocol supported)
-----
-
-* https://www.ixsystems.com/blog/library/freenas-11-1-u6/
-
-出于安全理由，SMBv1被禁用，可以手工打开：
-
-可以在命令行中试验：
-
-[source,sh]
-----
-sysctl freenas.services.smb.config.server_min_protocol=NT1
-----
-
-如果有效，在``System`` - ``Tunables`` - ``Add Tunable``，
-
-[cols="2*", options="auto"]
-|===
-| Variable | freenas.services.smb.config.server_min_protocol
-| Value    | NT1
-| Type     | Sysctl
-|===
-
-== 在jail中安装dhcpd
+=== 在jail中安装dhcpd
 
 安装在++router++ jail中。
 
@@ -543,7 +586,7 @@ dhcpd_ifaces="bge0"                         # ethernet interface(s)
 dhcpd_withumask="022"                       # file creation mask
 ----
 
-== 安装配置++pdnsq++防止DNS污染
+=== 安装配置++pdnsq++防止DNS污染
 
 . 安装
 +
@@ -686,7 +729,7 @@ include {file="/etc/pdnsd.include";}
 pdnsq_enable="YES"
 ----
 
-== 安装配置++dnsmasq++
+=== 安装配置++dnsmasq++
 
 . 安装
 +
@@ -744,7 +787,7 @@ srv-host=_vlmcs._tcp.myhome.cn,kms.myhome.cn,1688,0,100
 #log-dhcp
 ----
 
-== 通过++named++支持++KMS++
+=== 通过++named++支持++KMS++
 
 .在++router++ jail中
 
@@ -809,7 +852,7 @@ named_enable="YES"
 named_chrootdir=""
 ----
 
-== 安装PC-BSD PBI
+=== 安装PC-BSD PBI
 
 NOTE: 在创建jail时，一定不能选vanilla选项，否则安装软件会有困难。
 
@@ -821,7 +864,7 @@ pkg install pcbsd-utils
 service pbid onestart
 ----
 
-== DHCP debugging with tcpdump
+=== DHCP debugging with tcpdump
 
 .tcpdump filter to match DHCP packets including a specific Client MAC Address:
 
@@ -837,414 +880,7 @@ tcpdump -i bge0 -vvv -s 1500 '((port 67 or port 68) and (udp[38:4] = 0x3e0ccf08)
 tcpdump -i bge0 -vvv -s 1500 '((port 67 or port 68) and (udp[8:1] = 0x1))'
 ----
 
-== 安装PHP（安装COPS需要）
-
-. 安装php，apache22作为php5的一个依赖，会自动安装
-+
-[source,sh]
-----
-pkg install php5 php5-sqlite3
-----
-
-. 创建++/usr/local/etc/apache22/Includes/php5.conf++，为apache加上php的关联
-+
-----
-<IfModule mod_php5.c>
-        DirectoryIndex index.php index.html
-</IfModule>
-<IfModule mod_php5.c>
-        AddType application/x-httpd-php .php
-        AddType application/x-httpd-php-source .phps
-</IfModule>
-----
-
-. 让apache自动启动
-[source,sh]
-----
-echo 'apache22_enable="YES"' >> /etc/rc.conf
-----
-
-== 安装 Calibre
-
-. 安装
-+
-[source,sh]
-----
-sudo pkg install calibre
-----
-
-. 在 `/etc/rc.conf` 中增加
-+
-[source,ini]
-----
-calibre_enable="YES"
-calibre_user="用户名"
-calibre_library="/mnt/books/CalibrePortable/CalibreLibrary"
-----
-+
-NOTE: calibre_library路径不能包含空格
-
-. 启用 `calibre`
-+
-[source,sh]
-----
-sudo service calibre enabled
-sudo service calibre start
-----
-
-. 为了使用 `calibrdb`, 需要设置db的路径
-+
-`$HOME/.config/calibre/global.py`
-+
-----
-library_path = '/mnt/books/CalibrePortable/CalibreLibrary'
-----
-
-== 安装calibre-web
-
-. https://github.com/janeczku/calibre-web.git
-
-. ``pip -r requirements.txt``
-
-. ``/etc/rc.conf``加入
-+
-[source,sh]
-----
-calibre_web_enable="YES"
-calibre_web_virtualenv="/home/user/.virtualenvs/calibre-web"
-calibre_web_user="user"
-calibre_web_program="/home/user/3rd/calibre-web/cps.py"
-----
-
-. ``/usr/local/etc/rc.d/calibre-web``
-[source,sh]
-----
-#!/bin/sh
-#
-# $FreeBSD: head/deskutils/calibre/files/calibre.in 362498 2014-07-21 21:31:27Z marino $
-#
-# PROVIDE: calibre-web
-# REQUIRE: DAEMON
-# KEYWORD: shutdown
-#
-# Add the following lines to /etc/rc.conf to enable calibre_server:
-#
-# calibre_web_enable (bool):    Set it to "YES" to enable calibre
-#                               Default is "NO".
-# calibre_web_user (string):    user that calibre_server runs as
-#                                               Default is calibre
-# calibre_web_program (string): program file of calibre-web
-# calibre_webvirtualenv (string):       virtualenv dir of calibre-web
-#
-##########################################################
-
-. /etc/rc.subr
-
-name=calibre_web
-rcvar=calibre_web_enable
-
-load_rc_config $name
-
-: ${calibre_web_enable:=NO}
-: ${calibre_web_user:=calibre}
-
-pidfile=/var/run/${name}/${name}.pid
-command=${calibre_web_program}
-command_interpreter=python
-command_args=
-required_files=${calibre_web_prog}
-
-if [ -n "$calibre_web_virtualenv" ]
-then
-    required_files="${required_files} $calibre_web_virtualenv/bin/python"
-    real_command="$calibre_web_virtualenv/bin/${command_interpreter} ${command}"
-fi
-
-start_cmd=${name}_start
-start_precmd="install -d -o ${calibre_user} -m755 /var/run/${name}"
-
-calibre_web_start()
-{
-        /usr/sbin/daemon -f -u ${calibre_web_user} -p ${pidfile} ${real_command} ${command_args}
-}
-
-run_rc_command "$1"
-----
-
-== 安装COPS
-
-http://blog.slucas.fr/en/oss/calibre-opds-php-server
-
-https://github.com/seblucas/cops
-
-. 安装php
-
-. 安装++git++
-+
-[source,sh]
-----
-pkg install git
-----
-
-. 从github中得到cops的源代码
-+
-[source,sh]
-----
-git clone https://github.com/seblucas/cops.git /usr/local/www/apache22/data/cops
-----
-
-== 安装NextCloud
-
-https://forums.freenas.org/index.php?threads/how-to-owncloud-using-nginx-php-fpm-and-mysql.17786/
-
-=== 准备DataSet
-
-* FreeNAS WebUI
-* Storage > Create ZFS Dataset
-+
-----
-Dataset Name = cloud_files
-Compression level = lz4
-Enable atime = Off
-----
-+
-----
-Dataset Name = cloud_db
-Compression level = zle
-Enable atime = Off
-Record Size = 16K
-----
-
-* 在FreeNAS命令行下运行
-+
-[source,sh]
-----
-sudo zfs set primarycache=metadata main/cloud_db
-----
-
-=== 创建Jail
-
-[source,sh]
-----
-sudo iocage -r 11.0-RELEASE --name cloud defaultrouter=172.31.0.253 ip4_addr="bge0|172.31.0.67/24"
-----
-
-.Storage
-
-[source,sh]
-----
-sudo iocage fstab -a cloud /mnt/main/cloud_files
-sudo iocage fstab -a cloud /mnt/main/cloud_db
-sudo iocage fstab -e cloud
-----
-
-改为
-
-----
-/mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
-/mnt/main/cloud_db      /mnt/iocage/jails/cloud/root/var/db/mysql       nullfs  rw      0       0
-----
-
-即
-
-----
-Source = /mnt/main/cloud_files
-Destination = /mnt/files
-----
-
-----
-Source = /mnt/main/cloud_db
-Destination = /var/db/mysql
-----
-
-=== 在Jail中安装软件
-
-在Jail中运行
-
-[source,sh]
-----
-sudo iocage console cloud
-----
-
-[source,sh]
-----
-pkg upgrade
-pkg install nginx mariadb101-server redis php70-bz2 php70-ctype php70-curl php70-dom php70-exif php70-fileinfo php70-filter php70-gd php70-hash php70-iconv php70-intl php70-json php70-mbstring php70-mcrypt php70-pdo_mysql php70-openssl php70-posix php70-session php70-simplexml php70-xml php70-xmlreader php70-xmlwriter php70-xsl php70-wddx php70-zip php70-zlib php70-opcache
-portsnap fetch extract
-make config-recursive install -C /usr/ports/databases/pecl-redis
-make config-recursive install -C /usr/ports/devel/pecl-APCu
-sysrc 'nginx_enable=YES' 'php_fpm_enable=YES' 'mysql_enable=YES' 'redis_enable=YES'
-cp /usr/local/etc/php.ini-production /usr/local/etc/php.ini
-----
-
-=== 各个配置文件
-
-==== /usr/local/etc/nginx/nginx.conf
-
-NOTE: 'worker_processes'可以设为FreeNAS的线程数。
-
-----
-worker_processes 2;
-
-events {
-    worker_connections  1024;
-}
-
-http {
-    include      mime.types;
-    default_type  application/octet-stream;
-    sendfile        off;
-    keepalive_timeout  65;
-    gzip off;
-
-    server {
-        root /usr/local/www;
-        location = /robots.txt { allow all; access_log off; log_not_found off; }
-        location = /favicon.ico { access_log off; log_not_found off; }
-        location ^~ /nextcloud {
-            error_page 403 /nextcloud/core/templates/403.php;
-            error_page 404 /nextcloud/core/templates/404.php;
-            location /nextcloud {
-                rewrite ^ /nextcloud/index.php$request_uri;
-            }
-            location ~ ^/nextcloud/(?:build|tests|config|lib|3rdparty|templates|data)/ {
-                deny all;
-            }
-            location ~ ^/nextcloud/(?:\.|autotest|occ|issue|indie|db_|console) {
-                deny all;
-            }
-            location ~ ^/nextcloud/(?:index|remote|public|cron|core/ajax/update|status|ocs/v[12]|updater/.+|ocs-provider/.+|core/templates/40[34])\.php(?:$|/) {
-                fastcgi_split_path_info ^(.+\.php)(/.*)$;
-                include fastcgi_params;
-                fastcgi_pass unix:/var/run/php-fpm.sock;
-                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-                fastcgi_param PATH_INFO $fastcgi_path_info;
-                fastcgi_param front_controller_active true;
-                fastcgi_intercept_errors on;
-            }
-            location ~* \.(?:css|js|woff|svg|gif)$ {
-                try_files $uri /nextcloud/index.php$request_uri;
-                add_header Cache-Control max-age=15778463;
-            }
-            location ~* \.(?:png|html|ttf|ico|jpg|jpeg)$ {
-                try_files $uri /nextcloud/index.php$request_uri;
-            }
-
-        }
-    }
-}
-----
-
-==== /usr/local/etc/php.ini
-
-增加或修改php.ini中的以下行：
-
-[source,ini]
-----
-post_max_size = 0
-upload_max_filesize = 16G
-cgi.fix_pathinfo=0
-date.timezone = Asia/Shanghai
-opcache.enable_cli=1
-----
-
-==== /usr/local/etc/php-fpm.d/www.conf
-
-增加或修改www.conf中的以下行：
-
-[source,ini]
-----
-listen = /var/run/php-fpm.sock
-listen.owner = www
-listen.group = www
-env[PATH] = /usr/local/bin:/usr/bin:/bin
-----
-
-==== /usr/local/etc/my.cnf
-
-----
-[server]
-skip-networking
-skip-name-resolve
-expire_logs_days = 1
-innodb_flush_method = O_DIRECT
-skip-innodb_doublewrite
-innodb_flush_log_at_trx_commit = 2
-innodb_file_per_table
-----
-
-==== /usr/local/etc/redis.conf
-
-增加或修改redis.conf中的以下行：
-
-----
-port 0
-unixsocket /tmp/redis.sock
-unixsocketperm 777
-----
-
-=== 创建数据库，启动Web服务
-
-[source,sh]
-----
-service nginx start && service php-fpm start && service mysql-server start && service redis start
-mysql -e "CREATE DATABASE nextcloud;"
-mysql -e "GRANT ALL PRIVILEGES ON nextcloud.* TO 'ocuser'@'localhost' IDENTIFIED BY 'ocpass';"
-mysql -e "FLUSH PRIVILEGES;"
-mysql_secure_installation
-----
-
-=== 安装nextcloud
-
-[source,sh]
-----
-fetch https://download.nextcloud.com/server/releases/latest.tar.bz2
-tar xvf latest.tar.bz2 -C /usr/local/www
-chown -R www:www /usr/local/www/nextcloud /mnt/files
-rm latest.tar.bz2
-----
-
-=== 设置定时任务
-
-[source,sh]
-----
-crontab -u www -e
-----
-
-----
-*/15 * * * * /usr/local/bin/php -f /usr/local/www/nextcloud/cron.php
-----
-
-=== 在nextcloud界面上进行设置
-
-----
-Data folder = /mnt/files
-Database user = ocuser
-Database password = ocpass
-Database name = nextcloud
-Database host = localhost:/tmp/mysql.sock
-----
-
-=== 在Jail的命令行中设置
-
-[source,sh]
-----
-su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.local --value="\OC\Memcache\APCu"'
-su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.locking --value="\OC\Memcache\Redis"'
-su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis host --value="/tmp/redis.sock"'
-su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis port --value=0 --type=integer'
-----
-
-=== 额外配置
-
-==== 让搜索引擎不索引本站点
-
-[source,sh]
-----
-ln -s /usr/local/www/nextcloud/robots.txt /usr/local/www
-----
-
-== rsync同步
+=== rsync同步
 
 [source,sh]
 ----
@@ -1296,41 +932,10 @@ rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST
 ----
 
 
-== 用户管理
 
-=== 启用sudo
+=== Jails
 
-[source,sh]
-----
-su
-visudo
-----
-
-加入
-
-----
-%wheel          ALL = (ALL) ALL
-----
-
-=== 增加组
-
-[source,sh]
-----
-pw groupadd groupname -g gid
-# 把用户加到组中
-pw groupmod groupname -m user1,user2
-----
-
-=== 增加用户
-
-[source,sh]
-----
-pw useradd git -u 1004 -d /mnt -g git -s /usr/local/bin/git-shell
-----
-
-== Jails
-
-=== 用`iocage`管理jails
+==== 用`iocage`管理jails
 
 [source,sh]
 ----
@@ -1351,7 +956,7 @@ sudo iocage fstab -e cloud
 /mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
 ----
 
-== 解决iocage的jail中没有/dev/bpf，导致Scapy无法运行的问题
+=== 解决iocage的jail中没有/dev/bpf，导致Scapy无法运行的问题
 
 [source,sh]
 ----
@@ -1364,204 +969,9 @@ sudo iocage set bpf=yes devfs_ruleset=5 JAILNAME
 
 http://download.freenas.org/jails
 
-=== aria2
+=== GFW相关
 
-==== 安装
-
-[source,sh]
-----
-sudo pkg install aria2
-sudo pkg install ca_root_nss
-----
-
-NOTE: 如果不安装ca_root_nss，可能会出现``SSL/TLS handshake failure: unable to get local issuer certificate``的问题。
-
-==== 配置
-
-./etc/rc.conf
-----
-aria2_enable="YES"
-aria2_user="download"
-aria2_group="download"
-aria2_config="/usr/local/etc/aria2.conf"
-----
-
-./usr/local/etc/aria2.conf
-----
-## 文件保存相关 ##
-
-# 文件的保存路径(可使用绝对路径或相对路径), 默认: 当前启动位置
-dir=/mnt/media/downloads/aria2c
-# 启用磁盘缓存, 0为禁用缓存, 需1.16以上版本, 默认:16M
-#disk-cache=32M
-# 文件预分配方式, 能有效降低磁盘碎片, 默认:prealloc
-# 预分配所需时间: none < falloc ? trunc < prealloc
-# falloc和trunc则需要文件系统和内核支持
-# NTFS建议使用falloc, EXT3/4建议trunc, MAC 下需要注释此项
-#file-allocation=none
-# 断点续传
-continue=true
-
-## 下载连接相关 ##
-
-# 最大同时下载任务数, 运行时可修改, 默认:5
-#max-concurrent-downloads=1
-# 同一服务器连接数, 添加时可指定, 默认:1
-max-connection-per-server=5
-# 最小文件分片大小, 添加时可指定, 取值范围1M -1024M, 默认:20M
-# 假定size=10M, 文件为20MiB 则使用两个来源下载; 文件为15MiB 则使用一个来源下载
-min-split-size=10M
-# 单个任务最大线程数, 添加时可指定, 默认:5
-split=5
-# 整体下载速度限制, 运行时可修改, 默认:0
-#max-overall-download-limit=0
-# 单个任务下载速度限制, 默认:0
-#max-download-limit=0
-# 整体上传速度限制, 运行时可修改, 默认:0
-max-overall-upload-limit=10K
-# 单个任务上传速度限制, 默认:0
-#max-upload-limit=0
-# 禁用IPv6, 默认:false
-disable-ipv6=true
-# SSL证书
-ca-certificate=/etc/ssl/cert.pem
-
-## 进度保存相关 ##
-
-# 从会话文件中读取下载任务
-input-file=/mnt/media/downloads/aria2c/aria2.session
-# 在Aria2退出时保存`错误/未完成`的下载任务到会话文件
-save-session=/mnt/media/downloads/aria2c/aria2.session
-# 定时保存会话, 0为退出时才保存, 需1.16.1以上版本, 默认:0
-save-session-interval=60
-
-## RPC相关设置 ##
-
-# 启用RPC, 默认:false
-enable-rpc=true
-# 允许所有来源, 默认:false
-rpc-allow-origin-all=true
-# 允许非外部访问, 默认:false
-rpc-listen-all=true
-# 事件轮询方式, 取值:[epoll, kqueue, port, poll, select], 不同系统默认值不同
-#event-poll=select
-# RPC监听端口, 端口被占用时可以修改, 默认:6800
-#rpc-listen-port=6800
-# 设置的RPC授权令牌, v1.18.4新增功能, 取代 --rpc-user 和 --rpc-passwd 选项
-#rpc-secret=<TOKEN>
-# 设置的RPC访问用户名, 此选项新版已废弃, 建议改用 --rpc-secret 选项
-#rpc-user=<USER>
-# 设置的RPC访问密码, 此选项新版已废弃, 建议改用 --rpc-secret 选项
-#rpc-passwd=<PASSWD>
-
-## HTTP/HTTPS相关 ##
-#user-agent=Transmission/2.77
-user-agent=netdisk;Chrome Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36
-
-## BT/PT下载相关 ##
-
-# 当下载的是一个种子(以.torrent结尾)时, 自动开始BT任务, 默认:true
-follow-torrent=false
-# BT监听端口, 当端口被屏蔽时使用, 默认:6881-6999
-listen-port=51413
-# 单个种子最大连接数, 默认:55
-#bt-max-peers=55
-# 打开DHT功能, PT需要禁用, 默认:true
-enable-dht=false
-# 打开IPv6 DHT功能, PT需要禁用
-#enable-dht6=false
-# DHT网络监听端口, 默认:6881-6999
-#dht-listen-port=6881-6999
-# 本地节点查找, PT需要禁用, 默认:false
-#bt-enable-lpd=false
-# 种子交换, PT需要禁用, 默认:true
-enable-peer-exchange=false
-# 每个种子限速, 对少种的PT很有用, 默认:50K
-#bt-request-peer-speed-limit=50K
-# 客户端伪装, PT需要
-peer-id-prefix=-TR2770-
-# 当种子的分享率达到这个数时, 自动停止做种, 0为一直做种, 默认:1.0
-#seed-ratio=0
-# 强制保存会话, 即使任务已经完成, 默认:false
-# 较新的版本开启后会在任务完成后依然保留.aria2文件
-#force-save=false
-# BT校验相关, 默认:true
-#bt-hash-check-seed=true
-# 继续之前的BT任务时, 无需再次校验, 默认:false
-bt-seed-unverified=true
-# 保存磁力链接元数据为种子文件(.torrent文件), 默认:false
-bt-save-metadata=true
-----
-
-=== taskd
-
-见 link:taskwarrior[TaskWarrior]
-
-=== gitolite
-
-. 安装gitolite包
-. 创建git用户和组
-+
-[source,sh]
-----
-pw groupadd git -g 1004
-pw useradd git -u 1004 -m -g git
-----
-. 把repositories目录mount到/home/git/下
-
-== btsync/resilio
-
-如果解释不了域名 t.usyncapp.com (tracker server，决定能否看到其它设备) 及 r.usyncapp.com (relay server)，
-可以把IP 54.225.92.50, 54.225.196.38, 54.225.100.8 加入到hosts中。如
-
-----
-54.225.92.50 t.usyncapp.com
-----
-
-数据位置
-
-/var/db/resilio
-
-=== 使用zerotier
-
-[source,sh]
-----
-pkg install zerotier
-sysrc zerotier_enable=YES
-service zerotier start
-zerotier-cli join 17d709436c2e5dc2
-----
-
-== subsonic
-
-=== 破解license
-
-subsonic通过请求下面的URL来判断license是否有效，要求返回值为"true"
-
-----
-"http://subsonic.org/backend/validateLicense.view" + "?email=" + StringUtil.urlEncode(email) + "&date=" + date.getTime() + "&version=" + versionService.getLocalVersion()
-----
-
-因此，需要在本地模拟一个上述页面来骗过subsonic。
-
-. 在plugins的设置中，把端口改为80
-. 在++/etc/hosts++中加入
-+
-----
-127.0.0.1 subsonic.org
-----
-. 创建一个页面来模拟返回值
-+
-[source,sh]
-----
-cd /usr/pbi/subsonic-amd64/etc/subsonic/jetty/3819/webapp
-mkdir backend
-echo true > backend/validateLicense.view
-----
-
-== GFW相关
-
-=== goagent
+==== goagent
 
 . 在jail中，把goagent解压到++/root/goagent++下
 
@@ -1637,7 +1047,7 @@ goagent_enable="YES"
 
 . 可以使用++172.31.0.1:8087++作为代理地址，或者使用++http://172.31.0.1:8086/proxy.pac++来自动配置
 
-=== shadowsocks client
+==== shadowsocks client
 
 在 router jail中安装。
 
@@ -1664,7 +1074,7 @@ echo 'shadowsocks_client_enable="YES"' >> /etc/rc.conf
 /usr/local/bin/ss-local -f /var/run/shadowsocks-libev.pid -c /usr/local/etc/shadowsocks-libev/config.json
 ----
 
-=== cow
+==== cow
 
 https://github.com/cyfdecyf/cow
 
@@ -1847,7 +1257,7 @@ cow_config="/root/.cow/rc"
 service cow start
 ----
 
-=== stunnel
+==== stunnel
 
 * 启动脚本++/usr/local/etc/rc.d/stunnel++
 
@@ -1871,9 +1281,750 @@ cert = /usr/local/etc/stunnel/stunnel.pem
 key = /usr/local/etc/stunnel/stunnel.pem
 ----
 
-== Transmission
+=== Xvfb（X virtual framebuffer server）
 
-=== 使用++FlexGet++自动订阅RSS下载torrent
+所属包：
+
+xorg-vfbserver-1.18.0,1
+
+==== 常见问题
+
+[source]
+----
+# Xvfb :99
+MIT-SHM extension disabled due to lack of kernel support
+XKB: Failed to compile keymap
+Keyboard initialization failed. This could be a missing or incorrect setup of xkeyboard-config.
+----
+
+pkg install xkbcomp
+
+=== 安装++fqdns++
+
+* https://github.com/fqrouter/fqdns
+* 安装于++router++ jail
+
+. 下载安装包到++/root++
++
+[source,sh]
+----
+wget http://github.com/fqrouter/fqdns/archive/master.zip --no-check-certificate
+----
+
+. 解压缩
++
+[source,sh]
+----
+unzip master.zip
+----
+
+. 安装依赖包
++
+[source,sh]
+----
+pkg install python py27-dpkt py27-gevent
+----
+
+. 创建启动文件++/usr/local/etc/rc.d/fqdns++
++
+[source,sh]
+----
+#!/bin/sh
+
+# PROVIDE: fqdns
+# REQUIRE: LOGIN cleanvar
+# KEYWORD:
+
+# Add the following lines to /etc/rc.conf to enable fqdns:
+# fqdns_enable (bool):  Set to "NO" by default.
+#      Set to "YES" to enable fqdns.
+
+
+. /etc/rc.subr
+
+name="fqdns"
+rcvar=fqdns_enable
+
+load_rc_config $name
+
+: ${fqdns_enable:="NO"}
+
+export PATH=$PATH:/usr/local/bin
+command="/root/fqdns-master/fqdns.py"
+command_interpreter=python
+
+command_args="serve ${fqdns_args} >/dev/null 2>/dev/null &"
+
+
+run_rc_command "$1"
+----
+
+. 让++fqdns++自动启动
++
+[source,sh]
+----
+echo 'fqdns_enable="YES"' >> /etc/rc.conf
+echo 'fqdns_args="--strategy pick-right --fallback-timeout 1 --original-upstream 202.96.134.133 --enable-china-domain --enable-hosted-domain --hosted-at fqrouter.com"' >> /etc/rc.conf
+----
+
+=== 安装dropbox到debian jail
+
+. 在++/etc/apt/sources.list++中添加：
++
+----
+deb http://linux.dropbox.com/debian wheezy main
+----
+
+. 加载dropbox的key
++
+[source,sh]
+----
+apt-key adv --keyserver pgp.mit.edu --recv-keys 5044912E
+----
+
+. 更新系统
++
+[source,sh]
+----
+apt-get update
+----
+
+. 安装dropbox
++
+[source,sh]
+----
+apt-get install dropbox
+----
+
+. 配置drobox
++
+[source,sh]
+----
+groupadd dropbox
+useradd -r -d /etc/dropbox -g dropbox -s /bin/false dropbox
+mkdir /usr/local/dropbox /etc/dropbox
+chown dropbox.dropbox /etc/dropbox
+chmod 700 /etc/dropbox
+wget -O /tmp/dropbox.tar.gz http://www.dropbox.com/download/?plat=lnx.x86
+tar xvzf /tmp/dropbox.tar.gz -C /usr/local/dropbox --strip 1
+rm /tmp/dropbox.tar.gz
+----
+
+=== 虚拟机
+
+==== 11.1以上，直接安装RancherOS
+
+* 安装虚拟机
++
+http://doc.freenas.org/11/vms.html#docker-rancher-vm
+
+** 准备一个``vm-storage`` dataset
+** 在VMs页面增加虚拟机
++
+[cols="2*", options="header"]
+|===
+| 项目         | 取值
+| VM Type      | Docker VM
+| Name         | RancherUI
+| Description  | Rancher UI VM
+| Virtual CPUs | 1
+| Memory Size  | 2048 (2G)
+| Autostart    | checked
+|===
+
+** 修改虚拟机的硬盘设置
++
+在``Devices``中，编辑``RAW``设备
++
+[cols="2*", options="header"]
+|===
+| 项目      | 取值
+| Raw File  | 浏览到准备好的``vm-storage`` dataset，并在最后加上``/rancherui.img``形成完成的文件名。
+| Disk boot | checked
+| Password  | 输入rancher用户要使用的登录密码
+| Disk size | 20G
+|===
+
+* 安装``RancherOS``
+** 启动虚拟机
+** 安装``Rancher``服务
+*** 在虚拟机列表的``Info``栏查看虚拟机的``Com Port``，如``/dev/nmdm3B``
+*** 通过控制台连接到虚拟机
++
+[source,sh]
+----
+cu -l /dev/nmdm3B
+----
++
+如果没有显示``rancher login:``提示信息，可以敲回车。
++
+用户名为``rancher``，密码为在``Raw``设备画面设置的密码。
+
+*** 配置rancher
+
+参见 <<docker#configure_rancher>>
+
+==== 连接到VM上
+
+在VM列表中，``Info``列提供了``Com Port``，如``/dev/nmdm1B``。通过以下命令可以进行连接：
+
+[source,sh]
+----
+cu -l /dev/nmdm1B
+----
+
+==== 用iohyve安装rancheros
+
+参见 <<docker#iohyve_rancheros>>
+
+==== virtualbox
+
+===== 自动启、停虚拟机
+
+* https://forums.freenas.org/index.php?threads/autostart-virtualbox-vm.22116/
+
+. 在virtualbox的jail中++/etc/rc.conf++中增加：
++
+[source,sh]
+----
+# this is required for networking (replaces loading remaining modules manually)
+vboxnet_enable="YES"
+
+# start VirtualBox
+vboxheadless_enable="YES"
+vboxheadless_user="vbox"
+
+# VMs to start (whitespace-separated list):
+vboxheadless_machines="NanobootXPEnology"
+
+# default stop command
+vboxheadless_stop="poweroff"
+
+# 下面这些都可以不写，使用上面的缺省值
+# definition for VM with acronym "NanobootXPEnology":
+vboxheadless_NanobootXPEnology_name="NanobootXPEnology"
+vboxheadless_NanobootXPEnology_user="vbox"
+vboxheadless_NanobootXPEnology_stop="poweroff"
+----
++
+NOTE: 可参考++/usr/local/etc/rc.d/vboxheadless++中的说明
+
+
+==== 解决重启后，虚拟机进入``uEFI Shell``的问题
+
+.在``uEFIShell``中让系统能启动
+[source,sh]
+----
+bcfg boot add 0 FS0:/EFI/GRUB/grubx64.efi "Linux"
+----
+
+.彻底修复
+[source,sh]
+----
+sudo mkdir /boot/EFI/BOOT
+sudo cp /boot/EFI/GRUB/grubx64.efi /boot/EFI/BOOT/bootx64.efi
+----
+
+NOTE: 每次``grubx64.efi``更新时，都要同步更新``bootx64.efi``
+
+=== 定时任务
+
+==== 定时重启电信路由器
+
+[source,sh]
+----
+#!/bin/sh
+
+curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Referer: http://192.168.1.1/html/index2.asp" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0"
+
+# curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Host: 192.168.1.1" -H "User-Agent: Mozilla/5.0 (Windows NT 6.1; rv:31.0) Gecko/20100101 Firefox/31.0" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.7,en;q=0.5,zh-hk;q=0.3,zh-tw;q=0.2" -H "Accept-Encoding: gzip, deflate" -H "Referer: http://192.168.1.1/html/index2.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0" -H "Connection: keep-alive" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null
+
+curl -H "Referer: http://192.168.1.1/html/management/reset.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0; sessionID=0058200519512919" -H "Connection: keep-alive" -b /tmp/router_cookies.txt -o /dev/null "http://192.168.1.1/html/management/reboot.cgi"
+----
+
+==== 启用每周updatedb以便使用locate命令
+
+. 编辑``/etc/periodic.conf``
++
+[source,ini]
+----
+weekly_locate_enable="YES"
+-----
+
+. 手工触发一次updatedb
++
+[source,sh]
+----
+sudo /etc/periodic/weekly/310.locate
+----
+
+=== 安装pip
+
+[source,sh]
+----
+pkg install py27-setuptools
+wget https://bootstrap.pypa.io/get-pip.py
+python get-pip.py
+----
+
+=== 增加一个git库
+
+在NAS上
+
+[source,sh]
+----
+cd /mnt/main/data/git/program
+git init --bare repo_name
+chown -R git:git repo_name
+chmod -R g+w repo_name
+----
+
+在客户端
+
+[source,sh]
+----
+git clone ssh://git@172.31.0.72/~git/path/to/repo_name
+----
+
+=== 参考资料
+
+link:https://gist.github.com/jacobblock/4d9270c25548c65300dd[Ultimate FreeNAS Setup]
+
+== 软件/Plugins
+
+=== 安装PHP（安装COPS需要）
+
+. 安装php，apache22作为php5的一个依赖，会自动安装
++
+[source,sh]
+----
+pkg install php5 php5-sqlite3
+----
+
+. 创建++/usr/local/etc/apache22/Includes/php5.conf++，为apache加上php的关联
++
+----
+<IfModule mod_php5.c>
+        DirectoryIndex index.php index.html
+</IfModule>
+<IfModule mod_php5.c>
+        AddType application/x-httpd-php .php
+        AddType application/x-httpd-php-source .phps
+</IfModule>
+----
+
+. 让apache自动启动
+[source,sh]
+----
+echo 'apache22_enable="YES"' >> /etc/rc.conf
+----
+
+=== 安装 Calibre
+
+. 安装
++
+[source,sh]
+----
+sudo pkg install calibre
+----
+
+. 在 `/etc/rc.conf` 中增加
++
+[source,ini]
+----
+calibre_enable="YES"
+calibre_user="用户名"
+calibre_library="/mnt/books/CalibrePortable/CalibreLibrary"
+----
++
+NOTE: calibre_library路径不能包含空格
+
+. 启用 `calibre`
++
+[source,sh]
+----
+sudo service calibre enabled
+sudo service calibre start
+----
+
+. 为了使用 `calibrdb`, 需要设置db的路径
++
+`$HOME/.config/calibre/global.py`
++
+----
+library_path = '/mnt/books/CalibrePortable/CalibreLibrary'
+----
+
+=== 安装calibre-web
+
+. https://github.com/janeczku/calibre-web.git
+
+. ``pip -r requirements.txt``
+
+. ``/etc/rc.conf``加入
++
+[source,sh]
+----
+calibre_web_enable="YES"
+calibre_web_virtualenv="/home/user/.virtualenvs/calibre-web"
+calibre_web_user="user"
+calibre_web_program="/home/user/3rd/calibre-web/cps.py"
+----
+
+. ``/usr/local/etc/rc.d/calibre-web``
+[source,sh]
+----
+#!/bin/sh
+#
+# $FreeBSD: head/deskutils/calibre/files/calibre.in 362498 2014-07-21 21:31:27Z marino $
+#
+# PROVIDE: calibre-web
+# REQUIRE: DAEMON
+# KEYWORD: shutdown
+#
+# Add the following lines to /etc/rc.conf to enable calibre_server:
+#
+# calibre_web_enable (bool):    Set it to "YES" to enable calibre
+#                               Default is "NO".
+# calibre_web_user (string):    user that calibre_server runs as
+#                                               Default is calibre
+# calibre_web_program (string): program file of calibre-web
+# calibre_webvirtualenv (string):       virtualenv dir of calibre-web
+#
+##########################################################
+
+. /etc/rc.subr
+
+name=calibre_web
+rcvar=calibre_web_enable
+
+load_rc_config $name
+
+: ${calibre_web_enable:=NO}
+: ${calibre_web_user:=calibre}
+
+pidfile=/var/run/${name}/${name}.pid
+command=${calibre_web_program}
+command_interpreter=python
+command_args=
+required_files=${calibre_web_prog}
+
+if [ -n "$calibre_web_virtualenv" ]
+then
+    required_files="${required_files} $calibre_web_virtualenv/bin/python"
+    real_command="$calibre_web_virtualenv/bin/${command_interpreter} ${command}"
+fi
+
+start_cmd=${name}_start
+start_precmd="install -d -o ${calibre_user} -m755 /var/run/${name}"
+
+calibre_web_start()
+{
+        /usr/sbin/daemon -f -u ${calibre_web_user} -p ${pidfile} ${real_command} ${command_args}
+}
+
+run_rc_command "$1"
+----
+
+=== 安装COPS
+
+http://blog.slucas.fr/en/oss/calibre-opds-php-server
+
+https://github.com/seblucas/cops
+
+. 安装php
+
+. 安装++git++
++
+[source,sh]
+----
+pkg install git
+----
+
+. 从github中得到cops的源代码
++
+[source,sh]
+----
+git clone https://github.com/seblucas/cops.git /usr/local/www/apache22/data/cops
+----
+
+=== 安装NextCloud
+
+https://forums.freenas.org/index.php?threads/how-to-owncloud-using-nginx-php-fpm-and-mysql.17786/
+
+==== 准备DataSet
+
+* FreeNAS WebUI
+* Storage > Create ZFS Dataset
++
+----
+Dataset Name = cloud_files
+Compression level = lz4
+Enable atime = Off
+----
++
+----
+Dataset Name = cloud_db
+Compression level = zle
+Enable atime = Off
+Record Size = 16K
+----
+
+* 在FreeNAS命令行下运行
++
+[source,sh]
+----
+sudo zfs set primarycache=metadata main/cloud_db
+----
+
+==== 创建Jail
+
+[source,sh]
+----
+sudo iocage -r 11.0-RELEASE --name cloud defaultrouter=172.31.0.253 ip4_addr="bge0|172.31.0.67/24"
+----
+
+.Storage
+
+[source,sh]
+----
+sudo iocage fstab -a cloud /mnt/main/cloud_files
+sudo iocage fstab -a cloud /mnt/main/cloud_db
+sudo iocage fstab -e cloud
+----
+
+改为
+
+----
+/mnt/main/cloud_files   /mnt/iocage/jails/cloud/root/mnt/files  nullfs  rw      0       0
+/mnt/main/cloud_db      /mnt/iocage/jails/cloud/root/var/db/mysql       nullfs  rw      0       0
+----
+
+即
+
+----
+Source = /mnt/main/cloud_files
+Destination = /mnt/files
+----
+
+----
+Source = /mnt/main/cloud_db
+Destination = /var/db/mysql
+----
+
+==== 在Jail中安装软件
+
+在Jail中运行
+
+[source,sh]
+----
+sudo iocage console cloud
+----
+
+[source,sh]
+----
+pkg upgrade
+pkg install nginx mariadb101-server redis php70-bz2 php70-ctype php70-curl php70-dom php70-exif php70-fileinfo php70-filter php70-gd php70-hash php70-iconv php70-intl php70-json php70-mbstring php70-mcrypt php70-pdo_mysql php70-openssl php70-posix php70-session php70-simplexml php70-xml php70-xmlreader php70-xmlwriter php70-xsl php70-wddx php70-zip php70-zlib php70-opcache
+portsnap fetch extract
+make config-recursive install -C /usr/ports/databases/pecl-redis
+make config-recursive install -C /usr/ports/devel/pecl-APCu
+sysrc 'nginx_enable=YES' 'php_fpm_enable=YES' 'mysql_enable=YES' 'redis_enable=YES'
+cp /usr/local/etc/php.ini-production /usr/local/etc/php.ini
+----
+
+==== 各个配置文件
+
+===== /usr/local/etc/nginx/nginx.conf
+
+NOTE: 'worker_processes'可以设为FreeNAS的线程数。
+
+----
+worker_processes 2;
+
+events {
+    worker_connections  1024;
+}
+
+http {
+    include      mime.types;
+    default_type  application/octet-stream;
+    sendfile        off;
+    keepalive_timeout  65;
+    gzip off;
+
+    server {
+        root /usr/local/www;
+        location = /robots.txt { allow all; access_log off; log_not_found off; }
+        location = /favicon.ico { access_log off; log_not_found off; }
+        location ^~ /nextcloud {
+            error_page 403 /nextcloud/core/templates/403.php;
+            error_page 404 /nextcloud/core/templates/404.php;
+            location /nextcloud {
+                rewrite ^ /nextcloud/index.php$request_uri;
+            }
+            location ~ ^/nextcloud/(?:build|tests|config|lib|3rdparty|templates|data)/ {
+                deny all;
+            }
+            location ~ ^/nextcloud/(?:\.|autotest|occ|issue|indie|db_|console) {
+                deny all;
+            }
+            location ~ ^/nextcloud/(?:index|remote|public|cron|core/ajax/update|status|ocs/v[12]|updater/.+|ocs-provider/.+|core/templates/40[34])\.php(?:$|/) {
+                fastcgi_split_path_info ^(.+\.php)(/.*)$;
+                include fastcgi_params;
+                fastcgi_pass unix:/var/run/php-fpm.sock;
+                fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+                fastcgi_param PATH_INFO $fastcgi_path_info;
+                fastcgi_param front_controller_active true;
+                fastcgi_intercept_errors on;
+            }
+            location ~* \.(?:css|js|woff|svg|gif)$ {
+                try_files $uri /nextcloud/index.php$request_uri;
+                add_header Cache-Control max-age=15778463;
+            }
+            location ~* \.(?:png|html|ttf|ico|jpg|jpeg)$ {
+                try_files $uri /nextcloud/index.php$request_uri;
+            }
+
+        }
+    }
+}
+----
+
+===== /usr/local/etc/php.ini
+
+增加或修改php.ini中的以下行：
+
+[source,ini]
+----
+post_max_size = 0
+upload_max_filesize = 16G
+cgi.fix_pathinfo=0
+date.timezone = Asia/Shanghai
+opcache.enable_cli=1
+----
+
+===== /usr/local/etc/php-fpm.d/www.conf
+
+增加或修改www.conf中的以下行：
+
+[source,ini]
+----
+listen = /var/run/php-fpm.sock
+listen.owner = www
+listen.group = www
+env[PATH] = /usr/local/bin:/usr/bin:/bin
+----
+
+===== /usr/local/etc/my.cnf
+
+----
+[server]
+skip-networking
+skip-name-resolve
+expire_logs_days = 1
+innodb_flush_method = O_DIRECT
+skip-innodb_doublewrite
+innodb_flush_log_at_trx_commit = 2
+innodb_file_per_table
+----
+
+===== /usr/local/etc/redis.conf
+
+增加或修改redis.conf中的以下行：
+
+----
+port 0
+unixsocket /tmp/redis.sock
+unixsocketperm 777
+----
+
+==== 创建数据库，启动Web服务
+
+[source,sh]
+----
+service nginx start && service php-fpm start && service mysql-server start && service redis start
+mysql -e "CREATE DATABASE nextcloud;"
+mysql -e "GRANT ALL PRIVILEGES ON nextcloud.* TO 'ocuser'@'localhost' IDENTIFIED BY 'ocpass';"
+mysql -e "FLUSH PRIVILEGES;"
+mysql_secure_installation
+----
+
+==== 安装nextcloud
+
+[source,sh]
+----
+fetch https://download.nextcloud.com/server/releases/latest.tar.bz2
+tar xvf latest.tar.bz2 -C /usr/local/www
+chown -R www:www /usr/local/www/nextcloud /mnt/files
+rm latest.tar.bz2
+----
+
+==== 设置定时任务
+
+[source,sh]
+----
+crontab -u www -e
+----
+
+----
+*/15 * * * * /usr/local/bin/php -f /usr/local/www/nextcloud/cron.php
+----
+
+==== 在nextcloud界面上进行设置
+
+----
+Data folder = /mnt/files
+Database user = ocuser
+Database password = ocpass
+Database name = nextcloud
+Database host = localhost:/tmp/mysql.sock
+----
+
+==== 在Jail的命令行中设置
+
+[source,sh]
+----
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.local --value="\OC\Memcache\APCu"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set memcache.locking --value="\OC\Memcache\Redis"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis host --value="/tmp/redis.sock"'
+su -m www -c 'php /usr/local/www/nextcloud/occ config:system:set redis port --value=0 --type=integer'
+----
+
+==== 额外配置
+
+===== 让搜索引擎不索引本站点
+
+[source,sh]
+----
+ln -s /usr/local/www/nextcloud/robots.txt /usr/local/www
+----
+
+=== btsync/resilio
+
+如果解释不了域名 t.usyncapp.com (tracker server，决定能否看到其它设备) 及 r.usyncapp.com (relay server)，
+可以把IP 54.225.92.50, 54.225.196.38, 54.225.100.8 加入到hosts中。如
+
+----
+54.225.92.50 t.usyncapp.com
+----
+
+数据位置
+
+/var/db/resilio
+
+=== 使用zerotier
+
+[source,sh]
+----
+pkg install zerotier
+sysrc zerotier_enable=YES
+service zerotier start
+zerotier-cli join 17d709436c2e5dc2
+----
+
+=== Transmission
+
+==== 使用++FlexGet++自动订阅RSS下载torrent
 
 . 在++transmission++的Jail中，安装++pip++
 +
@@ -1944,7 +2095,7 @@ LC_ALL=en_US.UTF-8
 */15 * * * *  /usr/local/bin/flexget -c /media/config/flexget/config.yaml --cron execute
 ----
 
-=== 自动订阅RSS的另一种方法
+==== 自动订阅RSS的另一种方法
 
 http://www.hi-pda.com/forum/viewthread.php?tid=1372636
 
@@ -2018,7 +2169,7 @@ else
 fi
 ----
 
-=== 修改umask，让group可以有修改权限
+==== 修改umask，让group可以有修改权限
 
 . 修改transmission的settings.json
 +
@@ -2034,7 +2185,7 @@ rc.d/transmission reload
 ----
 
 
-== pyLoad
+=== pyLoad
 
 http://pyload.org
 
@@ -2042,7 +2193,7 @@ https://github.com/mrhanky17/pyload-freebsd
 
 最新版本： http://get.pyload.org/get/src/
 
-=== 安装pyLoad
+==== 安装pyLoad
 
 . 安装依赖项：
 
@@ -2144,11 +2295,11 @@ run_rc_command "$1"
 
 . 完成，可以通过8000端口来使用pyLoad
 
-=== Plugins
+==== Plugins
 
 * 需要禁用LinkdecrypterCom，否则weiphone.com的下载链接会进行错误的提取
 
-=== bookmarklet
+==== bookmarklet
 
 http://peacecopathe.free.fr/peacecoLiens/index.php5?hxxacw
 
@@ -2157,7 +2308,7 @@ http://peacecopathe.free.fr/peacecoLiens/index.php5?hxxacw
 javascript:function filtreAuto(){var e=[];e["aucun"]="aucun";e["uptobox"]="http://uptobox.com/";e["rapidshare"]="http://rapidshare.com/";e["depositfiles"]="http://depositfiles.com/";e["filefactory"]="http://www.filefactory.com/";e["uploaded"]="http://ul.to/";e["filetobox"]="http://filetobox.com/download.php?uid";return e}function bookmarklet(){var e=document.createElement("div");url=filterUrl();e.innerHTML='<h1>URL</h1><input type="checkbox" name="checkboxUrl" id="'+url+'" value="checkbox0"><label for="checkbox0"><a href="'+url+'">'+url+"</a></label><br />";var t=document.createElement("div");var n=document.createElement("h2");n.setAttribute("id","Filter links by keywords:");t.appendChild(n);var r=document.createElement("input");r.setAttribute("id","searchInput");r.setAttribute("name","searchInput");r.setAttribute("type","text");r.setAttribute("placeholder","Filter customize...");t.appendChild(r);t.innerHTML=t.innerHTML+" or Auto filter: ";var i=document.createElement("select");i.setAttribute("id","searchAuto");i.onchange=function(){win.document.getElementById("searchInput").value=""};filtre=filtreAuto();for(var s in filtre){var o=document.createElement("option");o.value=filtre[s];o.text=s;i.appendChild(o)}t.appendChild(i);var u=document.createElement("button");u.onclick=function(){findLinks()};u.innerHTML="search";t.appendChild(u);var a=document.createElement("button");a.setAttribute("id","cocher");a.onclick=function(){linksCheck()};a.innerHTML="Check all";t.appendChild(a);var f=document.createElement("button");f.setAttribute("id","pyLoad");f.onclick=function(){toPyload()};f.innerHTML="Sending to pyLoad";t.appendChild(f);var l=document.createElement("div");l.setAttribute("id","divList");win.document.body.appendChild(e);win.document.body.appendChild(t);win.document.body.appendChild(l);findLinks()}function linksCheck(){var e=win.document.getElementById("cocher");e.innerHTML=="Check all"?e.innerHTML="All default check":e.innerHTML="Check all";var t=win.document.getElementById("conteneur").firstChild;while(t!=null){if(t.getAttribute("type")=="checkbox"){test=e.innerHTML=="Check all"?false:true;win.document.getElementsByName("checkboxUrl")[0].checked=test;win.document.getElementById(t.getAttribute("id")).checked=test}t=t.nextSibling}return false}function filterUrl(){url=winx.document.URL;if(url.lastIndexOf("youtube")!=-1){g=new RegExp("v=.{11}");idVideo=g.exec(url);urlYoutube="http://www.youtube.com/watch?"+idVideo;url=urlYoutube}return url}function findLinks(){win.document.getElementById("cocher").innerHTML="Check all";var e=win.document.getElementById("searchAuto").value;var t=win.document.getElementById("searchInput").value;title="<h2>All links "+t+":</h2>";if(!t){if(e=="aucun"){t="";title="<h2>No filter:</h2>"}else{t=e;title="<h2>Filter links:"+t+"</h2>"}}else{win.document.getElementById("searchAuto").value="aucun"}texte=title+'<div id="conteneur">';for(var n=0;n<list_Links.length;n++){list_Links[n].lastIndexOf(t)!=-1?texte+='<input type="checkbox" name="checkbox'+n+'" id="'+list_Links[n]+'" value="checkbox'+n+'"><label for="checkbox'+n+'"><a href="'+list_Links[n]+'">'+list_Links[n]+"</a></label><br />":""}var r=win.document.getElementById("divList");r.innerHTML=texte+"</div>"}function createListLinks(){list_Links=[];for(var e=winx.document.links.length-1,t;t=winx.document.links[e];e--){if(!t.href.match(/^(javascript:|data:)/)){lien=t.href;list_Links.push(lien)}}return list_Links}function toPyload(){list_Pyload=[];var e=win.document.getElementsByName("checkboxUrl")[0];e.checked?list_Pyload.push(e.id):"";var t=win.document.getElementById("conteneur").firstChild;while(t!=null){if(t.getAttribute("type")=="checkbox"){t.checked?list_Pyload.push(encodeURIComponent(t.getAttribute("id"))):""}t=t.nextSibling}if(list_Pyload==""){return false}jLinks=JSON.stringify(list_Pyload);urlx='http://172.31.0.66:8000/api/addPackage?name="download"&links='+jLinks;winz=window.open(urlx,"","resizable=no, location=no, width=100, height=100, menubar=no, status=no, scrollbars=no, menubar=no");setTimeout("winz.close()",50);win.close()}winx=window;win=window.open("","_blank","width=800,height=600,scrollbars,resizable,menubar");list_Links=createListLinks();bookmarklet()
 ----
 
-=== 修正YoutubeCom下载的文件名为下划线的 问题
+==== 修正YoutubeCom下载的文件名为下划线的 问题
 
 把
 
@@ -2171,7 +2322,7 @@ javascript:function filtreAuto(){var e=[];e["aucun"]="aucun";e["uptobox"]="http:
         name = name.encode('ascii', errors='xmlcharrefreplace')
 ----
 
-== serviio
+=== serviio
 
 . 创建一个pluginjail ++serviio++，不要选中++vanilla++
 . 进入jail
@@ -2199,133 +2350,176 @@ cd /usr/ports/net/serviio/ && make install clean
 WITH_RTMP=YES WITH_X11GRAB=YES WITH_FAAC=YES WITH_LAME=YES WITH_AMR_NB=YES WITH_AMR_WB=YE
 ----
 
-== Xvfb（X virtual framebuffer server）
+=== subsonic
 
-所属包：
+==== 破解license
 
-xorg-vfbserver-1.18.0,1
+subsonic通过请求下面的URL来判断license是否有效，要求返回值为"true"
 
-=== 常见问题
-
-[source]
 ----
-# Xvfb :99
-MIT-SHM extension disabled due to lack of kernel support
-XKB: Failed to compile keymap
-Keyboard initialization failed. This could be a missing or incorrect setup of xkeyboard-config.
+"http://subsonic.org/backend/validateLicense.view" + "?email=" + StringUtil.urlEncode(email) + "&date=" + date.getTime() + "&version=" + versionService.getLocalVersion()
 ----
 
-pkg install xkbcomp
+因此，需要在本地模拟一个上述页面来骗过subsonic。
 
-== 安装++fqdns++
-
-* https://github.com/fqrouter/fqdns
-* 安装于++router++ jail
-
-. 下载安装包到++/root++
+. 在plugins的设置中，把端口改为80
+. 在++/etc/hosts++中加入
++
+----
+127.0.0.1 subsonic.org
+----
+. 创建一个页面来模拟返回值
 +
 [source,sh]
 ----
-wget http://github.com/fqrouter/fqdns/archive/master.zip --no-check-certificate
+cd /usr/pbi/subsonic-amd64/etc/subsonic/jetty/3819/webapp
+mkdir backend
+echo true > backend/validateLicense.view
 ----
 
-. 解压缩
+=== taskd
+
+见 link:taskwarrior[TaskWarrior]
+
+=== gitolite
+
+. 安装gitolite包
+. 创建git用户和组
 +
 [source,sh]
 ----
-unzip master.zip
+pw groupadd git -g 1004
+pw useradd git -u 1004 -m -g git
 ----
+. 把repositories目录mount到/home/git/下
 
-. 安装依赖包
-+
+=== aria2
+
+==== 安装
+
 [source,sh]
 ----
-pkg install python py27-dpkt py27-gevent
+sudo pkg install aria2
+sudo pkg install ca_root_nss
 ----
 
-. 创建启动文件++/usr/local/etc/rc.d/fqdns++
-+
-[source,sh]
+NOTE: 如果不安装ca_root_nss，可能会出现``SSL/TLS handshake failure: unable to get local issuer certificate``的问题。
+
+==== 配置
+
+./etc/rc.conf
 ----
-#!/bin/sh
-
-# PROVIDE: fqdns
-# REQUIRE: LOGIN cleanvar
-# KEYWORD:
-
-# Add the following lines to /etc/rc.conf to enable fqdns:
-# fqdns_enable (bool):  Set to "NO" by default.
-#      Set to "YES" to enable fqdns.
-
-
-. /etc/rc.subr
-
-name="fqdns"
-rcvar=fqdns_enable
-
-load_rc_config $name
-
-: ${fqdns_enable:="NO"}
-
-export PATH=$PATH:/usr/local/bin
-command="/root/fqdns-master/fqdns.py"
-command_interpreter=python
-
-command_args="serve ${fqdns_args} >/dev/null 2>/dev/null &"
-
-
-run_rc_command "$1"
+aria2_enable="YES"
+aria2_user="download"
+aria2_group="download"
+aria2_config="/usr/local/etc/aria2.conf"
 ----
 
-. 让++fqdns++自动启动
-+
-[source,sh]
+./usr/local/etc/aria2.conf
 ----
-echo 'fqdns_enable="YES"' >> /etc/rc.conf
-echo 'fqdns_args="--strategy pick-right --fallback-timeout 1 --original-upstream 202.96.134.133 --enable-china-domain --enable-hosted-domain --hosted-at fqrouter.com"' >> /etc/rc.conf
-----
+## 文件保存相关 ##
 
-== 安装dropbox到debian jail
+# 文件的保存路径(可使用绝对路径或相对路径), 默认: 当前启动位置
+dir=/mnt/media/downloads/aria2c
+# 启用磁盘缓存, 0为禁用缓存, 需1.16以上版本, 默认:16M
+#disk-cache=32M
+# 文件预分配方式, 能有效降低磁盘碎片, 默认:prealloc
+# 预分配所需时间: none < falloc ? trunc < prealloc
+# falloc和trunc则需要文件系统和内核支持
+# NTFS建议使用falloc, EXT3/4建议trunc, MAC 下需要注释此项
+#file-allocation=none
+# 断点续传
+continue=true
 
-. 在++/etc/apt/sources.list++中添加：
-+
-----
-deb http://linux.dropbox.com/debian wheezy main
-----
+## 下载连接相关 ##
 
-. 加载dropbox的key
-+
-[source,sh]
-----
-apt-key adv --keyserver pgp.mit.edu --recv-keys 5044912E
-----
+# 最大同时下载任务数, 运行时可修改, 默认:5
+#max-concurrent-downloads=1
+# 同一服务器连接数, 添加时可指定, 默认:1
+max-connection-per-server=5
+# 最小文件分片大小, 添加时可指定, 取值范围1M -1024M, 默认:20M
+# 假定size=10M, 文件为20MiB 则使用两个来源下载; 文件为15MiB 则使用一个来源下载
+min-split-size=10M
+# 单个任务最大线程数, 添加时可指定, 默认:5
+split=5
+# 整体下载速度限制, 运行时可修改, 默认:0
+#max-overall-download-limit=0
+# 单个任务下载速度限制, 默认:0
+#max-download-limit=0
+# 整体上传速度限制, 运行时可修改, 默认:0
+max-overall-upload-limit=10K
+# 单个任务上传速度限制, 默认:0
+#max-upload-limit=0
+# 禁用IPv6, 默认:false
+disable-ipv6=true
+# SSL证书
+ca-certificate=/etc/ssl/cert.pem
 
-. 更新系统
-+
-[source,sh]
-----
-apt-get update
-----
+## 进度保存相关 ##
 
-. 安装dropbox
-+
-[source,sh]
-----
-apt-get install dropbox
-----
+# 从会话文件中读取下载任务
+input-file=/mnt/media/downloads/aria2c/aria2.session
+# 在Aria2退出时保存`错误/未完成`的下载任务到会话文件
+save-session=/mnt/media/downloads/aria2c/aria2.session
+# 定时保存会话, 0为退出时才保存, 需1.16.1以上版本, 默认:0
+save-session-interval=60
 
-. 配置drobox
-+
-[source,sh]
-----
-groupadd dropbox
-useradd -r -d /etc/dropbox -g dropbox -s /bin/false dropbox
-mkdir /usr/local/dropbox /etc/dropbox
-chown dropbox.dropbox /etc/dropbox
-chmod 700 /etc/dropbox
-wget -O /tmp/dropbox.tar.gz http://www.dropbox.com/download/?plat=lnx.x86
-tar xvzf /tmp/dropbox.tar.gz -C /usr/local/dropbox --strip 1
-rm /tmp/dropbox.tar.gz
+## RPC相关设置 ##
+
+# 启用RPC, 默认:false
+enable-rpc=true
+# 允许所有来源, 默认:false
+rpc-allow-origin-all=true
+# 允许非外部访问, 默认:false
+rpc-listen-all=true
+# 事件轮询方式, 取值:[epoll, kqueue, port, poll, select], 不同系统默认值不同
+#event-poll=select
+# RPC监听端口, 端口被占用时可以修改, 默认:6800
+#rpc-listen-port=6800
+# 设置的RPC授权令牌, v1.18.4新增功能, 取代 --rpc-user 和 --rpc-passwd 选项
+#rpc-secret=<TOKEN>
+# 设置的RPC访问用户名, 此选项新版已废弃, 建议改用 --rpc-secret 选项
+#rpc-user=<USER>
+# 设置的RPC访问密码, 此选项新版已废弃, 建议改用 --rpc-secret 选项
+#rpc-passwd=<PASSWD>
+
+## HTTP/HTTPS相关 ##
+#user-agent=Transmission/2.77
+user-agent=netdisk;Chrome Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36
+
+## BT/PT下载相关 ##
+
+# 当下载的是一个种子(以.torrent结尾)时, 自动开始BT任务, 默认:true
+follow-torrent=false
+# BT监听端口, 当端口被屏蔽时使用, 默认:6881-6999
+listen-port=51413
+# 单个种子最大连接数, 默认:55
+#bt-max-peers=55
+# 打开DHT功能, PT需要禁用, 默认:true
+enable-dht=false
+# 打开IPv6 DHT功能, PT需要禁用
+#enable-dht6=false
+# DHT网络监听端口, 默认:6881-6999
+#dht-listen-port=6881-6999
+# 本地节点查找, PT需要禁用, 默认:false
+#bt-enable-lpd=false
+# 种子交换, PT需要禁用, 默认:true
+enable-peer-exchange=false
+# 每个种子限速, 对少种的PT很有用, 默认:50K
+#bt-request-peer-speed-limit=50K
+# 客户端伪装, PT需要
+peer-id-prefix=-TR2770-
+# 当种子的分享率达到这个数时, 自动停止做种, 0为一直做种, 默认:1.0
+#seed-ratio=0
+# 强制保存会话, 即使任务已经完成, 默认:false
+# 较新的版本开启后会在任务完成后依然保留.aria2文件
+#force-save=false
+# BT校验相关, 默认:true
+#bt-hash-check-seed=true
+# 继续之前的BT任务时, 无需再次校验, 默认:false
+bt-seed-unverified=true
+# 保存磁力链接元数据为种子文件(.torrent文件), 默认:false
+bt-save-metadata=true
 ----
 
 == Q&A
@@ -2421,191 +2615,3 @@ pkg set -o lang/perl5.14:lang/perl5.16
 sudo pkg install ca_root_nss
 ----
 
-== 实用软件
-
-=== 解压zip，可以指定编码
-
-[source,sh]
-----
-unar -e GB18030 zip.zip
-----
-
-== 虚拟机
-
-=== 11.1以上，直接安装RancherOS
-
-* 安装虚拟机
-+
-http://doc.freenas.org/11/vms.html#docker-rancher-vm
-
-** 准备一个``vm-storage`` dataset
-** 在VMs页面增加虚拟机
-+
-[cols="2*", options="header"]
-|===
-| 项目         | 取值
-| VM Type      | Docker VM
-| Name         | RancherUI
-| Description  | Rancher UI VM
-| Virtual CPUs | 1
-| Memory Size  | 2048 (2G)
-| Autostart    | checked
-|===
-
-** 修改虚拟机的硬盘设置
-+
-在``Devices``中，编辑``RAW``设备
-+
-[cols="2*", options="header"]
-|===
-| 项目      | 取值
-| Raw File  | 浏览到准备好的``vm-storage`` dataset，并在最后加上``/rancherui.img``形成完成的文件名。
-| Disk boot | checked
-| Password  | 输入rancher用户要使用的登录密码
-| Disk size | 20G
-|===
-
-* 安装``RancherOS``
-** 启动虚拟机
-** 安装``Rancher``服务
-*** 在虚拟机列表的``Info``栏查看虚拟机的``Com Port``，如``/dev/nmdm3B``
-*** 通过控制台连接到虚拟机
-+
-[source,sh]
-----
-cu -l /dev/nmdm3B
-----
-+
-如果没有显示``rancher login:``提示信息，可以敲回车。
-+
-用户名为``rancher``，密码为在``Raw``设备画面设置的密码。
-
-*** 配置rancher
-
-参见 <<docker#configure_rancher>>
-
-=== 连接到VM上
-
-在VM列表中，``Info``列提供了``Com Port``，如``/dev/nmdm1B``。通过以下命令可以进行连接：
-
-[source,sh]
-----
-cu -l /dev/nmdm1B
-----
-
-=== 用iohyve安装rancheros
-
-参见 <<docker#iohyve_rancheros>>
-
-=== virtualbox
-
-==== 自动启、停虚拟机
-
-* https://forums.freenas.org/index.php?threads/autostart-virtualbox-vm.22116/
-
-. 在virtualbox的jail中++/etc/rc.conf++中增加：
-+
-[source,sh]
-----
-# this is required for networking (replaces loading remaining modules manually)
-vboxnet_enable="YES"
-
-# start VirtualBox
-vboxheadless_enable="YES"
-vboxheadless_user="vbox"
-
-# VMs to start (whitespace-separated list):
-vboxheadless_machines="NanobootXPEnology"
-
-# default stop command
-vboxheadless_stop="poweroff"
-
-# 下面这些都可以不写，使用上面的缺省值
-# definition for VM with acronym "NanobootXPEnology":
-vboxheadless_NanobootXPEnology_name="NanobootXPEnology"
-vboxheadless_NanobootXPEnology_user="vbox"
-vboxheadless_NanobootXPEnology_stop="poweroff"
-----
-+
-NOTE: 可参考++/usr/local/etc/rc.d/vboxheadless++中的说明
-
-
-=== 解决重启后，虚拟机进入``uEFI Shell``的问题
-
-.在``uEFIShell``中让系统能启动
-[source,sh]
-----
-bcfg boot add 0 FS0:/EFI/GRUB/grubx64.efi "Linux"
-----
-
-.彻底修复
-[source,sh]
-----
-sudo mkdir /boot/EFI/BOOT
-sudo cp /boot/EFI/GRUB/grubx64.efi /boot/EFI/BOOT/bootx64.efi
-----
-
-NOTE: 每次``grubx64.efi``更新时，都要同步更新``bootx64.efi``
-
-== 定时任务
-
-=== 定时重启电信路由器
-
-[source,sh]
-----
-#!/bin/sh
-
-curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Referer: http://192.168.1.1/html/index2.asp" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0"
-
-# curl "http://192.168.1.1/html/login.cgi?Username=telecomadmin&Password=YWRtaW4=&Language=1&RequestFile=html/content.asp" -H "Host: 192.168.1.1" -H "User-Agent: Mozilla/5.0 (Windows NT 6.1; rv:31.0) Gecko/20100101 Firefox/31.0" -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" -H "Accept-Language: zh-cn,zh;q=0.8,en-us;q=0.7,en;q=0.5,zh-hk;q=0.3,zh-tw;q=0.2" -H "Accept-Encoding: gzip, deflate" -H "Referer: http://192.168.1.1/html/index2.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0" -H "Connection: keep-alive" --data "" -b /tmp/router_cookies.txt  -c /tmp/router_cookies.txt -o /dev/null
-
-curl -H "Referer: http://192.168.1.1/html/management/reset.asp" -H "Cookie: FirstMenu=Admin_0; SecondMenu=Admin_0_0; ThirdMenu=Admin_0_0_0; sessionID=0058200519512919" -H "Connection: keep-alive" -b /tmp/router_cookies.txt -o /dev/null "http://192.168.1.1/html/management/reboot.cgi"
-----
-
-=== 启用每周updatedb以便使用locate命令
-
-. 编辑``/etc/periodic.conf``
-+
-[source,ini]
-----
-weekly_locate_enable="YES"
------
-
-. 手工触发一次updatedb
-+
-[source,sh]
-----
-sudo /etc/periodic/weekly/310.locate
-----
-
-== 安装pip
-
-[source,sh]
-----
-pkg install py27-setuptools
-wget https://bootstrap.pypa.io/get-pip.py
-python get-pip.py
-----
-
-== 增加一个git库
-
-在NAS上
-
-[source,sh]
-----
-cd /mnt/main/data/git/program
-git init --bare repo_name
-chown -R git:git repo_name
-chmod -R g+w repo_name
-----
-
-在客户端
-
-[source,sh]
-----
-git clone ssh://git@172.31.0.72/~git/path/to/repo_name
-----
-
-== 参考资料
-
-link:https://gist.github.com/jacobblock/4d9270c25548c65300dd[Ultimate FreeNAS Setup]
