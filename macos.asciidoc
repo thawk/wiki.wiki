@@ -385,22 +385,22 @@ Host *
 
 === 替换为国内源
 
-* [清华](https://mirror.tuna.tsinghua.edu.cn/help/homebrew/)
+==== [清华](https://mirror.tuna.tsinghua.edu.cn/help/homebrew/)
 
-** 更换源
+* 更换源
 
 [source,sh]
 ----
-cd "$(brew --repo)"
-git remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git
+git -C "$(brew --repo)" remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git
 
-cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core"
-git remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git
+git -C "$(brew --repo homebrew/core)" remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git
+
+git -C "$(brew --repo homebrew/cask)" remote set-url origin https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-cask.git
 
 brew update
 ----
 
-** 更换二进制包下载地址
+* 更换二进制包下载地址
 
 [source,sh]
 ----
@@ -408,9 +408,9 @@ echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.tuna.tsinghua.edu.cn/homebre
 source ~/.bash_profile
 ----
 
-* [中科大](https://lug.ustc.edu.cn/wiki/mirrors/help/brew.git)
+==== [中科大](https://lug.ustc.edu.cn/wiki/mirrors/help/brew.git)
 
-** 更换源
+* 更换源
 
 [source,sh]
 ----
@@ -426,7 +426,7 @@ git remote set-url origin https://mirrors.ustc.edu.cn/homebrew-cask.git
 brew update
 ----
 
-** 更换二进制包下载地址
+* 更换二进制包下载地址
 
 [source,sh]
 ----
@@ -434,7 +434,7 @@ echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.ustc.edu.cn/homebrew-bottles
 source ~/.bash_profile
 ----
 
-* 恢复官方源
+==== 恢复官方源
 
 [source,sh]
 ----
