@@ -49,6 +49,13 @@ pip3 install Pillow
 
 可以运行``gitsome``命令进入一个专用SHELL中，带命令补全。
 
+== 通过代理进行访问
+
+[source,sh]
+----
+env GIT_SSH_COMMAND='ssh -o ProxyCommand="nc -X 5 -x 127.0.0.1:1080 %h %p"'
+----
+
 == 对中文文件名和路径不进行quote
 
 [source,sh]
@@ -558,6 +565,10 @@ Host github.com
   Hostname ssh.github.com
   User git
   Port 443
+----
+
+----
+  ProxyCommand="nc -X 5 -x 127.0.0.1:1080 %h %p"
 ----
 
 .识别release的最新tag，并下载最新版本
