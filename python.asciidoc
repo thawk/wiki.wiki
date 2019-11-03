@@ -3804,6 +3804,11 @@ http://www.galvanize.com/blog/seven-python-tools-all-data-scientists-should-know
 
 https://www.continuum.io/downloads
 
+=== Streamlit
+
+* https://streamlit.io/
+* https://github.com/streamlit/streamlit
+
 == 爬虫scrapy
 
 http://scrapy.org/
