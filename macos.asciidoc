@@ -96,6 +96,18 @@ https://github.com/megabitsenmzq/Today-Scripts
 
 在QQ的登录画面按 kdb:[{command} + N] 或者 kdb:[Ctrl + N]
 
+=== Hammerspoon
+
+```sh
+brew cask install hammerspoon
+```
+
+```sh
+brew install luarocks
+luarocks install fennel
+git clone https://github.com/agzam/spacehammer ~/.hammerspoon
+```
+
 == 键盘相关
 
 === 鼠须管输入法
@@ -360,6 +372,10 @@ sync_dir: '/Users/<用户名>/my/config/RimeSync'
   
 </root>
 ----
+
+=== Keycode键盘对应的编码
+
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/Headers/Events.h
 
 == ssh
 
