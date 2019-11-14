@@ -592,6 +592,24 @@ end run
 . 保存
 . 在menu:系统偏好设置[键盘 > 快捷键]中，在“通用”中找到上面新建的服务，“添加快捷方式”
 
+=== 其他脚本
+
+* https://github.com/sparanoid/automator-workflows
+
+  一堆流程
+
+* https://zhuanlan.zhihu.com/p/26787178
+
+  把``youtube-dl``支持的网页发送到``IINA``打开，避免使用``Flash``
+
+* https://zhuanlan.zhihu.com/p/26733474
+
+  使用``you-get``下载
+
+* https://sspai.com/post/41801
+
+  监控下载文件夹，将新增的文件按类型归类
+
 == 网络
 
 === 工具
@@ -646,6 +664,8 @@ AppleScript Resources: Bone up on the Basics
 * AppleScript Tutorials and Resources - http://www.macscripter.net
 * An infinity of AppleScripts for iTunes - http://www.dougscripts.com/itunes/
 * An excellent book for those looking to master AppleScript - 《AppleScript 1-2-3》
+
+可以使用脚本编辑器的文件-打开字典功能查看一个应用提供的方法。
 
 === if a session exists then activate it, else create it
 
