@@ -610,6 +610,12 @@ end run
 
   监控下载文件夹，将新增的文件按类型归类
 
+* https://github.com/vmdanilov/TextFlow
+
+* https://github.com/PrinceBalabis/Automator
+
+  与图片转换相关的脚本
+
 == 网络
 
 === 工具
