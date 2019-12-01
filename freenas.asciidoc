@@ -277,6 +277,73 @@ sysctl freenas.services.smb.config.server_min_protocol=NT1
 
 参见 linux_tips#NFS
 
+=== 快照管理
+
+https://www.freebsd.org/doc/handbook/zfs-zfs.html
+
+==== 列出快照snapshot
+
+[source,sh]
+----
+# 列出所有快照
+zfs list -t snapshot
+# 列出指定数据集的快照及数据集
+zfs list -rt all mypool/var/tmp
+----
+
+==== 从快照中恢复文件
+
+快照存放于隐藏目录``.zfs/snapshot``，缺省连``ls -a``也不会列出来。
+
+可以通过``zfs set snapdir=visible``让快照目录可见。
+
+[source,sh]
+----
+# 查看当前状态
+zfs get snapdir mypool/var/tmp
+# 设置快照目录为可见
+zfs set snapdir=visible mypool/var/tmp
+----
+
+==== 创建快照
+
+[source,sh]
+----
+# -r 表示递归创建，所有子dataset都会创建同名的快照
+zfs snapshot -r mypool@my_recursive_snapshot
+----
+
+==== 比较快照
+
+[source,sh]
+----
+# 与当前状态比较
+zfs diff mypool/var/tmp@my_recursive_snapshot
+# 比较两个快照
+zfs diff mypool/var/tmp@my_recursive_snapshot mypool/var/tmp@diff_snapshot
+----
+
+==== 回滚快照
+
+如果当前状态与快照间有其他快照，回滚后，那些快照都会被删除
+
+[source,sh]
+----
+zfs rollback mypool/var/tmp@diff_snapshot
+----
+
+==== 克隆
+
+似乎很有用，有待探索。
+
+[source,sh]
+----
+zfs clone camino/home/joe@backup camino/home/joenew
+----
+
+==== 备份
+
+zfs send
 
 == 实用软件
 
