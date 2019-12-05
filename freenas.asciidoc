@@ -2682,3 +2682,21 @@ pkg set -o lang/perl5.14:lang/perl5.16
 sudo pkg install ca_root_nss
 ----
 
+=== Shared object "libdl.so.1" not found, required by "python3.6"
+
+``libdl``是``11.2``引入的新库，包含``libc``中``dl*``相关的函数，旧的jail可能没有这个库。一种修复方式就是把软件原改为引入``libdl``之前的版本。
+
+把``/usr/local/etc/pkg/repos/FreeBSD.conf``中的URL改为：
+
+[source]
+----
+url: "pkg+http://pkg.FreeBSD.org/${ABI}/release_2",
+----
+
+运行
+
+[source,sh]
+----
+pkg update -f
+pkg upgrade -f
+----
