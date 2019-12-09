@@ -108,6 +108,12 @@ luarocks install fennel
 git clone https://github.com/agzam/spacehammer ~/.hammerspoon
 ```
 
+=== 原生字典
+
+* 《柯林斯双解》与《朗文5》for macOS
+
+  https://placeless.net/blog/macos-dictionaries
+
 == 键盘相关
 
 === 鼠须管输入法
