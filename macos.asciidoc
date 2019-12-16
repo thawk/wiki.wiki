@@ -114,6 +114,60 @@ git clone https://github.com/agzam/spacehammer ~/.hammerspoon
 
   https://placeless.net/blog/macos-dictionaries
 
+=== 从命令行发送gmail邮件
+
+* https://www.developerfiles.com/how-to-send-emails-from-localhost-mac-os-x-el-capitan/
+* http://mdzhang.com/posts/osx-terminal-email/
+
+==== /etc/postfix/main.cf
+
+在文件尾部添加
+
+[source,ini]
+----
+# Gmail SMTP
+relayhost=smtp.gmail.com:587
+# Enable SASL authentication in the Postfix SMTP client.
+smtp_sasl_auth_enable=yes
+smtp_sasl_password_maps=hash:/etc/postfix/sasl_passwd
+smtp_sasl_security_options=noanonymous
+smtp_sasl_mechanism_filter=plain
+# Enable Transport Layer Security (TLS), i.e. SSL.
+smtp_use_tls=yes
+smtp_tls_security_level=encrypt
+----
+
+==== /etc/postfix/sasl_passwd
+
+内容：
+
+----
+smtp.gmail.com:587 your_email@gmail.com:your_google_app_password
+----
+
+生成sasl_passwd.db
+
+[source,sh]
+----
+sudo postmap /etc/postfix/sasl_passwd
+----
+
+==== 启动/重启postfix
+
+[source,sh]
+----
+sudo postfix stop && sudo postfix start
+----
+
+==== 测试
+
+[source,sh]
+----
+date | mail -s "Test Email" YOUR_EMAIL@gmail.com
+# 查看发送队列
+mailq
+----
+
 == 键盘相关
 
 === 鼠须管输入法
