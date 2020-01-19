@@ -543,7 +543,7 @@ with TemporaryFile('_pdf_set_metadata.pdf') as f:
     stream.seek(0)
 ----
 
-==== 拷贝、移动文件
+==== shutil 拷贝、移动文件
 
 shutil.copyfile(src, dst) :: dst必须是完整文件名
 shutil.copymode(src, dst) :: Copy the permission bits
@@ -551,6 +551,18 @@ shutil.copystat(src, dst) :: Copy the permission bits, last access time, last mo
 shutil.copy(src, dst)     :: dst可以是目录
 shutil.copy2(src, dst)    :: copy() + copystat()
 shutil.move(src, dst)     :: 移动或改名
+shutil.rmtree(path, [ignore_errors[, onerror]]):: 删除目录及其子目录
+
+shutil.copyfileobj(fsrc, fdst[, length]) :: 拷贝文件内容
+--
+import shutil
+
+with open('output_file.txt','wb') as wfd:
+    for f in ['seg1.txt','seg2.txt','seg3.txt']:
+        with open(f,'rb') as fd:
+            shutil.copyfileobj(fd, wfd)
+--
+
 
 === re
 [source,python]
@@ -929,10 +941,6 @@ os.removedirs(path):: 删除文件及其上层目录（根据path路径，删除
 后，如果上层目录为空目录则删除之。如果上层目录有多个子目录，则上层目录
 不会被删除）
 
-=== shutil
-
-shutil.rmtree(path, [ignore_errors[, onerror]]):: 删除目录及其子目录
-shutil.move(src, dst):: 移动文件
 
 === os.path
 
