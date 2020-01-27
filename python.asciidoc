@@ -470,6 +470,10 @@ configfiles = [os.path.join(dirpath, f)
 ===== 标准用法
 
 ----
+from tempfile import NamedTemporaryFile
+----
+
+----
 >>> f = NamedTemporaryFile(delete=False)
 >>> f
 <open file '<fdopen>', mode 'w+b' at 0x384698>
