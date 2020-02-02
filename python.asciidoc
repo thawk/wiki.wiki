@@ -919,21 +919,33 @@ print '\tpass through:', repr(stdout_value)
 
 .可以通过.stdin/.stdou成员与子进程交互
 
+``communicate()``只能用一次，不能重复用，而直接写入stdin已经是不推荐的做法。如果需要多次进行stdin输入，要注意处理异常和关闭stdin，避免死锁。
+
+以下代码来自``https://gist.github.com/waylan/2353749``：
+
 [source,python]
 ----
-import subprocess
+from subprocess import Popen, PIPE
+import errno
 
-print 'One line at a time:'
-proc = subprocess.Popen('repeater.py',
-                        shell=True,
-                        stdin=subprocess.PIPE,
-                        stdout=subprocess.PIPE,
-                        )
-for i in range(10):
-    proc.stdin.write('%d\n' % i)
-    output = proc.stdout.readline()
-    print output.rstrip()
-proc.communicate()
+p = Popen('less', stdin=PIPE)
+for x in xrange(100):
+    line = 'Line number %d.\n' % x
+    try:
+        p.stdin.write(line)
+    except IOError as e:
+        if e.errno == errno.EPIPE or e.errno == errno.EINVAL:
+            # Stop loop on "Invalid pipe" or "Invalid argument".
+            # No sense in continuing with broken pipe.
+            break
+        else:
+            # Raise any other error.
+            raise
+
+p.stdin.close()
+p.wait()
+
+print 'All done!' # This should always be printed below any output written to less.
 ----
 
 === mechanize Stateful programmatic web browsing in Python
