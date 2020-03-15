@@ -345,3 +345,18 @@ https://podman.io
 * https://github.com/docker/docker.github.io/blob/master/registry/deploying.md
 * https://tersesystems.com/blog/2013/11/20/building-a-development-environment-with-docker/
 
+== 使用RedHat的容器
+
+```sh
+$ docker login registry.redhat.io
+Username: ${REGISTRY-SERVICE-ACCOUNT-USERNAME}
+Password: ${REGISTRY-SERVICE-ACCOUNT-PASSWORD}
+Login Succeeded!
+
+$ docker pull registry.redhat.io/rhel7
+```
+
+=== UBI（Universal Base Image）
+
+* https://access.redhat.com/articles/4238681
+https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux_atomic_host/7/html-single/getting_started_with_containers/index#using_red_hat_universal_base_images_standard_minimal_and_runtimes
