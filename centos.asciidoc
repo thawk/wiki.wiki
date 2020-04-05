@@ -1,0 +1,39 @@
+= CentOS && RHEL
+
+== Docker
+
+[source,dockerfile]
+----
+FROM centos:centos7
+----
+
+== 额外的YUM源
+
+=== IUS（Inline with Upstream Stable）
+
+https://ius.io/
+
+[source,sh]
+----
+yum -y install https://repo.ius.io/ius-release-el7.rpm
+----
+
+包含了``tmux2``等最新的软件包，使用与原软件包不同的名称以便分辨。
+
+=== EPEL（Extra Packages for Enterprise Linux）
+
+https://fedoraproject.org/wiki/EPEL
+
+[source,sh]
+----
+yum -y install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+----
+
+=== SCL源
+
+[source,sh]
+----
+yum -y install centos-release-scl-rh
+----
+
+yum install -y tmux2u
