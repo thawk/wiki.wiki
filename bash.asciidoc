@@ -300,6 +300,12 @@ cycle() {
 
 内置命令``:``只是把参数展开，不执行任何操作，永远返回``0``。可用于展开参数。
 
+``:``在``man bash``的``SHELL BUILTIN COMMANDS``章节提及。
+
+    : [arguments]
+      No effect; the command does nothing beyond expanding arguments and performing any specified redirections.  The return status is zero.
+
+
 ``$_`` 得到最后一个命令的参数。可以与 ``:`` 命令一起使用。
 
 如下面的脚本用``:``代替临时变量：
