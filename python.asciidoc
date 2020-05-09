@@ -3814,6 +3814,14 @@ with (open ('tohex.py','br')) as file:
 0000000060: 26 66 68 00 00 00 00 66  FF 76 08 68 00 00 68 00  &fh....f .v.h..h.
 0000000070: 7C 68 01   
 ----
+
+=== 把16进制串转换回binary
+
+[source,sh]
+----
+python -c "open('output_file','wb').write(open('input_file','r').read().strip().decode('hex'))"
+----
+
 == FAQ
 
 === shutil.rmtree() 在windows下删除只读文件时会报access denied
