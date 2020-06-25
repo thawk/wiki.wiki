@@ -583,6 +583,10 @@ $ open graph.png
 ----
 
 
+=== 额外源
+
+brew install knqyf263/pet/pet
+
 == 限免
 
 * Omni Remover
