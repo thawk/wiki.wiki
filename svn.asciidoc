@@ -33,3 +33,19 @@ PREV :: 最近一次修改前的版本。即++COMMITTED-1++
   $ svn checkout -r {20060217T1530-0500}
 
 
+== 删除unversion文件
+
+* 1.9以上
++
+[source,sh]
+----
+svn cleanup --remove-unversioned
+----
+
+* 低版本
++
+[source,sh]
+----
+svn status --no-ignore | grep "^[I?]" | cut -c9- | xargs -r -d \\n rm -r
+----
+
