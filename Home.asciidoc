@@ -58,6 +58,7 @@
 * link:wiki/windbg[Windows Debugger工具]
 * link:wiki/windows_debug[Windows调试知识]
 * link:wiki/windows_structures[Windows部分内部结构]
+* link:wiki/perf[Perf - Performance analysis tools for Linux]
 
 [[ci]]
 .持续集成
@@ -114,6 +115,7 @@
 * link:wiki/browser[浏览器技巧收集]
 * link:wiki/far_manager[Far Manager]
 * link:wiki/software[相关软件]
+* link:wiki/office[Office]
 
 == 其它信息 [[other_info]]
 
