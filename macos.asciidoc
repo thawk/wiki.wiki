@@ -437,6 +437,15 @@ sync_dir: '/Users/<用户名>/my/config/RimeSync'
 
 /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/Headers/Events.h
 
+== 调试
+
+查看进程的调用栈
+
+[source,sh]
+----
+echo "thread backtrace all" | lldb -p <pid>
+----
+
 == ssh
 
 === 自动启动ssh-agent
