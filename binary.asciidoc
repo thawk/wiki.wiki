@@ -26,3 +26,11 @@ toc::[]
 Python的库。
 
 https://github.com/construct/construct
+
+== Hachoir
+
+Python的库。
+
+> Hachoir is a Python library to view and edit a binary stream field by field. In other words, Hachoir allows you to "browse" any binary stream just like you browse directories and files.
+
+https://github.com/vstinner/hachoir

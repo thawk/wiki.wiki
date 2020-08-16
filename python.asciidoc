@@ -147,6 +147,12 @@ eval "$(pyenv virtualenv-init -)"
 +
 [source,sh]
 ----
+# 安装pyenv update插件
+git clone https://github.com/pyenv/pyenv-update.git $(pyenv root)/plugins/pyenv-update
+----
++
+[source,sh]
+----
 pyenv update
 ----
 
@@ -1344,6 +1350,8 @@ while header:
 
 ==== scapy
 
+link:python_scapy[Scapy]
+
 ==== PyShark
 
 利用tshark进行解包的工具。
@@ -1765,6 +1773,10 @@ Statistical data visualization using matplotlib
 
 * http://stanford.edu/~mwaskom/software/seaborn/
 * https://github.com/mwaskom/seaborn
+
+==== plotly
+
+link:python_plotly[Plotly]
 
 === numpy、pandas
 
