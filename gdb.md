@@ -120,6 +120,14 @@ info symbol <地址>
     print "MY_ENV_VAR is unset"
   ```
 
+### 宏
+
+#### offsetof
+
+```gdb
+macro define offsetof(t, f) &((t *) 0)->f
+```
+
 ## 调用约定（calling conventions）
 
 ### x86_64
