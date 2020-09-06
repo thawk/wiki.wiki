@@ -3910,6 +3910,9 @@ https://blog.dominodatalab.com/lesser-known-ways-of-using-notebooks/
 Building Interactive Dashboards with Jupyter::
 https://blog.dominodatalab.com/interactive-dashboards-in-jupyter/
 
+=== 技巧
+
+
 === magics
 
 .列出可用magics
