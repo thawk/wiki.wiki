@@ -1774,6 +1774,39 @@ Statistical data visualization using matplotlib
 * http://stanford.edu/~mwaskom/software/seaborn/
 * https://github.com/mwaskom/seaborn
 
+===== 低版本话JointGrid
+
+标记颜色，两边有柱状图
+
+[source,python]
+----
+def plot_joint(data, x, y, hue, xlim, ylim):
+  g = sns.JointGrid(
+    x=None, y=None, xlim=xlim, ylim=ylim)
+
+  sns.scatterplot(
+    data=data, x=x, y=y, hue=hue,
+    linewidth=0, ax=g.ax_joint)
+
+  sns.distplot(
+    data[x], bins=200,
+    ax=g.ax_marg_x)
+
+  sns.distplot(
+    data[y], bins=200, vertical=True,
+    ax=g.ax_marg_y)
+
+  return g
+
+def plot(data, x, y, hue, xlim=None, ylim=(0, 15000)):
+  g = plot_joint(data=data, x=x, y=y, hue=hue, xlim=xlim, ylim=ylim)
+  g.fig.subtitle("Title")
+  g.fig.set_figwidth(16)
+  g.fig.set_figheight(8)
+  
+  return g
+----
+
 ==== plotly
 
 link:python_plotly[Plotly]
