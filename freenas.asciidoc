@@ -204,7 +204,7 @@ Let's assume _ada0_ is your existing disk, _ada1_ is the new one, _tank_ is the 
 ----
 unix extensions = no
 follow symlinks = yes
-wide links = yes 
+wide links = yes
 ----
 
 ===== 用命令行管理Samba
@@ -966,20 +966,20 @@ http://forums.freenas.org/threads/simple-backup-and-restore-script.9495/
 [source,sh]
 ----
 #!/bin/sh
- 
+
 # Simple script to backup data from BACKUP_SRC to BACKUP_DST
 #
 # this can be any drive attached to your FreeNAS box ...
 # ... internal drive(s), external USB drive(s), external SATA drives(s)
- 
+
 # Backup source
 BACKUP_SRC=/mnt/storage/
- 
+
 # Backup destination -- DO NOT include the trailing slash
 BACKUP_DST=/mnt/backup
- 
+
 rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST
- 
+
 # For a seven day cyclical backup, remove the comment from the line 'DAY=options' and
 # set the preferred directory name format 'Monday, etc or Mon, etc'
 # A = long day name   (i.e. Monday, Tuesday, ... Sunday)
@@ -988,13 +988,13 @@ rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST
 # DAY=/`date +%a`
 #
 # rsync -aq -HAX --delete $BACKUP_SRC $BACKUP_DST$DAY
- 
+
 # In the event of a drive failure:
 #
 #   1. Replace failed hardware.
 #   2. Recreate datasets and set appropriate permission
 #   3. Reverse paths in this script and re-run it
- 
+
 # end
 ----
 
@@ -1228,9 +1228,9 @@ Edit \~/.subversion/servers and add the following:
 +
 [source,ini]
 ----
-[Global] 
+[Global]
 http-proxy-host=proxy.example.com
-http-proxy-port=xxxx 
+http-proxy-port=xxxx
 ----
 
 . 配置文件++~/.cow/rc++
@@ -2114,11 +2114,11 @@ pip install flexget
 su -m transmission -c "flexget -V"
 ----
 
-. 为flexget建立配置目录++/media/config/flexget++
+. 为flexget建立配置目录++/mnt/flexget++
 +
 NOTE: 该目录必须是执行++flexget++的用户（如++transmission++）可写，sqlite数据库将会放到配置文件所在目录下
 
-. 创建配置文件++/media/config/flexget/config.yaml++
+. 创建配置文件++/mnt/flexget/config.yaml++
 +
 [source,yaml]
 ----
@@ -2141,8 +2141,8 @@ NOTE: rss插件会自动过滤旧项目，因此不需要使用only_new插件进
 +
 [source,sh]
 ----
-su -m transmission -c "flexget -c /media/config/flexget/config.yaml check"
-su -m transmission -c "flexget -c /media/config/flexget/config.yaml execute"
+su -m transmission -c "flexget -c /mnt/flexget/config.yaml check"
+su -m transmission -c "flexget -c /mnt/flexget/config.yaml execute"
 ----
 
 . 创建定时任务
@@ -2154,12 +2154,12 @@ crontab -u transmission -e
 +
 ----
 LC_ALL=en_US.UTF-8
-@hourly /usr/local/bin/flexget -c /media/config/flexget/config.yaml --cron execute
+@hourly /usr/local/bin/flexget -c /mnt/flexget/config.yaml --cron execute
 ----
 +
 ----
 LC_ALL=en_US.UTF-8
-*/15 * * * *  /usr/local/bin/flexget -c /media/config/flexget/config.yaml --cron execute
+*/15 * * * *  /usr/local/bin/flexget -c /mnt/flexget/config.yaml --cron execute
 ----
 
 ==== 自动订阅RSS的另一种方法
@@ -2178,7 +2178,7 @@ trsslistfile=$(dirname $0)/trsslist.txt
 downtorfile()
 {
 	local cnt=0
-	
+
 	while [ $cnt -lt 3 ]
 	do
 		curl $CURLPARAM -o "$1".tmp "$2"
