@@ -38,6 +38,12 @@ chflags hidden 文件名
 chflags nohidden 文件名
 ```
 
+=== 解决library load disallowed by system policy的问题
+
+```sh
+xattr -d -r com.apple.quarantine 文件名
+```
+
 == 应用软件
 
 === 安装``nerd/powerline``字体
