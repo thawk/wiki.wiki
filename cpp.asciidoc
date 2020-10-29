@@ -22,6 +22,20 @@ toc::[]
 * 如果需要保存一份拷贝，可以使用传值参数，在函数中通过``std::move``移动到内部成员中。这样，调用者可以自由决定是否通过``std::move``放弃参数的所有权
 
 https://stackoverflow.com/questions/7592630/is-pass-by-value-a-reasonable-default-in-c11
+
+=== lvalue, prvalue and xvalue
+
+* http://bajamircea.github.io/coding/cpp/2016/04/07/move-forward.html
+
+image:images/cpp/value-categories.png[alt="Value categories"]
+
+[options="header,autowidth"]
+|===
+| Categories          | has identity          | no identity
+| can be moved from   | glvalue,rvalue,xvalue | rvalue
+| can't be moved from | glvalue,lvalue        | prvalue
+|===
+
 == compiler/linker
 
 .g++
