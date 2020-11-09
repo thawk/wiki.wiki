@@ -23,6 +23,36 @@ toc::[]
 
 https://stackoverflow.com/questions/7592630/is-pass-by-value-a-reasonable-default-in-c11
 
+* [Universal References and the Copy Constructor](http://ericniebler.com/2013/08/07/universal-references-and-the-copy-constructo/)
+** 避免用Universal Reference模板方法作为复制构造函数
+*** 不能阻止生成缺省的构造函数
+*** 生成缺省构造函数后，可能又会匹配不上（如const T&与T&的区别），导致非预期的行为
+*** 如果需要用Universal Reference接收其他类型的单参数，可以用enable_if防止其匹配自身类型
++
+[source,cpp]
+----
+// write this once and put it somewhere you can
+// reuse it
+template<typename A, typename B>
+using disable_if_same_or_derived =
+    typename std::enable_if<
+        !std::is_base_of<A,typename
+             std::remove_reference<B>::type
+        >::value
+    >::type;
+
+template<typename T>
+struct wrapper
+{
+    T value;
+    template<typename U, typename X =
+        disable_if_same_or_derived<wrapper,U>>
+    wrapper( U && u )
+      : value( std::forward<U>(u) )
+    {}
+};
+----
+
 === lvalue, prvalue and xvalue
 
 * http://bajamircea.github.io/coding/cpp/2016/04/07/move-forward.html
