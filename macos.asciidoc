@@ -708,6 +708,22 @@ end run
 networksetup -listallhardwareports
 ----
 
+* 查看路由
++
+[source,sh]
+----
+netstat -rn
+----
+
+* 加路由
++
+[source,sh]
+----
+route -n add 10.0.0.0/24 10.0.0.1
+----
+
+
+
 === 修改主机名
 
 . 修改
