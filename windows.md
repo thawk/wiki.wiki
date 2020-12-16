@@ -1,12 +1,4 @@
 # Windows技巧
-:numbered:
-:encoding: UTF-8
-:toc: macro
-:toc-title: 目录
-:icons: font
-:data-uri:
-
-toc::[]
 
 ## 批处理
 
@@ -21,7 +13,7 @@ echo %mypath:~0,-1%
 
 ### 取当前目录
 
-```
+```bat
 %CD%
 ```
 
@@ -550,10 +542,10 @@ rd /s C:\Windows\CSC
 
 ## Windows目标版本号
 
-*NTDDI_VERSION*
+**NTDDI_VERSION**
 
 | 要求的最低系统版本                            | NTDDI_VERSION的最小值       |
-||
+|-----------------------------------------------|-----------------------------|
 | Windows 8.1                                   | NTDDI_WINBLUE (0x06030000)  |
 | Windows 8                                     | NTDDI_WIN8 (0x06020000)     |
 | Windows 7                                     | NTDDI_WIN7 (0x06010000)     |
@@ -568,34 +560,32 @@ rd /s C:\Windows\CSC
 | Windows XP with Service Pack 1 (SP1)          | NTDDI_WINXPSP1 (0x05010100) |
 | Windows XP                                    | NTDDI_WINXP (0x05010000)    |
 
-.*_WIN32_WINNT*和*WINVER*
-[cols="2*", options="header"]
-|===
-|最低系统版本                                      | _WIN32_WINNT and WINVER的最小值
-|Windows 8.1                                       | _WIN32_WINNT_WINBLUE (0x0602)
-|Windows 8                                         | _WIN32_WINNT_WIN8 (0x0602)
-|Windows 7                                         | _WIN32_WINNT_WIN7 (0x0601)
-|Windows Server 2008                               | _WIN32_WINNT_WS08 (0x0600)
-|Windows Vista                                     | _WIN32_WINNT_VISTA (0x0600)
-|Windows Server 2003 with SP1, Windows XP with SP2 | _WIN32_WINNT_WS03 (0x0502)
-|Windows Server 2003, Windows XP                   | _WIN32_WINNT_WINXP (0x0501)
-|===
+**_WIN32_WINNT**和**WINVER**
 
-.*_WIN32_IE*
-[cols="2*", options="header"]
-|===
-|最低版本                          | _WIN32_IE的最小值
-|Internet Explorer 10.0            | _WIN32_IE_IE100 (0x0A00)
-|Internet Explorer 9.0             | _WIN32_IE_IE90 (0x0900)
-|Internet Explorer 8.0             | _WIN32_IE_IE80 (0x0800)
-|Internet Explorer 7.0             | _WIN32_IE_IE70 (0x0700)
-|Internet Explorer 6.0 SP2         | _WIN32_IE_IE60SP2 (0x0603)
-|Internet Explorer 6.0 SP1         | _WIN32_IE_IE60SP1 (0x0601)
-|Internet Explorer 6.0             | _WIN32_IE_IE60 (0x0600)
-|Internet Explorer 5.5             | _WIN32_IE_IE55 (0x0550)
-|Internet Explorer 5.01            | _WIN32_IE_IE501 (0x0501)
-|Internet Explorer 5.0, 5.0a, 5.0b | _WIN32_IE_IE50 (0x0500)
-|===
+| 最低系统版本                                      | _WIN32_WINNT and WINVER的最小值 |
+|---------------------------------------------------|---------------------------------|
+| Windows 8.1                                       | _WIN32_WINNT_WINBLUE (0x0602)   |
+| Windows 8                                         | _WIN32_WINNT_WIN8 (0x0602)      |
+| Windows 7                                         | _WIN32_WINNT_WIN7 (0x0601)      |
+| Windows Server 2008                               | _WIN32_WINNT_WS08 (0x0600)      |
+| Windows Vista                                     | _WIN32_WINNT_VISTA (0x0600)     |
+| Windows Server 2003 with SP1, Windows XP with SP2 | _WIN32_WINNT_WS03 (0x0502)      |
+| Windows Server 2003, Windows XP                   | _WIN32_WINNT_WINXP (0x0501)     |
+
+**_WIN32_IE**
+
+| 最低版本                          | _WIN32_IE的最小值          |
+|-----------------------------------|----------------------------|
+| Internet Explorer 10.0            | _WIN32_IE_IE100 (0x0A00)   |
+| Internet Explorer 9.0             | _WIN32_IE_IE90 (0x0900)    |
+| Internet Explorer 8.0             | _WIN32_IE_IE80 (0x0800)    |
+| Internet Explorer 7.0             | _WIN32_IE_IE70 (0x0700)    |
+| Internet Explorer 6.0 SP2         | _WIN32_IE_IE60SP2 (0x0603) |
+| Internet Explorer 6.0 SP1         | _WIN32_IE_IE60SP1 (0x0601) |
+| Internet Explorer 6.0             | _WIN32_IE_IE60 (0x0600)    |
+| Internet Explorer 5.5             | _WIN32_IE_IE55 (0x0550)    |
+| Internet Explorer 5.01            | _WIN32_IE_IE501 (0x0501)   |
+| Internet Explorer 5.0, 5.0a, 5.0b | _WIN32_IE_IE50 (0x0500)    |
 
 
 ## 取Windows版本号的方法
@@ -652,7 +642,9 @@ BOOL Is64BitWindows()
 for /F "tokens=2 delims= " %%I in ('tasklist^|findstr /I "mspdbsrv.exe"') do taskkill /F /PID %%I>NUL && echo VS debug symbol server killed.
 ```
 
-## 给微软拼音添加了小鹤双拼方案
+## 输入法
+
+### 给微软拼音添加了小鹤双拼方案
 
 * 首先打开注册表，找到这个路径
 
@@ -663,3 +655,15 @@ for /F "tokens=2 delims= " %%I in ('tasklist^|findstr /I "mspdbsrv.exe"') do tas
   ``小鹤双拼*2*^*iuvdjhcwfg^xmlnpbksqszxkrltvyovt``
 
 * 打开控制面板，找到微软拼音的配置页面，把新出现的小鹤双拼设置为默认值。
+
+  直接修改注册表的最大意义在于，不需要自己一个个去定义按键和音节的对应关系了。
+
+### 每个应用单独默认英文输入法
+
+* 想达到的效果
+
+  每个程序打开时，都默认是英文输入法，需要时才切换到中文输入法。
+
+* 到输入法配置的“高级配置”里去修改
+  - 修改默认为英文输入法
+  - 勾选“允许我为每个应用窗口使用不同的输入法”
