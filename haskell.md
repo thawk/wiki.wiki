@@ -1096,7 +1096,7 @@ Nothing <*> Just 3
 -- Just 5
 ```
 
-### Monada - 单子
+### Monad - 单子
 
 #### 定义
 
