@@ -20,8 +20,9 @@
 * 携带状态
   * ``State``、``Parser``
 
-### Functor
+### Functor - 函子
 
+* 函子是范畴之间保持结构的映射。它们可以被看成以所有（小）范畴为成员的范畴中的态射。
 * 是effect类型
 * 有一个``map``函数（Haskell中``fmap``）
   * 把普通函数提升到Functor
