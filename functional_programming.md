@@ -36,6 +36,10 @@
   * ``a -> M a``
 * 有一个合并两个effect的函数（Haskell中``<*>``）
   * ``(a -> b) -> (F a) -> (F b)``
+  * ``Haskell``中，``liftA2 :: (a -> b -> c) -> f a -> f b -> f c``组合了``<$>``和``<*>``
+    ```haskell
+    liftA2 f x y = f <$> x <*> y
+    ```
 
 ### Monad
 

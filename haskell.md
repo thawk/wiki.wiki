@@ -56,7 +56,7 @@ curl https://get-ghcup.haskell.org -sSf | sh
 
 通过``stack``安装
 
-<https://docs.haskellstack.org/en/stable/README/> 
+<https://docs.haskellstack.org/en/stable/README/>
 
 #### cabal
 
@@ -94,7 +94,7 @@ curl https://get-ghcup.haskell.org -sSf | sh
   ```
 
 * 配置国内源
-  
+
   - https://mirrors.tuna.tsinghua.edu.cn/help/hackage/
   - https://mirrors.tuna.tsinghua.edu.cn/help/stackage/
 
@@ -156,7 +156,7 @@ curl https://get-ghcup.haskell.org -sSf | sh
 * 支持SpaceVim :A命令
 
   可以在目录下放一个``.project_alt.json``文件，内容如下，在``SpaceVim``中可以用``:A``跳转到单元测试。
-  
+
   ```json
   {
     "src/*.hs": {"alternate": "test/{}Spec.hs"},
@@ -237,7 +237,7 @@ ghc --make 程序名
   ```haskell
   normalIndent =
       undefined
-  ```                 
+  ```
 
 * 写``where``语句的缩进时，最好让它分辨起来比较容易
 
@@ -369,7 +369,7 @@ ghc --make 程序名
             c = 3 }
           in a + b + c
     ```
-    
+
 ### 表达式
 
 * ``if``
@@ -424,14 +424,14 @@ ghc --make 程序名
   [ (a,b) | a <- [1,2], b <- "abc" ]
   -- [(1,'a'),(1,'b'),(1,'c'),(2,'a'),(2,'b'),(2,'c')]
   ```
-  
+
 * 带guard
 
   ```haskell
   [ (a,b) | a <- [1..6], b <- [5..7], even (a + b ^ 2) ]
   -- [(1,5),(1,7),(2,6),(3,5),(3,7),(4,6),(5,5),(5,7),(6,6)]
   ```
-  
+
 * 使用let
 
   ```haskell
@@ -470,6 +470,17 @@ ghc --make 程序名
 
 * ``<-``
   - 从运行I/O动作中抽出结果，并且保存到一个变量中
+
+* ``(.) :: (b -> c) -> (a -> b) -> a -> c``：组合函数``f . g x = f (g x)``
+* ``($) :: (a -> b) -> a -> b``：application operator
+* ``(Data.Function.&) :: a -> (a -> b) -> b``：把前一操作的结果传给下一操作。reverse application operator，优先级比``($)``高一点
+* ``(<$>) :: (a -> b) -> f a -> f b``：``fmap``的操作符形式
+* ``(<$) :: a -> f b -> f a``：常量
+* ``(<*>) :: f (a -> b) -> f a -> f b``
+* ``(*>) :: f a -> f b -> f b``
+* ``(<*) :: f a -> f b -> f a``
+* ``(>>=) :: m a -> (a -> m b) -> m b``
+* ``(>>) :: m a -> m b -> m b``
 
 ### 类型
 
@@ -534,11 +545,11 @@ ghc --make 程序名
   - ``Left``：很多时候用于返回错误
   - ``Right``
   - ``either :: (a -> c) -> (b -> c) -> Either a b -> c``
-    
+
     ```haskell
-    either 
-      (\err -> {- what to do if decode gave an error -}) 
-      (\msg -> {- what to do if decode succeeded -}) 
+    either
+      (\err -> {- what to do if decode gave an error -})
+      (\msg -> {- what to do if decode succeeded -})
       (decode a)
     ```
 
@@ -594,10 +605,10 @@ ghc --make 程序名
   ```haskell
   type CustomerID = Int
   type ReviewBody = String
-  
+
   data BetterReview = BetterReview BookInfo CustomerID ReviewBody
   ```
-  
+
 * ``data`` 可容纳多种类型的数据
 
   代数数据类型（algebraic data type）
@@ -627,7 +638,7 @@ ghc --make 程序名
     ```
 
     相当于
-    
+
     ```haskell
     data Customer = Customer Int String [String]
     customerID (Customer id _ _) = id
@@ -828,7 +839,7 @@ suffixes [] = []
 
     ```haskell
     foldl' _ zero [] = zero
-    foldl' step zero (x:xs) = 
+    foldl' step zero (x:xs) =
         let new = step zero x
             in new `seq` foldl' step new xs
     ```
@@ -841,7 +852,7 @@ suffixes [] = []
 
       ```haskell
       foldl' _ zero [] = zero
-      foldl' step zero (x:xs) = 
+      foldl' step zero (x:xs) =
           let new = step zero x
               in new `seq` foldl' step new xs
       ```
@@ -1002,6 +1013,7 @@ class Monoid a where
 ```haskell
 class Functor f where
   fmap :: (a -> b) -> f a -> f b
+  (<$>) :: (a -> b) -> f a -> f b
   (<$) :: a -> f b -> f a
 ```
 
@@ -1014,7 +1026,7 @@ class Functor f where
 #### 约束
 
 ```haskell
--- Functor 必须保持身份（preserve identity） 
+-- Functor 必须保持身份（preserve identity）
 fmap id  ==  id
 -- Functor 必须是可组合的
 fmap (f . g)  ==  fmap f . fmap g
@@ -1197,7 +1209,7 @@ m `mplus` mzero == m
 
 * Binding strategy:
 
-  The bound function is applied to the input value. 
+  The bound function is applied to the input value.
 
   ```haskell
   Identity x >>= f == f x
@@ -1253,7 +1265,7 @@ type State s a = StateT s Identity a
 ```haskell
 data MailPref = HTML | Plain
 data MailSystem = ...
- 
+
 getMailPrefs :: MailSystem -> String -> Maybe MailPref
 getMailPrefs sys name =
   do let nameDB = fullNameDB sys
@@ -1312,24 +1324,24 @@ Building computations from sequences of functions that may fail or using excepti
 ##### 用途
 
 用于要面对不确定性的结算时。将会尝试所有可能直到消除不确定性。
- 
+
 #### IO
 
 ```haskell
 instance Monad IO where
     return a = ...   -- function from a -> IO a
-    m >>= k  = ...   -- executes the I/O action m and binds the value to k's input  
+    m >>= k  = ...   -- executes the I/O action m and binds the value to k's input
     fail s   = ioError (userError s)
 
 data IOError = ...
 
 ioError :: IOError -> IO a
 ioError = ...
-   
+
 userError :: String -> IOError
 userError = ...
 
-catch :: IO a -> (IOError -> IO a) -> IO a 
+catch :: IO a -> (IOError -> IO a) -> IO a
 catch = ...
 
 try :: IO a -> IO (Either IOError a)
@@ -1341,15 +1353,15 @@ try f = catch (do r <- f
 #### Control.Monad.State.Lazy.State
 
 * ``get :: m s``：
-  
+
   Return the state from the internals of the monad.
-  
+
 * ``put :: s -> m ()``：
-  
+
   Replace the state inside the monad.
-  
+
 * ``state :: (s -> (a, s)) -> m a``：
-  
+
   Embed a simple state action into the monad.
 
 * ``modify :: MonadState s m => (s -> s) -> m ()``：
@@ -1434,7 +1446,7 @@ try f = catch (do r <- f
   ```sh
   stack install regex-posix
   ```
-  
+
 * 包
 
   ```haskell
@@ -1462,7 +1474,7 @@ import Text.Regex.TDFA
 ##### 使用
 
 * ``=~``：non-monadic
-  
+
   - ``=~``操作符的参数和返回值都使用了类型类
 
   - 参数
@@ -1656,7 +1668,7 @@ import Text.Regex.TDFA
   - ``repeat :: a -> [a]``
   - ``replicate :: Int -> a -> [a]``
   - ``cycle :: [a] -> [a]``：把有限列表转换为无限循环列表
-  
+
 * 产生子列表
   - ``take :: Int -> [a] -> [a]``：返回列表前N项
   - ``drop :: Int -> [a] -> [a]``：丢弃列表前N项
@@ -1770,7 +1782,7 @@ import qualified Data.Map.Lazy as Map
   有相同key的元素，保留最后一个
 
 * ``fromListWith :: Ord k => (a -> a -> a) -> [(k, a)] -> Map k a``
-  
+
   ```haskell
   fromListWith (++) [(5,"a"), (5,"b"), (3,"b"), (3,"a"), (5,"a")] == fromList [(3, "ab"), (5, "aba")]
   ```
@@ -1867,7 +1879,7 @@ import Data.Bits
 
       ```haskell
         fix (const "hello")
-      = let {x = const "hello" x} in x 
+      = let {x = const "hello" x} in x
       = "hello"
       ```
 
@@ -1875,8 +1887,8 @@ import Data.Bits
 
       ```haskell
         fix (1:)
-      = let {x = 1 : x} in x 
-      = let {x = 1 : x} in 1 : x 
+      = let {x = 1 : x} in x
+      = let {x = 1 : x} in 1 : x
       ```
 
 * ``(.) :: (b -> c) -> (a -> b) -> a -> c``：组合函数``f . g x = f (g x)``
@@ -1889,7 +1901,7 @@ import Data.Bits
     ```
 
   - ``(.)``是右关联的
-  
+
 * ``($) :: forall r a (b :: TYPE r). (a -> b) -> a -> b``：application operator
   - ``(f $ x)``等价于``(f x)``，但``$``是right-associative binding precedence，有助于省略一些括号
 
@@ -2305,7 +2317,7 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
     * 文件路径
     * 以``ReadWriteMode``打开的文件句柄
   - 使用完毕，需要``hClose``文件并``removeFile``删除文件
-    
+
 * ``System.IO.openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)``
 * ``System.Directory.getTemporaryDirectory :: IO FilePath``
 
@@ -2317,7 +2329,7 @@ Haskell中有3种不同的缓冲区模式，它们定义成``BufferMode``：
 import System.IO
 
 main = do
-    inputHandle <- openFile "input.txt" ReadMode 
+    inputHandle <- openFile "input.txt" ReadMode
     hSetEncoding inputHandle utf8
     theInput <- hGetContents inputHandle
 
@@ -2339,24 +2351,24 @@ main = do
   import Prelude hiding (getContents,putStr)
   import System.IO.Encoding
   import Data.Encoding.UTF8
-  
+
   main = do
     let ?enc = UTF8
     str <- getContents
     putStr str
   ```
-  
+
 * 使用系统当前编码
-  
+
   ```haskell
   import Prelude hiding (getContents,putStr)
   import System.IO.Encoding
-  
+
   main = do
     e <- getSystemEncoding
     let ?enc = e
     str <- getContents
-    putStr str     
+    putStr str
   ```
 
 ### 其他函数
@@ -2476,7 +2488,7 @@ main = do
       ```haskell
       evaluate (head []) `shouldThrow` errorCall "Prelude.head: empty list"
       ```
-    
+
   - ``System.IO.Error``中暴露了一批用于判断是否特定异常的断言函数
     * ``isAlreadyExistsError :: IOError -> Bool``
     * ``isDoesNotExistError :: IOError -> Bool``
@@ -2582,7 +2594,7 @@ trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
   - ``:set +t``：打印结果的类型
 
 * ``:type``/``:t``：打印值的类型
-    
+
 * ``:load``/``:l``：载入指定的文件
 
 * ``:browse``：浏览指定模块的内容
@@ -2593,7 +2605,7 @@ trace ("calling f with x = " ++ show x ++ " -> " ++ show result) result
 
 ## 包管理
 
-### ghc-pkg 
+### ghc-pkg
 
 * ``ghc-pkg list``：列出已安装的包
 * ``ghc-pkg unregister``：告诉GHC我们不再用这个包了。我们需要手动删除已安装的文件。
