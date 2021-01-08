@@ -1006,7 +1006,7 @@ class Monoid a where
 
 ``(<>) :: a -> a -> a infixr 6``：等价于``mappend``
 
-### Functor - 函子，支持fmap操作的类型
+### Functor - 函子，支持fmap操作的类型（``<$>``）
 
 #### 定义
 
@@ -1017,7 +1017,7 @@ class Functor f where
   (<$) :: a -> f b -> f a
 ```
 
-实例化时，最小实现为``fmap``。
+实例化时，最小实现为``fmap``（``<$>``）。
 
 #### 简介
 
@@ -1042,7 +1042,7 @@ fmap (f . g)  ==  fmap f . fmap g
 
 ``Control.Applicative.<$>``：``fmap``的operator形式
 
-### Applicative
+### Applicative（``<*>``）
 
 #### 定义
 
@@ -1108,7 +1108,7 @@ Nothing <*> Just 3
 -- Just 5
 ```
 
-### Monad - 单子
+### Monad - 单子（``>>=``）
 
 #### 定义
 
