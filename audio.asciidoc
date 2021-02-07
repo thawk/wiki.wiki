@@ -85,3 +85,10 @@ ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//
 ffmpeg -y -f s16le -ar 24000 -ac 1 -i 'concat:YYY000000.pcm|YYY000001.pcm|YYY000002.pcm|YYY000003.pcm|YYY000004.pcm|YYY000005.pcm|YYY000006.pcm|YYY000007.pcm|YYY000008.pcm' output.mp3
 ffmpeg -y -f s16le -ar 24000 -ac 1 -i "concat:$(printf '|%s' *.pcm | sed 's/^.//')" output.mp3
 ----
+
+== 剪切一段
+
+```sh
+ffmpeg -i movie.mp4 -ss 00:00:03 -t 00:00:08 -async 1 cut.mp4
+ffmpeg -ss 00:01:00 -i input.mp4 -to 00:02:00 -c copy output.mp4
+```
