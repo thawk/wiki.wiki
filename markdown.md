@@ -6,37 +6,38 @@
 
 <!-- vim-markdown-toc GFM -->
 
-- [基础](#基础)
-  - [空白字符](#空白字符)
-  - [注释](#注释)
-- [叶子块](#叶子块)
-  - [thematic break，水平分割线](#thematic-break水平分割线)
-  - [标题](#标题)
-  - [缩进代码块（idented code block）](#缩进代码块idented-code-block)
-  - [包裹的代码块（fenced code block）](#包裹的代码块fenced-code-block)
-  - [参考链接定义 footnote](#参考链接定义-footnote)
-  - [段落](#段落)
-  - [表格Table（扩展）](#表格table扩展)
-- [容器块](#容器块)
-  - [块引用](#块引用)
-  - [列表项](#列表项)
-  - [任务项（扩展）](#任务项扩展)
-  - [列表](#列表)
-- [行内元素（Inline）](#行内元素inline)
-  - [反斜杠转义](#反斜杠转义)
-  - [HTML Entity](#html-entity)
-  - [代码片段（Code spans）](#代码片段code-spans)
-  - [强调（Emphasis and strong emphasis）](#强调emphasis-and-strong-emphasis)
-  - [删除线（扩展）](#删除线扩展)
-  - [链接](#链接)
-    - [基本定义](#基本定义)
-    - [行内链接（inline links）](#行内链接inline-links)
-    - [参考链接（reference links）](#参考链接reference-links)
-  - [图像](#图像)
-  - [自动链接（autolinks）](#自动链接autolinks)
-  - [Raw HTML](#raw-html)
-  - [硬换行（Hard line breaks）](#硬换行hard-line-breaks)
-  - [软换行（Soft line breaks）](#软换行soft-line-breaks)
+- [GitHub Flavored Markdown Spec](#github-flavored-markdown-spec)
+  - [基础](#基础)
+    - [空白字符](#空白字符)
+    - [注释](#注释)
+  - [叶子块](#叶子块)
+    - [thematic break，水平分割线](#thematic-break水平分割线)
+    - [标题](#标题)
+    - [缩进代码块（idented code block）](#缩进代码块idented-code-block)
+    - [包裹的代码块（fenced code block）](#包裹的代码块fenced-code-block)
+    - [参考链接定义](#参考链接定义)
+    - [段落](#段落)
+    - [表格Table（扩展）](#表格table扩展)
+  - [容器块](#容器块)
+    - [块引用](#块引用)
+    - [列表项](#列表项)
+    - [任务项（扩展）](#任务项扩展)
+    - [列表](#列表)
+  - [行内元素（Inline）](#行内元素inline)
+    - [反斜杠转义](#反斜杠转义)
+    - [HTML Entity](#html-entity)
+    - [代码片段（Code spans）](#代码片段code-spans)
+    - [强调（Emphasis and strong emphasis）](#强调emphasis-and-strong-emphasis)
+    - [删除线（扩展）](#删除线扩展)
+    - [链接](#链接)
+      - [基本定义](#基本定义)
+      - [行内链接（inline links）](#行内链接inline-links)
+      - [参考链接（reference links）](#参考链接reference-links)
+    - [图像](#图像)
+    - [自动链接（autolinks）](#自动链接autolinks)
+    - [Raw HTML](#raw-html)
+    - [硬换行（Hard line breaks）](#硬换行hard-line-breaks)
+    - [软换行（Soft line breaks）](#软换行soft-line-breaks)
 
 <!-- vim-markdown-toc -->
 
@@ -58,8 +59,9 @@
 markdown中没有专门的注释语法，一般用HTML注释，但会出现在最终结果中。
 
 可以用引用代替注释，只要不使用，是不会出现在结果中的：
-
-    [//]: # (This may be the most platform independent comment)
+```markdown
+[//]: # (This may be the most platform independent comment)
+```
 
 ## 叶子块
 
@@ -85,7 +87,7 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 * 代码块中的内容不会被解释
 * **不会打断**普通段落，因此代码块前应有空行
   - 如果前面是其他块元素（标题、ruler等），则不需要空行分隔
-* 只要缩进少于4个空格，自动变回普通段落，。因此代码块后可以不用空行分隔
+* 只要缩进少于4个空格，自动变回普通段落，因此代码块后可以不用空行分隔
 * 代码块前后的空行不算入代码块中
 
 ### 包裹的代码块（fenced code block）
@@ -93,13 +95,21 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 * 用三个以上连续的`` ` ``或``~``字符作为标记（如`` ``` ``或`` ~~~ ``）
 * 开始的标记后，可以有可选的info string，前后可以有空白字符，不能包含`` ` ``字符
   - info string的第一个word会加上``language-``前缀作为``code``元素的``class``属性
+    ````markdown
+    ```python
+    print("hello, world!")
+    ```
+    ````
+    ```python
+    print("hello, world!")
+    ```
 * 如果开始行有缩进，那么每行内容都会去掉与开始行相同数量的缩进。如果内容行缩进比较少，则去掉所有缩进
 * 开始行和结束行都可以有不多于三个空格的缩进，两者的缩进可以不同
 * 代码块中的内容不会被解释
 * 结束行需要包含不少于开始行的标记符号
 * 代码块**可以打断**普通段落，因此前后都不需要空行
 
-### 参考链接定义 footnote
+### 参考链接定义
 
 ```markdown
 [foo]: /url "title"
@@ -109,7 +119,7 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 
 * 链接的定义
   - 三个空格以内缩进
-  - 链接标签（[]括起来的文本）后紧跟冒号，可选空白字符（包含最多一个换行），链接目标，可选空白字符（包含最多一个换行），可选链接标题
+  - 链接标签（``[``和``]``括起来的文本）后紧跟冒号，可选空白字符（包含最多一个换行），链接目标，可选空白字符（包含最多一个换行），可选链接标题
     * 标签不区分大小写
     * 标题可跨行
     * 标题可以包含空格，但要括起来
@@ -141,6 +151,18 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
   - 遇到空行
   - 遇到其他块元素
 
+```markdown
+| 标题1 | 标题2 | 标题3 |
+|:------|:-----:|------:|
+|左对齐 |中对齐 |右对齐 |
+|ab     |bc     |de     |
+```
+
+> | 标题1 | 标题2 | 标题3 |
+> |:------|:-----:|------:|
+> |左对齐 |中对齐 |右对齐 |
+> |ab     |bc     |de     |
+
 ## 容器块
 
 * 可以包含其他块
@@ -151,6 +173,12 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
   - 可缩进0-3字符
   - 一个``>``字符
   - 一个可选空格
+  ```markdown
+  >* foo
+  > * def
+  ```
+  >* foo
+  > * bar
 * 段落的非首行可以省略``>``
   - 后续行不能是可以打断段落的内容，如``---``之类
 * 可以只有空行（空引用）
@@ -181,8 +209,12 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 
 * 是一个符号列表
 * 列表标记及空格后面，是方括号括起来的一个空格或``x``字符（不区分大小写），后面至少一个空格后是其他内容
-  - ``- [ ] content``
-  - ``- [x] content``
+  ```markdown
+  - [ ] 未勾选
+  - [x] 已勾选
+  ```
+  > - [ ] 未勾选
+  > - [x] 已勾选
 
 ### 列表
 
@@ -219,26 +251,28 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 
 * Entity reference
   - ``&`` + 任意有效HTML5 entity names + ``;``
-
-  ```
+  ```markdown
   &nbsp; &amp; &copy; &AElig; &Dcaron;
   &frac34; &HilbertSpace; &DifferentialD;
   &ClockwiseContourIntegral; &ngE;
   ```
+  > &nbsp; &amp; &copy; &AElig; &Dcaron;
+  > &frac34; &HilbertSpace; &DifferentialD;
+  > &ClockwiseContourIntegral; &ngE;
 
 * Decimal numeric character
   - ``&#`` + 1–7位阿拉伯数字 + ``;``
-
-  ```
+  ```markdown
   &#35; &#1234; &#992; &#0;
   ```
+  > &#35; &#1234; &#992; &#0;
 
 * Hexadecimal numeric character
   - ``&#`` + ``x``或``X`` + 1–6位十六进制数字 + ``;``
-
-  ```
+  ```markdown
   &#X22; &#XD06; &#xcab;
   ```
+  > &#X22; &#XD06; &#xcab;
 
 * 不能用在code blocks, code spans中
 
@@ -250,13 +284,21 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 
 ### 强调（Emphasis and strong emphasis）
 
-* 一个``*``或``_``对应``<em>``
-* 两个``*``或``_``对应``<strong>``
+* 一个``*``或``_``对应斜体``<em>``
+* 两个``*``或``_``对应加粗``<strong>``
+* 三个``*``或``_``对应加粗斜体
+```markdown
+*em1* _em2_ **strong1** __strong2__ ***em_strong1*** ___em_strong2___
+```
+> *em1* _em2_ **strong1** __strong2__ ***em_strong1*** ___em_strong2___
 
 ### 删除线（扩展）
 
 * 前后各两个``~``字符
-  - ``~~ content ~~``
+  ```markdown
+  ~~ content ~~
+  ```
+  > ~~ content ~~
 
 ### 链接
 
@@ -343,22 +385,19 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 * 样例
   - ``![foo](/url "title")``
   - ``![](/url)``
-
   - ```markdown
     ![foo][bar]
-    
+
     [bar]: /url "title"
     ```
-
   - ```markdown
     ![foo][]
-    
+
     [foo]: /url "title"
     ```
-
   - ```markdown
     ![foo]
-    
+
     [foo]: /url "title"
     ```
 
@@ -381,6 +420,14 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 * 两种形式
   - 行末的连续两个以上空格
   - 行末的``\``字符
+    ```markdown
+    第一行
+    第一行续\
+    第二行
+    ```
+    > 第一行
+    > 第一行续\
+    > 第二行
 * 出现在块元素最后一行时，将被忽略
 * 处理为``<br />``
 
