@@ -13,7 +13,7 @@ toc::[]
 
 === 右值引用 Rvalue reference
 
-* Herb Sutter's Back to the Basics! Essentials of Modern C++ presentation at CppCon 
+* Herb Sutter's Back to the Basics! Essentials of Modern C++ presentation at CppCon
   - https://github.com/CppCon/CppCon2014/blob/master/Presentations/Back%20to%20the%20Basics!%20Essentials%20of%20Modern%20C%2B%2B%20Style/Back%20to%20the%20Basics!%20Essentials%20of%20Modern%20C%2B%2B%20Style%20-%20Herb%20Sutter%20-%20CppCon%202014.pdf
   - http://www.youtube.com/watch?v=xnqTKD8uD64
 
@@ -65,6 +65,57 @@ image:images/cpp/value-categories.png[alt="Value categories"]
 | can be moved from   | glvalue,rvalue,xvalue | rvalue
 | can't be moved from | glvalue,lvalue        | prvalue
 |===
+
+=== 结构对齐
+
+c++ 11引入了``alignas``，可以指定结构或成员的对齐方式，进行CacheLine对齐时就不需要加入padding成员了。
+
+[source,cpp]
+----
+// every object of type struct_float will be aligned to alignof(float) boundary
+// (usually 4)
+struct alignas(float) struct_float {
+    // your definition here
+};
+
+// every object of type sse_t will be aligned to 256-byte boundary
+struct alignas(256) sse_t
+{
+    float sse_data[4];
+};
+
+// the array "cacheline" will be aligned to 128-byte boundary
+alignas(128) char cacheline[128];
+----
+
+c++ 17引入了``std::hardware_destructive_interference_size``和``std::hardware_constructive_interference_size``，无需自行定义CacheLine的大小。
+
+* ``std::hardware_destructive_interference_size``：防止两个对象共享同一个CacheLine的最小距离
+* ``std::hardware_constructive_interference_size``：保证可以共享同一个CacheLine的最大连续内存区段大小
+
+[source,cpp]
+----
+struct Data
+{
+    std::atomic<std::uint8_t> lock;
+    std::uint8_t data;
+};
+
+struct DataPack
+{
+    std::uint8_t port;
+    alignas(hardware_constructive_interference_size) Data pack;
+    std::uint8_t wait;
+};
+
+struct KeepApart
+{
+    std::uint8_t air;
+    alignas(hardware_destructive_interference_size) std::atomic<std::uint8_t> ice;
+    alignas(hardware_destructive_interference_size) std::atomic<std::uint8_t> fire;
+    std::uint8_t soil;
+};
+----
 
 == compiler/linker
 
@@ -137,7 +188,7 @@ if (fd)
         fcntl(STDERR_FILENO, F_SETFD,
             fcntl(STDERR_FILENO, F_GETFD) & (~FD_CLOEXEC));
     }
-        
+
 }
 --------------------
 
@@ -1037,7 +1088,7 @@ genhtml -o result hello_test.info
 指定输出目录是 result。一个完整的html报告就生成了，做一个连接，把这个
 目录连到随便一个web server的目录下，就可以看报告了。
 
-==== 使用gcovr生成更友好的报告 
+==== 使用gcovr生成更友好的报告
 
 * http://gcovr.com
 
@@ -1165,9 +1216,9 @@ int main()
 
     std::vector<double> v{1.1, 2.2, 3.3, 4.4};
 
-    std::cout 
-      << join( v | 
-               transformed( static_cast<std::string(*)(double)>(std::to_string) ), 
+    std::cout
+      << join( v |
+               transformed( static_cast<std::string(*)(double)>(std::to_string) ),
                ", " );
 }
 ----
@@ -1187,7 +1238,7 @@ if (!error)
     socket.set_option(ba::ip::udp::socket::reuse_address(true));
     socket.set_option(ba::socket_base::broadcast(true));
 
-    ba::ip::udp::endpoint senderEndpoint(ba::ip::address_v4::broadcast(), port);            
+    ba::ip::udp::endpoint senderEndpoint(ba::ip::address_v4::broadcast(), port);
 
     socket.send_to(data, senderEndpoint);
     socket.close(error);
@@ -1206,7 +1257,7 @@ if (!error)
 
 * Problem with boost::asio::ssl when using multiple threads
 +
-http://permalink.gmane.org/gmane.comp.lib.boost.asio.user/5548 
+http://permalink.gmane.org/gmane.comp.lib.boost.asio.user/5548
 
 * To improve asio multi-thread SSL performance
 +
@@ -1256,7 +1307,7 @@ stage.install stage-others
       <install-source-root>$(PROJECT_ROOT)/distribution
     ;
 ----
-      
+
 === 通配符匹配
 
 [source,cpp]
@@ -1443,7 +1494,7 @@ Thread 4 (Thread 0x419bc940 (LWP 12275)):
 #3  0x0000000000400a50 in thread1 (threadid=0x1) at deadlock.c:66
 #4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
 #5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
- 
+
 Thread 3 (Thread 0x421bd940 (LWP 12276)):
 #0  0x0000003684c0d4c4 in __lll_lock_wait () from /lib64/libpthread.so.0
 #1  0x0000003684c08e1a in _L_lock_1034 () from /lib64/libpthread.so.0
@@ -1452,42 +1503,42 @@ Thread 3 (Thread 0x421bd940 (LWP 12276)):
 #4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
 #5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
 ...
- 
- 
+
+
 (gdb) thread 4
 [Switching to thread 4 (Thread 0x419bc940 (LWP 12275))]#2  0x0000003684c08cdc in pthread_mutex_lock ()
    from /lib64/libpthread.so.0
- 
+
 (gdb) frame 2
 #2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
- 
+
 (gdb) info reg
 ...
 r8             0x6015a0	6296992
 ...
- 
+
 (gdb) p *(pthread_mutex_t*)0x6015a0
 $3 = {
   __data = {
-    __lock = 2, 
-    __count = 0, 
+    __lock = 2,
+    __count = 0,
     __owner = 12276,   <== LWP 12276 is Thread 3
-    __nusers = 1, 
+    __nusers = 1,
     __kind = 0,        <== non-recursive
-    __spins = 0, 
+    __spins = 0,
     __list = {
-      __prev = 0x0, 
+      __prev = 0x0,
       __next = 0x0
     }
-  }, 
-  __size =     "\002\000\000\000\000\000\000\000\364/\000\000\001", '\000' <repeats 26 times>, 
+  },
+  __size =     "\002\000\000\000\000\000\000\000\364/\000\000\001", '\000' <repeats 26 times>,
   __align = 2
 }
- 
+
 (gdb) thread 3
 [Switching to thread 3 (Thread 0x421bd940 (LWP 12276))]#0  0x0000003684c0d4c4 in __lll_lock_wait ()
    from /lib64/libpthread.so.0
- 
+
 (gdb) bt
 #0  0x0000003684c0d4c4 in __lll_lock_wait () from /lib64/libpthread.so.0
 #1  0x0000003684c08e1a in _L_lock_1034 () from /lib64/libpthread.so.0
@@ -1496,27 +1547,27 @@ $3 = {
 #4  0x0000003684c0673d in start_thread () from /lib64/libpthread.so.0
 #5  0x00000036840d3d1d in clone () from /lib64/libc.so.6
 #2  0x0000003684c08cdc in pthread_mutex_lock () from /lib64/libpthread.so.0
- 
+
 (gdb) info reg
 ...
 r8             0x6015e0	6297056
 ...
- 
+
 (gdb) p *(pthread_mutex_t*)0x6015e0
 $4 = {
   __data = {
-    __lock = 2, 
-    __count = 0, 
+    __lock = 2,
+    __count = 0,
     __owner = 12275,  <=== Thread 4
-    __nusers = 1, 
-    __kind = 0, 
-    __spins = 0, 
+    __nusers = 1,
+    __kind = 0,
+    __spins = 0,
     __list = {
-      __prev = 0x0, 
+      __prev = 0x0,
       __next = 0x0
     }
-  }, 
-  __size =     "\002\000\000\000\000\000\000\000\363/\000\000\001", '\000' <repeats 26 times>, 
+  },
+  __size =     "\002\000\000\000\000\000\000\000\363/\000\000\001", '\000' <repeats 26 times>,
   __align = 2
 }
 ----
@@ -1815,7 +1866,7 @@ google的一个开源的程序崩溃信息记录程序。
 
 Breakpad is a library and tool suite that allows you to distribute an application to users with compiler-provided debugging information removed, record crashes in compact "minidump" files, send them back to your server, and produce C and C++ stack traces from these minidumps. Breakpad can also write minidumps on request for programs that have not crashed.
 
-Breakpad is currently used by Google Chrome, Firefox, Google Picasa, Camino, Google Earth, and other projects. 
+Breakpad is currently used by Google Chrome, Firefox, Google Picasa, Camino, Google Earth, and other projects.
 
 == VC常见问题
 
@@ -1864,7 +1915,7 @@ dumpbin /symbols 文件名 | findstr 符号
 [source,sh]
 --------------------
 wget http://www.vim.org/scripts/download_script.php?src_id=9178
-tar xvf cpp_src.tar.bz2 	
+tar xvf cpp_src.tar.bz2
 ctags -R --c++-kinds=+p --fields=+iaS --extra=+q --language-force=C++ cpp_src -f cpp.tags
 --------------------
 
@@ -1879,7 +1930,7 @@ find boost -type f -name "*.h" -o -name "*.hpp" | grep -v '/aux_/' | grep -v '/p
 
 [source,sh]
 ----
-g++ -E -x c++ - -v < /dev/null 
+g++ -E -x c++ - -v < /dev/null
 clang++ -E -x c++ - -v < /dev/null
 ----
 
@@ -1901,7 +1952,7 @@ objcopy --add-gnu-debuglink=foo.full foo
 
 == 杂项代码
 
-=== 读取tar文件 
+=== 读取tar文件
 
 * http://techoverflow.net/blog/2013/03/29/reading-tar-files-in-c/
 
