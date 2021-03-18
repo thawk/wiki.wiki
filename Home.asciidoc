@@ -43,6 +43,7 @@
 * link:wiki/concurrent[并发编程]
 * link:wiki/MVC技巧收集[MVC技巧收集]
 * link:wiki/pipe_filter[Pipe & Filter框架]
+* link:wiki/unicode[Unicode及字符编码]
 
 [[shell]]
 .Shell
