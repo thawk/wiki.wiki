@@ -118,6 +118,18 @@ git config branch.<branchname>.rebase true
 git config branch.autosetuprebase always
 ----
 
+== 创建一个空的分支（如gh-pages）
+
+[source,sh]
+----
+git checkout --orphan gh-pages
+git rm -rf .
+git clean -fd
+git commit --allow-empty -m 'initial'
+git replace <currentroot> --graft gh-pages
+git filter-branch master
+----
+
 == 通过bundle为两个不联网的库进行同步
 
 * http://stackoverflow.com/questions/3635952/how-to-use-git-bundle-for-keeping-development-in-sync
