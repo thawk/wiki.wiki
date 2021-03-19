@@ -11,40 +11,40 @@
 维基百科中的 [“字符编码”](http://zh.wikipedia.org/wiki/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81) 词条提到下列概念：
 
 * **字符集（Character Set）**
-  +
+
   是一个系统支持的所有抽象字符的集合。字符表可以是封闭的，不允许添加新的符号；字符表也可以是开放的，即允许添加新的符号（Unicode和一定程度上代码页是这方面的例子）。
-  +
+
   如：ASCII字符集中包含的128个字符，GB2312-80字符集中收录了6763个字符。
 
 * **编码字符集（CCS:Coded Character Set）**
-  +
+
   就是对字符集中每个字符指定一个数字编码。其中的每个数字叫做**码点**。
-  +
+
   例如，在一个给定的字符表中，表示大写拉丁字母“A”的字符被赋予整数65、
   字符“B”是66，如此继续下去。多个编码字符集可以表示同样的字符表，例如
   ISO-8859-1和IBM的代码页037和500含盖同样的字符集但是将它们映射为不同的代码。
-  +
+
   UNICODE、UCS-4、UCS-2、GB2312、GB18030都是编码字符集。
 
 * **字符编码表（CEF:Character Encoding Form）**
-  +
+
   就是怎么把**编码字符集**中的整数代码转换成若干固定位数的编码单位（8bit
   、16bit、32bit等）。
-  +
+
   * 最简单的字符编码表就是单纯地选择足够大的单位，以保证编码字符集中的所有数值能够直接编码（一个码点对应一个码值）。如传统非CJK编码（8位），或早期版本的Unicode（16位）。这种情况下，字符编码表就等于编码字符集。
-  +
+
   * 随着编码字符集的大小增加，很多系统都使用变长的编码，如UTF-8、UTF-16。
-    +
+
     UTF-8、UTF-16、UTF-32都对应到相同的编码字符集，但使用的固定位数分别为8位、16位、32位。
-    +
+
     GB2312、GBK、GB18030等使用的固定位数都为8位。
 
 * **字符编码方案（CES:Character Encoding Scheme）**
-  +
+
   定义如何将整数代码对应到适合基于8位字节数据的文件系统存储或用于网络传输。
-  +
+
   多数使用Unicode的场合，使用**BOM（Byte Order Mark）**来指定字节顺序是大端序或者小端序。
-  +
+
   UTF-16LE、UTF-16BE。
 
 #### 代码页（Code page）
@@ -377,7 +377,7 @@ MySQL中，由于历史原因，``utf8``是``utf8mb3``的别名，只支持BMP�
 
 MySQL文档（[MySQL: MySQL 8.0 Reference Manual :: 10.9.3 The utf8 Character Set (Alias for utf8mb3)](https://dev.mysql.com/doc/refman/8.0/en/charset-unicode-utf8.html)）中明确提出应该使用``utf8mb4``而不是``utf8``/``utf8mb3``，并指出以后``utf8``会被改为``utf8mb4``的别名：
 
-> The utf8mb3 character set is deprecated and you should expect it to be removed in a future MySQL release. Please use utf8mb4 instead. Although utf8 is currently an alias for utf8mb3, at some point utf8 is expected to become a reference to utf8mb4. To avoid ambiguity about the meaning of utf8, consider specifying utf8mb4 explicitly for character set references instead of utf8. 
+> The utf8mb3 character set is deprecated and you should expect it to be removed in a future MySQL release. Please use utf8mb4 instead. Although utf8 is currently an alias for utf8mb3, at some point utf8 is expected to become a reference to utf8mb4. To avoid ambiguity about the meaning of utf8, consider specifying utf8mb4 explicitly for character set references instead of utf8.
 
 ## 相关内容
 
