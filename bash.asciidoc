@@ -1249,6 +1249,34 @@ split() {
 }
 ----
 
+=== die
+
+类``perl``格式
+
+[source,sh]
+----
+function die
+{
+    local message=$1
+    [ -z "$message" ] && message="Died"
+    echo "$message at ${BASH_SOURCE[1]}:${FUNCNAME[1]} line ${BASH_LINENO[0]}." >&2
+    exit 1
+}
+----
+
+类``bash``格式
+
+[source,sh]
+----
+function die
+{
+    local message=$1
+    [ -z "$message" ] && message="Died"
+    echo "${BASH_SOURCE[1]}: line ${BASH_LINENO[0]}: ${FUNCNAME[1]}: $message." >&2
+    exit 1
+}
+----
+
 == 脚本片断
 
 === 使用mktemp创建临时文件或目录
@@ -1404,6 +1432,18 @@ echo "$(printf '%*s' "10" | tr ' ' '=')"
 local pid=$! # Process Id of the previous running command
 while kill -0 $pid 2> /dev/null; do
     sleep 1s
+done
+----
+
+=== 检查有没有匹配wildcard的文件
+
+[source,sh]
+----
+for file in FOO*; do
+    if [[ -f "$file" ]]; then
+        # file found, do some stuff and break
+        break
+    fi
 done
 ----
 
