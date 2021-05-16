@@ -98,6 +98,15 @@ set disassembly-flavor att
 info symbol <地址>
 ```
 
+```
+info proc mappings
+```
+
+```
+maintenance info sections
+```
+
+
 ## gdbinit
 
 ### 利用Python代码进行环境相关设置
@@ -127,6 +136,45 @@ info symbol <地址>
 ```gdb
 macro define offsetof(t, f) &((t *) 0)->f
 ```
+
+## 扩展
+
+* GDB DashBoard
+
+  https://github.com/cyrus-and/gdb-dashboard
+
+* Gdbinit
+
+  https://github.com/gdbinit/Gdbinit
+
+* CGDB
+
+  https://github.com/cgdb/cgdb
+
+* pretty printer
+
+  * 打印STL容器
+
+    http://www.yolinux.com/TUTORIALS/src/dbinit_stl_views-1.03.txt
+
+    提供了``pvector``等方法
+
+  * 打印Boost容器
+
+    https://github.com/ruediger/Boost-Pretty-Printer
+
+    直接使用``p``命令查看
+
+  * 管理printer
+
+    ```gdb
+    # show list of loaded boost printers (also shows which, if any, are disabled)
+    info pretty-printer global boost
+    # disable some printers
+    disable pretty-printer global boost;boost::intrusive::list
+    # re-enable all boost printers
+    enable pretty-printer global boost;.*
+    ```
 
 ## 调用约定（calling conventions）
 
