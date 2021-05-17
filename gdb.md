@@ -4,16 +4,21 @@
 
 <!-- vim-markdown-toc GFM -->
 
-- [命令](#命令)
-  - [指定反汇编的风格](#指定反汇编的风格)
-  - [指定动态库的加载路径](#指定动态库的加载路径)
-  - [查看结构](#查看结构)
-  - [地址](#地址)
-- [gdbinit](#gdbinit)
-  - [利用Python代码进行环境相关设置](#利用python代码进行环境相关设置)
-- [调用约定（calling conventions）](#调用约定calling-conventions)
-  - [x86_64](#x86_64)
-- [参考资料](#参考资料)
+- [GDB](#gdb)
+  - [命令](#命令)
+    - [指定反汇编的风格](#指定反汇编的风格)
+    - [指定动态库的加载路径](#指定动态库的加载路径)
+    - [查看结构](#查看结构)
+    - [地址](#地址)
+  - [gdbinit](#gdbinit)
+    - [利用Python代码进行环境相关设置](#利用python代码进行环境相关设置)
+    - [宏](#宏)
+      - [offsetof](#offsetof)
+  - [扩展](#扩展)
+  - [调用约定（calling conventions）](#调用约定calling-conventions)
+    - [x86_64](#x86_64)
+  - [内存布局](#内存布局)
+  - [参考资料](#参考资料)
 
 <!-- vim-markdown-toc -->
 
@@ -50,7 +55,7 @@ set disassembly-flavor att
     $3 = 6
     ```
   - 增加``offsets-of``命令
-    
+
     * ``offsets.py``
       ```python
       import gdb
@@ -119,7 +124,7 @@ maintenance info sections
 * ~/.gdbinit.py
   ```python
   import os
-  
+
   h = os.getenv("MY_ENV_VAR")
   if h:
     print "MY_ENV_VAR =", h
@@ -138,6 +143,10 @@ macro define offsetof(t, f) &((t *) 0)->f
 ```
 
 ## 扩展
+
+* GEF
+
+  https://github.com/hugsy/gef
 
 * GDB DashBoard
 
@@ -196,6 +205,10 @@ macro define offsetof(t, f) &((t *) 0)->f
   * 调用方保存：其他寄存器
 * stack align：16字节
 * The kernel interface uses ``RDI``, ``RSI``, ``RDX``, ``R10``, ``R8`` and ``R9``
+
+## 内存布局
+
+https://sourceware.org/glibc/wiki/MallocInternals
 
 ## 参考资料
 
