@@ -210,6 +210,31 @@ macro define offsetof(t, f) &((t *) 0)->f
 
 https://sourceware.org/glibc/wiki/MallocInternals
 
+## 重要函数的签名
+
+### glibc
+
+#### _int_free
+
+```cpp
+static void _int_free (mstate av, mchunkptr p, int have_lock);
+```
+
+* ``RDI``: ``mstate av``
+* ``RSI``: ``mchunkptr p``
+* ``RDX``: ``int have_lock``
+
+#### __libc_message
+
+```cpp
+/* Abort with an error message.  */
+void
+__libc_message (int do_abort, const char *fmt, ...)
+```
+
+* ``RDI``: ``int do_abort``
+* ``RSI``: ``const char *fmt``
+
 ## 参考资料
 
 * https://en.wikibooks.org/wiki/Linux_Applications_Debugging_Techniques
