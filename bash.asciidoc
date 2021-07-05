@@ -888,6 +888,17 @@ hash executable_name &>/dev/null
 command -v executable_name &>/dev/null
 ----
 
+==== 判断一个路径是否在PATH中
+
+[source,sh]
+----
+case ":${PATH:-}:" in
+    *:/usr/lib64/ccache:*) ;;
+    *) PATH="/usr/lib64/ccache${PATH:+:$PATH}" ;;
+    *) PATH="${PATH:+$PATH:}/usr/lib64/ccache" ;;
+esac
+----
+
 ==== 判断目前的SHELL嵌套层次
 
 ~$SHLVL~ 为SHELL层次，从1开始。
