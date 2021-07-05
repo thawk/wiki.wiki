@@ -17,7 +17,7 @@ toc::[]
 
 === MSYS2
 
-在MSYS2的 link:PKGBUILD库[https://github.com/Alexpux/MSYS2-packages] 中有`task`包，在MSYS2命令行下（不能使用MINGW命令行）编译即可。
+在MSYS2的 link:https://github.com/Alexpux/MSYS2-packages[PKGBUILD库] 中有`task`包，在MSYS2命令行下（不能使用MINGW命令行）编译即可。
 
 === WSL
 

@@ -235,6 +235,24 @@ __libc_message (int do_abort, const char *fmt, ...)
 * ``RDI``: ``int do_abort``
 * ``RSI``: ``const char *fmt``
 
+## DWARF
+
+* [Dwarf Home](http://dwarfstd.org/)
+
+### objdump
+
+* [hornang/struct-dump](https://github.com/hornang/struct-dump): Python script for extracting struct layouts from ELF files with DWARF debug info
+
+
+## 杂项
+
+### Decode (demangle) low-level symbol names into user-level names
+
+* 使用``binutils``中的``c++filt``
+* 在``gdb``中
+  - set print demangle on
+  - set print asm-demangle on
+
 ## 参考资料
 
 * https://en.wikibooks.org/wiki/Linux_Applications_Debugging_Techniques
@@ -249,4 +267,5 @@ __libc_message (int do_abort, const char *fmt, ...)
     * https://github.com/rogerhu/gdb-heap
   - Colourify backtrace output in GDB
     * https://github.com/daskol/gdb-colour-filter
+
 

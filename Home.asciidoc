@@ -8,7 +8,6 @@
 * link:wiki/merlin[Merlin梅林固件]
 * link:wiki/openwrt[OpenWRT]
 * link:wiki/kindle[Kindle]
-* link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘(Reddit)]
 * link:wiki/keyboard[键盘]
 
 == 单片机
@@ -31,10 +30,14 @@
 ** link:wiki/python_scapy[Scapy，一个强大的网络库]
 ** link:wiki/python_functional[Python函数式编程]
 ** link:wiki/python_plotly[Plotly]
-* link:wiki/javascript[Javascript技巧收集]
+** link:wiki/python_coroutine[协程]
 * link:wiki/autohotkey[AutoHotkey]
-* link:wiki/C%23技巧收集[C#技巧收集]
-* link:wiki/haskell[Haskell]
+* link:wiki/CSharp技巧收集[C#技巧收集]
+* link:wiki/functional_programming[函数式编程]
+** link:wiki/haskell[Haskell]
+* link:wiki/javascript[Javascript技巧收集]
+* link:wiki/frontend[前端技术]
+** link:wiki/css[CSS]
 
 [[prog_tech]]
 .编程技巧
@@ -61,6 +64,7 @@
 * link:wiki/windows_debug[Windows调试知识]
 * link:wiki/windows_structures[Windows部分内部结构]
 * link:wiki/perf[Perf - Performance analysis tools for Linux]
+* link:wiki/系统调优[系统调优]
 
 [[ci]]
 .持续集成
@@ -72,8 +76,9 @@
 * link:wiki/linux_tips[Linux相关知识]
 * link:wiki/msys2[MSYS2]
 * link:wiki/windows[Windows相关知识]
-* link:wiki/mac[Mac相关知识]
+* link:wiki/macos[Mac相关知识]
 * link:wiki/rhel_devtoolset[红帽Developer Toolset]
+* link:wiki/centos[CentOS]
 
 == 工具 [[tool]]
 
@@ -82,6 +87,7 @@
 
 * link:wiki/vim[Vim]
 * link:wiki/emacs[Emacs]
+* link:wiki/vscode[Visual Studio Code]
 
 [[vcs]]
 .版本控制
@@ -101,6 +107,7 @@
 
 * link:wiki/network[WireShark、TcpDump等网络工具]
 * link:wiki/ssh[SSH]
+* link:wiki/rdma[RDMA]
 
 [[multimedia]]
 .多媒体
@@ -118,6 +125,7 @@
 * link:wiki/far_manager[Far Manager]
 * link:wiki/software[相关软件]
 * link:wiki/office[Office]
+* link:wiki/binary[二进制文件处理]
 
 == 其它信息 [[other_info]]
 
@@ -130,7 +138,9 @@
 == 学习
 
 * link:wiki/english[英语学习]
+* link:wiki/awesome[有意思的东西]
 
 == 在线资料 [[online]]
 
 * link:https://github.com/sindresorhus/awesome[一份包罗万象的列表，包含各种平台、各种语言的资料]
+* link:https://www.reddit.com/r/AnnePro/wiki/index[AnnePro键盘(Reddit)]

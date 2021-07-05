@@ -1,0 +1,55 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+import re
+import sys
+
+def find_markdown_links(f):
+    links = list()
+
+    re_link = r'\[(?P<title>[^]]*)\]\((?P<link>[^)]+)\)'
+    for line in f:
+        for m in re.finditer(re_link, line):
+            links.append((m.group('title'), m.group('link')))
+
+    return links
+
+def find_asciidoc_links(f):
+    links = list()
+
+    re_link = r'link:(?P<link>[^[]+)\[(?P<title>[^]]*)\]'
+    for line in f:
+        for m in re.finditer(re_link, line):
+            links.append((m.group('title'), m.group('link')))
+
+    return links
+
+def find_links(filename):
+    func = None
+
+    for suffix in ('.asciidoc', '.adoc'):
+        if filename.endswith(suffix):
+            func = find_asciidoc_links
+
+    if func is None:
+        for suffix in ('.markdown', '.md'):
+            if filename.endswith(suffix):
+                func = find_markdown_links
+
+    if func is None:
+        return list()
+
+    with open(filename, 'r') as f:
+        return func(f)
+
+def print_links(links):
+    for (title, link) in links:
+        print(u'{link}\t{title}'.format(title=title, link=link))
+
+if __name__ == '__main__':
+    links = list()
+    for filename in sys.argv:
+        links.extend(find_links(filename))
+
+    print_links(links)
+        
