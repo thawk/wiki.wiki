@@ -435,3 +435,11 @@ markdown中没有专门的注释语法，一般用HTML注释，但会出现在�
 
 * 除硬换行外的换行
 * 将原样出现在HTML结果中，效果与单个空格一样
+
+### 锚点（Anchor）
+
+markdown没有专门的锚点语法，在[html - Cross-reference (named anchor) in markdown - Stack Overflow](https://stackoverflow.com/questions/5319754/cross-reference-named-anchor-in-markdown)上有人建议使用HTML语法：``<a name="tith"></a>``。
+
+* 建议把开始和结束标签分开，以便在不支持XHTML的浏览器上也能正确使用
+* ``name``是被XHTML deprecated的，但兼容性更好，因此这里用``name``而不是``id``
+
