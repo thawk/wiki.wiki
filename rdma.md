@@ -45,6 +45,39 @@
   - But the OS is not itself part of the channel!
   > Channel I/O allows applications to communicate very efficiently
 
+* **QP**: Queue Pair
+  - QP = send queue + receive queue
+  - An application can create many QPs
+  - Each QP is associated with exactly one application
+
+* **CQ**: Completion Queue
+  - A CQ can be associated with more than one QP
+
+* **WR**: Work Request
+  - a data structure that describes a piece of work to be completed: 
+    - a message to be sent
+    - a message to be received
+  - An application posts a WR to a queue. 
+
+* **WQE** (pronounced wookie): Work Queue Element
+  - Once posted to a work queue, a WR becomes an element of that queue, called a WQE
+
+* **CQE** (pronounced cookie): Completion Queue Element
+
+#### 要点
+
+* 顺序
+  - Ordering is guaranteed for all WRs submitted to a given send queue
+  - Ordering is guaranteed to all WRs submitted to a given receive queue
+  - There are no ordering guarantees between send and receive queues
+  - There are no ordering guarantees between QPs
+
+* RDMA操作
+  - channel semantic
+    - Send/Receive
+  - memory semantic
+    - RDMA Read/RDMA Write
+
 ## 参考资料
 
 远程资料：
