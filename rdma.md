@@ -50,6 +50,10 @@
   - An application can create many QPs
   - Each QP is associated with exactly one application
 
+* **SQ**: Send Queue
+
+* **RQ**: Receive Queue
+
 * **CQ**: Completion Queue
   - A CQ can be associated with more than one QP
 
@@ -59,10 +63,34 @@
     - a message to be received
   - An application posts a WR to a queue. 
 
+* **RWR**: Receive Work Request
+
+* **SWR**: Send Work Requests
+
+* **WC**: Work Completion
+
 * **WQE** (pronounced wookie): Work Queue Element
   - Once posted to a work queue, a WR becomes an element of that queue, called a WQE
 
 * **CQE** (pronounced cookie): Completion Queue Element
+
+* **HCA** (Host Channel Adapter)
+
+* **VA** (Virtual Address)
+
+* **L-KEY** 
+  - The L_KEY is used when the app accesses the memory
+
+* **R-KEY** 
+  - The R-KEY is passed to a responder during RDMA READ or WRITE operations
+
+* **Q-KEY**
+  – (RD, UD only). Since datagrams are unconnected, Q-Keys are used to govern access to a remote QP.
+  - Normally, this access would be governed by comparing the SLID/DLID against QP context.
+
+* **ULP** (Upper Layer Protocol)
+
+* **OFED**
 
 #### 要点
 
@@ -72,11 +100,52 @@
   - There are no ordering guarantees between send and receive queues
   - There are no ordering guarantees between QPs
 
+  - 表现有序: WRs submitted to a single SQ must be initiated, sent and completed in the order they are submitted
+  - 实现并行: However, processing of the data transfers from multiple WRs submitted to the same SQ can be done in parallel – in particular, data may be placed into target memory in any order
+  - For an RDMA_WRITE, the contents of the target buffer are indeterminate until a subsequent Send message is completed by consuming a WC at the target (e.g., an ACK is sent back and completes at the target)
+
 * RDMA操作
   - channel semantic
     - Send/Receive
+    - 必须先建立连接
+    - 双方都不需要知道对端内存地址
+    - Send/Receive一一匹配
+    - 必须先Receive，再Send
+    - RWR肯定有WC，SWR的WC是可选的
   - memory semantic
     - RDMA Read/RDMA Write
+    - 由发起方执行所有操作
+    - 被动方不用执行任何操作
+      - 在开始传输前，需要告诉发起方其虚拟内存位置及rkey
+    - 被动方没有任何反馈
+      - 不占用CPU
+      - 没有事件、没有完成通知
+    - 发起方需要知道被动方的虚拟内存位置
+    - 需要额外通过Send/Receive传输内存位置、rkey，并在传输完成后通知被动方
+
+* RDMA目标
+  – High Bandwidth Utilization
+  – Low Latency
+  – Low CPU utilization
+
+* RDMA主要功能
+  * Zero-copy data transfers
+    – Data moves directly from user memory on one side to user memory on the other side
+    – No CPU intervention –No intermediate buffering
+  * Kernel by-pass
+    – User has direct access to the Channel Adapter
+    – No kernel-level protocol handling
+    – All protocol handling done on the Channel Adapter
+
+* Client-Server Model
+  * Server
+    * Listener
+      * Waits for connections from clients
+    * Agent
+      * Transfers data with one client
+  * Client
+    * Connects to a server's listener
+    * Transfers data with a server's agent
 
 ## 参考资料
 
