@@ -92,6 +92,21 @@
 
 * **OFED**
 
+* **RC** (Reliable Connection)
+  * 1:1
+  * 可靠送达
+  * 按序投递
+  * 类似``TCP``
+* **UC** (Unreliable Connection)
+  * 1:1
+  * 不保证送达，有可能丢失
+* **UD** (Unreliable Datagram)
+  * 用一个QP收发任意其他UD QP的数据
+  * 不保证送达，有可能丢失
+  * 不保证顺序
+  * 支持多播（1:N)
+  * 类似``UDP``
+
 #### 要点
 
 * 顺序
@@ -146,6 +161,45 @@
   * Client
     * Connects to a server's listener
     * Transfers data with a server's agent
+
+## 典型应用架构
+
+1. Get the device list;
+   * Every device in this list contains both a name and a GUID.
+   * For example the device names can be: mthca0, mlx4_1.
+
+2. Open the requested device;
+   * Iterate over the device list, choose a device according to its GUID or name and open it.
+
+3. Query the device capabilities;
+
+4. Allocate a Protection Domain to contain your resources;
+
+5. Register a memory region;
+   * VPI only works with registered memory.
+   * Any memory buffer which is valid in the process’s virtual space can be registered.
+
+6. Create a Completion Queue (CQ);
+   * A CQ contains completed work requests (WR).
+   * Each WR will generate a completion queue entry (CQE) that is placed on the CQ.
+   * The CQE will specify if the WR was completed successfully or not.
+
+7. Create a Queue Pair (QP);
+   * Creating a QP will also create an associated send queue and receive queue.
+
+8. Bring up a QP;
+   * A created QP still cannot be used until it is transitioned through several states, eventually getting to Ready To Send (RTS).
+
+9. Post work requests and poll for completion;
+   * Use the created QP for communication operations.
+
+10. Cleanup;
+    - Destroy objects in the reverse order you created them:
+      - Delete QP
+      - Delete CQ
+      - Deregister MR
+      - Deallocate PD
+      - Close device
 
 ## 参考资料
 
