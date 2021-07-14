@@ -57,11 +57,15 @@
 * **CQ**: Completion Queue
   - A CQ can be associated with more than one QP
 
+* **SRQ**: (Shared Receive Queue)
+  - A queue which holds WQEs for incoming messages from any RC/UC/UD QP which is associated with it.
+  - More than one QPs can be associated with one SRQ
+
 * **WR**: Work Request
-  - a data structure that describes a piece of work to be completed: 
+  - a data structure that describes a piece of work to be completed:
     - a message to be sent
     - a message to be received
-  - An application posts a WR to a queue. 
+  - An application posts a WR to a queue.
 
 * **RWR**: Receive Work Request
 
@@ -76,12 +80,15 @@
 
 * **HCA** (Host Channel Adapter)
 
+* **AH** (Address Handle)
+  - An object which describes the path to the remote side used in UD QP
+
 * **VA** (Virtual Address)
 
-* **L-KEY** 
+* **L-KEY**
   - The L_KEY is used when the app accesses the memory
 
-* **R-KEY** 
+* **R-KEY**
   - The R-KEY is passed to a responder during RDMA READ or WRITE operations
 
 * **Q-KEY**
@@ -97,15 +104,34 @@
   * 可靠送达
   * 按序投递
   * 类似``TCP``
+
 * **UC** (Unreliable Connection)
   * 1:1
   * 不保证送达，有可能丢失
+
 * **UD** (Unreliable Datagram)
   * 用一个QP收发任意其他UD QP的数据
   * 不保证送达，有可能丢失
   * 不保证顺序
   * 支持多播（1:N)
   * 类似``UDP``
+
+* **GRH** (Global Routing Header)
+
+* **PD** (Protection Domain)
+  - Object whose components can interact with only each other. These components can be AH, QP, MR, MW and SRQ.
+  - A protection domain is used to associate Queue Pairs with Memory Regions and Memory Windows, as a means for enabling and controlling network adapter access to Host System memory.
+  - PDs are also used to associate Unreliable Datagram queue pairs with Address Handles, as a means of controlling access to UD destinations.
+  - ``struct ibv_pd`` is used to implement protection domains.
+
+* **MW** (Memory Window)
+
+* **MR** (Memory Registration)
+
+* **CM** (Communication Manager)
+  - An entity responsible to establish, maintain, and release communication for RC and UC QP service types
+  - The Service ID Resolution Protocol enables users of UD service to locate QPs supporting their desired service.
+  - There is a CM in every IB port of the end nodes
 
 #### 要点
 
