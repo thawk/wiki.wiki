@@ -127,6 +127,10 @@
 * **MW** (Memory Window)
 
 * **MR** (Memory Registration)
+  - The registration process pins the memory pages (to prevent the pages from being swapped out and to keep physical <-> virtual mapping).
+  - During the registration, the OS checks the permissions of the registered block.
+  - The registration process writes the virtual to physical address table to the network adapter.
+  - When registering memory, permissions are set for the region. Permissions are local write, remote read, remote write, atomic, and bind.
 
 * **CM** (Communication Manager)
   - An entity responsible to establish, maintain, and release communication for RC and UC QP service types
@@ -238,6 +242,8 @@
 * [h3c关于RDMA的介绍](https://www.h3c.com/cn/Service/Document_Software/Document_Center/Home/Switches/00-Public/Trending/White_Paper/RDMA_Tech_White_Paper-6W100/)
 * [无损网络和PFC](https://blog.csdn.net/bandaoyu/article/details/115346857)
 * [RDMA 在数据中心的可靠传输](https://zhuanlan.zhihu.com/p/257228128)
+
+* [Minimizing the Hidden Cost of RDMA](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.189.1285&rep=rep1&type=pdf)
 
 网站：
 
