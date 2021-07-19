@@ -175,12 +175,13 @@
 
 * RDMA主要功能
   * Zero-copy data transfers
-    – Data moves directly from user memory on one side to user memory on the other side
-    – No CPU intervention –No intermediate buffering
+    - Data moves directly from user memory on one side to user memory on the other side
+    - No CPU intervention
+    - No intermediate buffering
   * Kernel by-pass
-    – User has direct access to the Channel Adapter
-    – No kernel-level protocol handling
-    – All protocol handling done on the Channel Adapter
+    - User has direct access to the Channel Adapter
+    - No kernel-level protocol handling
+    - All protocol handling done on the Channel Adapter
 
 * Client-Server Model
   * Server
