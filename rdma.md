@@ -19,7 +19,9 @@
   - 分3种类型
     - iWARP
     - InfiniBand
-    - RoCE
+    - RoCE(RDMA over Converged Ethernet)
+      - RoCE v1: ethertype ``0x8915``
+      - RoCE v2: UDP port ``4791``
 
 * **Requester**
   - initiates and controls an RDMA operation
