@@ -234,9 +234,135 @@
       - Deallocate PD
       - Close device
 
+## 编程
+
+头文件
+
+```cpp
+#include <infiniband/verbs.h>   // IB_VERBS 基础头文件
+#include <rdma/rdma_cma.h>      // RDMA_CM CMA 头文件 用于CM建链
+#include <rdma/rdma_verbs.h>    // RDMA_CM VERBS 头文件 用于使用基于CM的Verbs接口
+```
+
+## 软件包
+
+* rdma-core
+
+  指开源RDMA用户态软件协议栈，包含用户态框架、各厂商用户态驱动、API帮助手册以及开发自测试工具等。
+
+  rdma-core在github上维护，我们的用户态Verbs API实际上就是它实现的。
+
+* kernel RDMA subsystem
+
+  指开源的Linux内核中的RDMA子系统，包含RDMA内核框架及各厂商的驱动。
+
+  RDMA子系统跟随Linux维护，是内核的的一部分。一方面提供内核态的Verbs API，一方面负责对接用户态的接口。
+
+* OFED
+
+  全称为OpenFabrics Enterprise Distribution，是一个开源软件包集合，其中包含内核框架和驱动、用户框架和驱动、以及各种中间件、测试工具和API文档。
+
+  开源OFED由OFA组织负责开发、发布和维护，它会定期从rdma-core和内核的RDMA子系统取软件版本，并对各商用OS发行版进行适配。除了协议栈和驱动外，还包含了perftest等测试工具。
+
+  <img src="images/rdma/ofed.jpg" style="float:right">
+
+  OFED包含以下主要内容：
+
+  * rdma-core
+    - 用户态框架/Verbs API
+      - libibverbs(IB_VERBS)
+        - ibv_create_qp()
+        - ibv_pose_send()
+        - ...
+      - librdmacm(RDMA_CM)
+        - CMA
+          - rdma_listen()
+          - rdma_connect()
+          - ...
+        - CM VERBS
+          - rdma_post_read()
+          - rdma_post_ud_send()
+          - ...
+      - libumad
+      - ...
+  * kernal RDMA subsystem
+    - 内核框架/Verbs API
+      - IB_VERBS
+        - ib_create_qp()
+        - ib_pose_send()
+        - ...
+      - RDMA_CM
+          - rdma_listen()
+          - rdma_connect()
+      - IB_MAD
+      - ...
+    - 各厂商驱动
+      - mlx5_ib.ko
+      - hns-roce-hw-v2.ko
+  * 测试工具
+    - perftest
+    - qperf
+    - ...
+
+## API
+
+广义的Verbs API主要由两大部分组成：
+
+### IB\_VERBS
+
+接口以ibv\_xx（用户态）或者ib\_xx（内核态）作为前缀，是最基础的编程接口，使用IB\_VERBS就足够编写RDMA应用了。
+
+比如：
+
+*   ibv\_create\_qp() 用于创建QP
+*   ibv\_post\_send() 用于下发Send WR
+*   ibv\_poll\_cq() 用于从CQ中轮询CQE
+
+### RDMA\_CM
+
+以rdma\_为前缀，主要分为两个功能：
+
+### CMA（Connection Management Abstraction）
+
+在Socket和Verbs API基础上实现的，用于CM建链并交换信息的一组接口。CM建链是在Socket基础上封装为QP实现，从用户的角度来看，是在通过QP交换之后数据交换所需要的QPN，Key等信息。
+
+比如：
+
+*   rdma\_listen()用于监听链路上的CM建链请求。
+*   rdma\_connect()用于确认CM连接。
+
+### CM VERBS
+
+RDMA\_CM也可以用于数据交换，相当于在verbs API上又封装了一套数据交换接口。
+
+比如：
+
+*   rdma\_post\_read()可以直接下发RDMA READ操作的WR，而不像ibv\_post\_send()，需要在参数中指定操作类型为READ。
+*   rdma\_post\_ud\_send()可以直接传入远端QPN，指向远端的AH，本地缓冲区指针等信息触发一次UD SEND操作。
+
+上述接口虽然方便，但是需要配合CMA管理的链路使用，不能配合Verbs API使用。
+
+Verbs API除了IB\_VERBS和RDMA\_CM之外，还有MAD（Management Datagram）接口等。
+
+## 配置
+
+* 需要有一个连接管理器。直连的话可以用``opensm``
+  ```sh
+  sudo opensm
+  ```
+* ``sbping``
+  - server
+    ```sh
+    sudo ibping -S
+    ```
+  - client
+    ```sh
+    sudo ibping -G 对方的GID
+    ```
+
 ## 参考资料
 
-远程资料：
+### 远程资料
 
 * [服务器总线结构图](https://blog.csdn.net/lm236236/article/details/100626522)
 * [网卡型号说明](https://www.mellanox.com/files/doc-2020/pb-connectx-5-vpi-card.pdf)
@@ -245,10 +371,18 @@
 * [h3c关于RDMA的介绍](https://www.h3c.com/cn/Service/Document_Software/Document_Center/Home/Switches/00-Public/Trending/White_Paper/RDMA_Tech_White_Paper-6W100/)
 * [无损网络和PFC](https://blog.csdn.net/bandaoyu/article/details/115346857)
 * [RDMA 在数据中心的可靠传输](https://zhuanlan.zhihu.com/p/257228128)
-
 * [Minimizing the Hidden Cost of RDMA](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.189.1285&rep=rep1&type=pdf)
+* [Part III. InfiniBand and RDMA Networking Red Hat Enterprise Linux 7 | Red Hat Customer Portal](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/networking_guide/part-infiniband_and_rdma_networking)
+* [0. 《RDMA杂谈》专栏索引 - 知乎](https://zhuanlan.zhihu.com/p/164908617)
+  - 有一系列介绍RDMA的文章
 
-网站：
+### 网站
 
+* [InfiniBand Trade Association](https://www.infinibandta.org/)
 * [OFED](https://www.openfabrics.org/)
 
+### 代码及manpage
+
+* [linux-rdma/rdma-core: RDMA core userspace libraries and daemons](https://github.com/linux-rdma/rdma-core)
+* https://linux.die.net/man/7/rdma_cm
+* https://linux.die.net/man/3/ibv_create_qp
