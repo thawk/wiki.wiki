@@ -174,6 +174,15 @@ date | mail -s "Test Email" YOUR_EMAIL@gmail.com
 mailq
 ----
 
+=== briss - crop裁剪PDF以适合Kindle
+
+有图形界面，可以自动识别裁剪区域。
+
+[source,sh]
+----
+brew install briss
+----
+
 == 键盘相关
 
 === 鼠须管输入法
