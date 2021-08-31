@@ -386,3 +386,9 @@ Verbs API除了IB\_VERBS和RDMA\_CM之外，还有MAD（Management Datagram）�
 * [linux-rdma/rdma-core: RDMA core userspace libraries and daemons](https://github.com/linux-rdma/rdma-core)
 * https://linux.die.net/man/7/rdma_cm
 * https://linux.die.net/man/3/ibv_create_qp
+
+## 命令
+
+* ibv_devinfo
+* ibdump
+* ibvdev2netdev
