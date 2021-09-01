@@ -20,6 +20,7 @@ toc::[]
     sed -i 's/\tdetect_package/\t# detect_package/g' /koolshare/scripts/ks_tar_install.sh
     ```
 * AC86U用这个： https://github.com/hq450/fancyss/tree/master/fancyss_hnd
+* 这里的是经常更新列表的版本： https://github.com/moetaku/fancyss
 
 == /jffs/scripts
 
