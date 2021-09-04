@@ -19,8 +19,10 @@ toc::[]
     ```
     sed -i 's/\tdetect_package/\t# detect_package/g' /koolshare/scripts/ks_tar_install.sh
     ```
-* AC86U用这个： https://github.com/hq450/fancyss/tree/master/fancyss_hnd
-* 这里的是经常更新列表的版本： https://github.com/moetaku/fancyss
+  - AC86U用这个： https://github.com/hq450/fancyss/tree/master/fancyss_hnd
+  - 这里的是经常更新列表的版本： https://github.com/moetaku/fancyss
+* [基于 V2Ray 的路由器透明代理配置 | Y&Y](https://yuanmomo.net/2019/11/03/router-v2ray-transparent-proxy/)
+* [通过命令行直接在华硕路由器上安装V2Ray - Blanker's Blog](https://blog.isaaclin.cn/posts/setup-v2ray-on-asus-router/)
 
 == /jffs/scripts
 
