@@ -1,16 +1,6 @@
-// vim: set filetype=asciidoc fileencoding=utf-8:
-= 梅林固件
-:numbered:
-:encoding: UTF-8
-:toc: macro
-:toc-title: 目录
-:icons: font
-:data-uri:
+# 梅林固件
 
-toc::[]
-
-
-== 科学net
+## 科学net
 
 离线安装包：
 
@@ -24,45 +14,39 @@ toc::[]
 * [基于 V2Ray 的路由器透明代理配置 | Y&Y](https://yuanmomo.net/2019/11/03/router-v2ray-transparent-proxy/)
 * [通过命令行直接在华硕路由器上安装V2Ray - Blanker's Blog](https://blog.isaaclin.cn/posts/setup-v2ray-on-asus-router/)
 
-== /jffs/scripts
+## /jffs/scripts
 
-./jffs/scripts/ddns-start
-[source,sh]
-----
-#!/bin/sh
-wget -q -O - 'http://{username}:{password}@members.3322.org/dyndns/update?hostname={hostname}'
+* /jffs/scripts/ddns-start
+  ```sh
+  #!/bin/sh
+  wget -q -O - 'http://{username}:{password}@members.3322.org/dyndns/update?hostname={hostname}'
 
-if [ $? -eq 0 ]; then
-    /sbin/ddns_custom_updated 1
-else
-    /sbin/ddns_custom_updated 0
-fi
-----
+  if [ $? -eq 0 ]; then
+      /sbin/ddns_custom_updated 1
+  else
+      /sbin/ddns_custom_updated 0
+  fi
+  ```
 
-./jffs/scripts/nat-start
-[source,sh]
-----
-#!/bin/sh
-/koolshare/bin/ks-nat-start.sh start_nat
+* /jffs/scripts/nat-start
+  ```sh
+  #!/bin/sh
+  /koolshare/bin/ks-nat-start.sh start_nat
 
-/usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 110 -j REDIRECT --to-ports 1194
-/usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 993 -j REDIRECT --to-ports 1194
-----
+  /usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 110 -j REDIRECT --to-ports 1194
+  /usr/sbin/iptables -t nat -A PREROUTING -p tcp --dport 993 -j REDIRECT --to-ports 1194
+  ```
 
-== tcpdump
+## tcpdump
 
-. 下载tcpdump
-+
-[source,sh]
-----
-curl https://firmware.koolshare.cn/binary/tcpdump/tcpdump > tcpdump
-----
+* 下载tcpdump
+  ```sh
+  curl https://firmware.koolshare.cn/binary/tcpdump/tcpdump > tcpdump
+  ```
 
-. 为每个端口抓包10秒
-+
-[source,sh]
-----
-ifconfig | grep -o '^[^ ]\+' | xargs -n 1 -I{} sh -c './tcpdump -vvv -i {} -w /tmp/tcpdump/{}.pcap & pi
-d=$!; sleep 10s; kill "$pid"'
-----
+* 为每个端口抓包10秒
+  ```sh
+  ifconfig | grep -o '^[^ ]\+' | xargs -n 1 -I{} sh -c './tcpdump -vvv -i {} -w /tmp/tcpdump/{}.pcap & pi
+  d=$!; sleep 10s; kill "$pid"'
+  ```
 
