@@ -2133,6 +2133,89 @@ import numpy as np
 import quaternion
 ```
 
+#### 构造
+
+* 直接构造
+  ```python
+  q1 = np.quaternion(1,2,3,4)
+  q2 = np.quaternion(5,6,7,8)
+  ```
+
+#### 算术运算
+
+* 运算符
+  * 加: ``q1 + q2``
+  * 减: ``q1 - q2``
+  * 乘: ``q1 * q2``
+  * 除: ``q1 / q2``
+  * 标量乘: ``q1 * s == s * q1``
+  * 标量除: ``q1 / s and s / q1``
+  * 倒数: ``np.reciprocal(q1) == 1/q1``
+  * 指数: ``np.exp(q1)``
+  * 对数: ``np.log(q1)``
+  * 平方根: ``np.sqrt(q1)``
+  * 共轭: ``np.conjugate(q1) == np.conj(q1)``
+
+* numpy ufuncs
+
+  ``add``, ``subtract``, ``multiply``, ``divide``, ``log``, ``exp``,
+  ``power``, ``negative``, ``conjugate``, ``copysign``, ``equal``, ``not_equal``,
+  ``less``, ``less_equal``, ``isnan``, ``isinf``, ``isfinite``, ``absolute``
+
+  The unary tests isnan and isinf return true if they would return true for any individual component; isfinite returns true if it would return true for all components.
+
+#### 成员函数或属性
+
+* 存取各组成部分的属性
+  * ``w``, ``x``, ``y``, ``z``
+  * ``i``, ``j``, ``k`` (equivalent to ``x``, ``y``, ``z``)
+  * ``scalar``, ``vector`` (equivalent to ``w``, ``[x, y, z]``)
+  * ``real``, ``imag`` (equivalent to ``scalar``, ``vector``)
+
+* 与范数相关的方法
+  * ``abs`` (square-root of sum of squares of components)
+  * ``norm`` (sum of squares of components)
+  * ``modulus``, ``magnitude`` (equal to abs)
+  * ``absolute_square``, ``abs2``, ``mag2`` (equal to ``norm``)
+  * ``normalized``
+  * ``inverse``
+
+* 与数组结构相关的方法
+  * ``ndarray`` (the numpy array underlying the quaternionic array)
+  * ``flattened`` (all dimensions but last are flattened into one)
+  * ``iterator`` (iterate over all quaternions)
+
+#### 转换
+
+* ``as_float_array(a)``
+* ``as_quat_array(a)``
+* ``from_float_array(a)``
+* ``from_vector_part(v, vector_axis=-1)``
+* ``as_vector_part(q)``
+* ``as_spinor_array(a)``
+* ``as_rotation_matrix(q)``
+* ``from_rotation_matrix(rot, nonorthogonal=True)``
+* ``as_rotation_vector(q)``
+  
+  向量的三个下标表示旋转轴，向量的范数表示旋转的角度（弧度）。
+
+* ``from_rotation_vector(rot)``
+* ``as_euler_angles(q)``
+* ``from_euler_angles(alpha_beta_gamma, beta=None, gamma=None)``
+* ``as_spherical_coords(q)``
+* ``from_spherical_coords(theta_phi, phi=None)``
+* ``rotate_vectors(R, v, axis=-1)``
+  
+  可以一次性旋转多个向量。
+
+* ``isclose(a, b, rtol=4*np.finfo(float).eps, atol=0.0, equal_nan=False)``
+
+  返回一个数组，指示每个下标是否接近。
+
+* ``allclose(a, b, rtol=4*np.finfo(float).eps, atol=0.0, equal_nan=False, verbose=False)``
+
+  返回一个boolean，表示是否**所有**对应下标都接近。
+
 ### 网页、模板
 
 #### mako模板库
