@@ -50,3 +50,56 @@
   d=$!; sleep 10s; kill "$pid"'
   ```
 
+## IPTV
+
+### AC86U的IPTV设置脚本
+
+https://www.right.com.cn/forum/thread-398138-2-1.html
+
+```sh
+#!/bin/sh
+pidfile='/var/run/wanconnect.pid'
+testip='61.128.128.68'
+logreceiver="http://192.168.8.88/tvlog/tvlogupload.php"
+logfile='/jffs/wanconnect.log'
+
+if [ -f $pidfile ]; then exit; fi
+echo $ > $pidfile
+ping -c 1 -w 1 $testip > /dev/null
+while [ $? -ne 0 ]; do ping -c 1 -w 1 $testip ; done # 等待wan口ppp拔号成功
+wangate=`ifconfig ppp0 | grep "P-t-P:" | awk '{ print $3}' | awk -F: '{print $2}'`
+iptvgate=`ifconfig ppp1 | grep "P-t-P:" | awk '{ print $3}' | awk -F: '{print $2}'`
+wanip=`ifconfig ppp0 | grep "inet addr" | awk '{ print $2}' | awk -F: '{ print $2 }'`
+itvip=`ifconfig ppp1 | grep "inet addr" | awk '{ print $2}' | awk -F: '{ print $2 }'`
+ip route change default via $wangate
+wget -q -O- 'http://xxxx:xxxxxx@members.3322.org/dyndns/update?system=dyndns&hostname=xxxx.3322.org' #刷新3322.org DDNS记录
+while [ `date +"%Y"` -eq 2015 ]; do : ; done #奇怪，时间同步服务生效之前，系统时间是2015年！
+if [ -f $logfile ]; then
+        lastline=`tail -n 1 $logfile`
+        oldwanip=`echo $lastline | awk '{print $3}'|awk -F: '{print $2}'`
+        olditvip=`echo $lastline | awk '{print $4}'|awk -F: '{print $2}'`
+else
+        oldwanip="1"
+        olditvip="1"
+fi
+if test $wanip != $oldwanip -o $itvip != $olditvip ;  then
+        echo `date +"%Y-%m-%d %H:%M:%S"` wanip:$wanip itvip:$itvip >> $logfile
+        curl  -F "file=@$logfile;type=text/plain" $logreceiver >> /dev/null
+fi
+
+ip route add 235.254.0.0/16 via $iptvgate #重庆电信IPTV组播网段
+ip route add 58.43.0.0/16 via $iptvgate #重庆电信IPTV内组播网段
+ip route add 172.0.0.0/8 via $iptvgate #重庆电信IPTV内网网段
+ip route add 173.0.0.0/8 via $iptvgate #重庆电信IPTV内网网段
+
+killall -9 udpxy
+udpxy -p 8888 -m ppp1
+
+killall -9 igmpproxy
+igmpproxy /jffs/igmpproxy.conf
+
+killall -9 snooper
+snooper -b br0 -s vlan1
+
+rm -f $pidfile
+```
