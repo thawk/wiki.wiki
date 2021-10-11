@@ -268,4 +268,19 @@ __libc_message (int do_abort, const char *fmt, ...)
   - Colourify backtrace output in GDB
     * https://github.com/daskol/gdb-colour-filter
 
+## objdump
 
+### 查看ELF文件中各段的信息
+
+```sh
+objdump -h a.out
+```
+
+* VMA: Virtual Memory Address，虚拟地址
+* LMA: Load Memory Address，加载地址。正常情况下与VMA一样，但在有些嵌入式系统中，特别是程序放在ROM的系统中，两者可能不同。
+
+### 查看重定位表
+
+```sh
+objdump -r a.o
+```
