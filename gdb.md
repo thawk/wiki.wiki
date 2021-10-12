@@ -235,15 +235,6 @@ __libc_message (int do_abort, const char *fmt, ...)
 * ``RDI``: ``int do_abort``
 * ``RSI``: ``const char *fmt``
 
-## DWARF
-
-* [Dwarf Home](http://dwarfstd.org/)
-
-### objdump
-
-* [hornang/struct-dump](https://github.com/hornang/struct-dump): Python script for extracting struct layouts from ELF files with DWARF debug info
-
-
 ## 杂项
 
 ### Decode (demangle) low-level symbol names into user-level names
@@ -268,9 +259,11 @@ __libc_message (int do_abort, const char *fmt, ...)
   - Colourify backtrace output in GDB
     * https://github.com/daskol/gdb-colour-filter
 
-## objdump
+## ELF相关信息
 
-### 查看ELF文件中各段的信息
+### objdump
+
+#### 查看ELF文件中各段的信息
 
 ```sh
 objdump -h a.out
@@ -279,8 +272,48 @@ objdump -h a.out
 * VMA: Virtual Memory Address，虚拟地址
 * LMA: Load Memory Address，加载地址。正常情况下与VMA一样，但在有些嵌入式系统中，特别是程序放在ROM的系统中，两者可能不同。
 
-### 查看重定位表
+#### 查看重定位表
 
 ```sh
 objdump -r a.o
+```
+
+### DWARF
+
+* [Dwarf Home](http://dwarfstd.org/)
+
+#### objdump
+
+* [hornang/struct-dump](https://github.com/hornang/struct-dump): Python script for extracting struct layouts from ELF files with DWARF debug info
+
+### 检测是否加载了指定的库
+
+```cpp
+#include <string>
+#include <fstream>
+#include <iostream>
+
+// Checks is specific SO loaded in current process.
+bool is_so_loaded(const std::string& so_name)
+{
+    const std::string proc_path = "/proc/self/maps";
+    std::ifstream proc(proc_path);
+
+    std::string str;
+    while (std::getline(proc, str))
+    {
+        if (str.find(so_name) != std::string::npos) return true;
+    }
+
+    return false;
+}
+
+int main()
+{
+    std::cout
+        << "Running with OpenOnload: "
+        << (is_so_loaded("/libonload.so") ? "Yes" : "No")
+        << std::endl;
+    return 0;
+}
 ```
