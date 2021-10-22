@@ -224,3 +224,17 @@ https://tools.ietf.org/html/rfc5246
 | GM/T 0044-2016 | SM9标识密码算法                                       |
 | GM/T 0045-2016 | 金融数据密码机技术规范                                |
 
+## OAEP（Optimal Asymmetric Encryption Padding，最优非对称加密填充）
+
+* [中文维基](https://zh.wikipedia.org/wiki/%E6%9C%80%E4%BC%98%E9%9D%9E%E5%AF%B9%E7%A7%B0%E5%8A%A0%E5%AF%86%E5%A1%AB%E5%85%85)
+* [英文维基](https://en.wikipedia.org/wiki/Optimal_asymmetric_encryption_padding)
+
+在密码学中，最优非对称加密填充（英语：Optimal Asymmetric Encryption Padding，缩写：OAEP）是一种经常与RSA加密一起使用的填充方案。OAEP 由 Mihir Bellare 和 Phillip Rogaway 发明，随后在 PKCS#1 v2 和 RFC 2437中得到标准化。
+
+OAEP 算法是费斯妥密码的一种形式，它使用一对随机预言 G 和 H 在进行非对称加密之前处理明文。OAEP 与任何安全的陷门单向置换 f 结合使用在随机预言模型中被证明是一种在选择明文攻击（IND-CPA）下语义安全的组合方案。当使用某些陷门置换（如 RSA）实现时，OAEP 也被证明可以抵抗选择密文攻击。OAEP 可用于构建全有或全无转换（all-or-nothing transform）。
+
+OAEP 满足以下两个目标：
+
+* 添加随机性元素，这可用于将确定性加密方案（如传统 RSA）转变为概率加密方案。
+* 通过确保无法反转陷门单向置换 f {\displaystyle f} f，从而无法恢复明文的任何部分，来防止密文的部分解密（或造成其他信息泄漏）。
+

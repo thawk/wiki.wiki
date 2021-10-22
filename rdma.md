@@ -387,6 +387,10 @@ Verbs API除了IB\_VERBS和RDMA\_CM之外，还有MAD（Management Datagram）�
 * https://linux.die.net/man/7/rdma_cm
 * https://linux.die.net/man/3/ibv_create_qp
 
+### 调优
+
+* [Performance Tuning for Mellanox Adapters](https://community.mellanox.com/s/article/performance-tuning-for-mellanox-adapters)
+
 ## 命令
 
 * ibv_devinfo
