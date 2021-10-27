@@ -73,6 +73,8 @@
 
 * **SWR**: Send Work Requests
 
+* **SQE**
+
 * **WC**: Work Completion
 
 * **WQE** (pronounced wookie): Work Queue Element
