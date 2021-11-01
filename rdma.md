@@ -382,6 +382,7 @@ Verbs API除了IB\_VERBS和RDMA\_CM之外，还有MAD（Management Datagram）�
 
 * [InfiniBand Trade Association](https://www.infinibandta.org/)
 * [OFED](https://www.openfabrics.org/)
+* [A Remote Direct Memory Access Protocol Specification](https://tools.ietf.org/html/rfc8174)
 
 ### 代码及manpage
 
