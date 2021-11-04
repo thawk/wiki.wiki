@@ -148,3 +148,27 @@
 
 * [What are the best languages for learning functional programming?](https://www.slant.co/topics/485/~best-languages-for-learning-functional-programming)
 
+## 编译原理
+
+### 地址重定位
+
+* 静态共享库（Static Shared Library）：早期某些系统采用的，固定共享库装载地址的方式，已被废弃。
+* 应用装载地址
+  - Linux：``0x08040000``
+  - Windows：``0x0040000
+* 链接时重定位（Link Time Relocation）：静态链接时使用
+* 装载时重定位（Load Time Relocation）：Windows下又叫基址重置（Rebasing）
+  - gcc：带``-shared``，不带``-fPIC``时使用本方式
+  - 同一个共享库在不同进程可能定位到不同地址，因此不能复用内存
+* 地址无关代码（PIC，Position-Independent Code）
+  - 不同进程可以复用共享库的同一个内存副本
+  - gcc：``-fPIC``或``-fpic``
+  - 地址引用分类
+    - 模块内部函数调用、跳转
+      * 全局符号介入（Global Symbol Interposition）
+    - 模块内部数据访问
+    - 模块外部函数调用、跳转
+    - 模块外部数据访问
+      * 全局偏移表（Global Offset Table，GOT）：在ELF数据段中，指向其他模块全局变量或函数的指针数组
+  - 以地址无关方式编译的可执行文件被叫做地址无关可执行文件（PIE，Position-Independent Executable）
+    - gcc：``-fPIE或``-fpie``
