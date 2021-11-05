@@ -172,3 +172,10 @@
       * 全局偏移表（Global Offset Table，GOT）：在ELF数据段中，指向其他模块全局变量或函数的指针数组
   - 以地址无关方式编译的可执行文件被叫做地址无关可执行文件（PIE，Position-Independent Executable）
     - gcc：``-fPIE或``-fpie``
+
+### 地址无关代码造成全局变量多次析构问题
+
+* [排错经历：全局变量被多次析构-weixiaobao7-ChinaUnix博客](http://blog.chinaunix.net/uid-30096468-id-4917835.html)
+* [技巧：多共享动态库中同名对象重复析构问题的解决方法 - KimBing_Ng - 博客园](https://www.cnblogs.com/Kimbing-Ng/p/12833004.html)
+
+  通过使用选项 -fpie或 -fPIE代替 -fpic或者 -fPIC，使得生成的共享库不会为静态成员变量或全局变量在 GOT中创建对应的条目，同时也就避免了针对同名静态对象“构造一次，析构两次”的不当操作。

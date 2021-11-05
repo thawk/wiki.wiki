@@ -7,6 +7,13 @@ import matplotlib
 import matplotlib.pyplot as plt
 ```
 
+### matplotlib安装位置
+
+```python
+import matplotlib
+matplotlib.matplotlib_fname()
+```
+
 ### 惯用法
 
 ```python
@@ -16,8 +23,8 @@ plt.plot(x=df['OrderTime'], y=df['Latency'], figsize=(16,10), linestyle='', mark
 ### 设置中文字体
 
 ```python
-matplotlib.rcParams['font.family'] = 'sans-serif'
-matplotlib.rcParams['font.sans-serif'] = ['SimHei'] + matplotlib.rcParams['font.sans-serif']
+plt.rcParams['font.family'] = 'sans-serif'
+plt.rcParams['font.sans-serif'] = ['WenQuanYi Micro Hei', 'WenQuanYi Zen Hei', 'SimHei'] + matplotlib.rcParams['font.sans-serif']
 ```
 
 ### Linux下启用中文字体
