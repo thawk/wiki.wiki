@@ -169,6 +169,22 @@ ax.yaxis.set_major_formatter(matplotlib.ticker.StrMethodFormatter('{:,}'))
 ax.yaxis.set_major_formatter(matplotlib.dates.DateFormatter("%H:%M:%S.%f"))
 ```
 
+### Y轴设置位指数标记，标记为2的幂
+
+通过数值的极值和设置前Y轴的范围，确定数值所在范围。这样可以处理极值很大，但绘制为均值时，实际范围变小的情况，
+以及范围比较小，但Y轴自动设置得偏大但情况。
+
+全局禁用了小刻度，防止自动标记的小刻度出现指数刻度的情况。
+
+```python
+max_exp = math.ceil(math.log(min(df[y].max(), ax.get_ylim()[1]), 2))
+min_exp = floor(math.log(max(df[y].min(), ax.get_ylim()[0]), 2))
+yticks = [2**i for i in range(min_exp, max_exp+1)]
+ax.set_yticks(yticks)
+ax.set_yticklabels(yticks)
+ax.minorticks_off()
+```
+
 ### 为X轴指定为日期格式，解决seaborn等没有正确显示X轴的问题
 
 ```python
