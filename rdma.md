@@ -324,7 +324,7 @@
 
 以rdma\_为前缀，主要分为两个功能：
 
-### CMA（Connection Management Abstraction）
+#### CMA（Connection Management Abstraction）
 
 在Socket和Verbs API基础上实现的，用于CM建链并交换信息的一组接口。CM建链是在Socket基础上封装为QP实现，从用户的角度来看，是在通过QP交换之后数据交换所需要的QPN，Key等信息。
 
@@ -333,7 +333,7 @@
 *   rdma\_listen()用于监听链路上的CM建链请求。
 *   rdma\_connect()用于确认CM连接。
 
-### CM VERBS
+#### CM VERBS
 
 RDMA\_CM也可以用于数据交换，相当于在verbs API上又封装了一套数据交换接口。
 
