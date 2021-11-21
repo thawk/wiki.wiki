@@ -34,6 +34,7 @@
 * [C#技巧收集](wiki/CSharp技巧收集)
 * [函数式编程](wiki/functional_programming)
 ** [Haskell](wiki/haskell)
+* [Java相关知识](wiki/java)
 * [Javascript技巧收集](wiki/javascript)
 * [前端技术](wiki/frontend)
 ** [CSS](wiki/css)
